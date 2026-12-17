@@ -1,0 +1,15 @@
+2019 225 319 70.53
+2020 277 386 71.76
+2021 274 388 70.62
+2022 297 437 67.96
+2023 337 498 67.67
+2024 385 573 67.19
+Network 42 authors 32 homes 104 pairs 94 cross-home 264 pair-paper incidences
+Isolates 4
+Link 0 Zhejiang University Zhejiang University 20 [(2019, 1), (2020, 2), (2021, 5), (2022, 5), (2023, 3), (2024, 4)]
+Link 2 Hong Kong University of Science and Technology Singapore Management University 16 [(2019, 4), (2020, 4), (2021, 3), (2022, 2), (2023, 3)]
+Link 3 University of Konstanz Shandong University 12 [(2019, 3), (2020, 2), (2021, 1), (2022, 3), (2023, 3)]
+Additional query [{'topic': 'Data Visualization and Analytics', 'paper_count': 107, 'mean_citations': 22.046728971962615}, {'topic': '3D Shape Modeling and Analysis', 'paper_count': 42, 'mean_citations': 39}, {'topic': 'Computer Graphics and Visualization Techniques', 'paper_count': 26, 'mean_citations': 12.26923076923077}, {'topic': 'Virtual Reality Applications and Impacts', 'paper_count': 24, 'mean_citations': 17.5}, {'topic': 'Generative Adversarial Networks and Image Synthesis', 'paper_count': 16, 'mean_citations': 33.5625}]
+detail 16 papers match the snapshot
+linked 12 papers match the snapshot
+All independently checked results match.

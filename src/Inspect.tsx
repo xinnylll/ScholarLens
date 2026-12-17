@@ -1,0 +1,322 @@
+import React, { useState, useEffect } from 'react'
+import { Clipboard, Download, X, ExternalLink, Database, ArrowRight, History } from 'lucide-react'
+import { entries, get, label, saveFile } from './types'
+import type { Row, Step, Study, Info, Selection } from './types'
+export function Activity({ steps }: { steps: Step[] }) {
+  return (
+    <div className="timeline">
+      {steps.map((e, i) => (
+        <article key={i}>
+          <small>
+            {e.role} · {e.seconds}s
+          </small>
+          <strong>{e.action}</strong>
+          <p>{e.detail}</p>
+        </article>
+      ))}
+    </div>
+  )
+}
+function Table({
+  rows,
+  onPick,
+  indices = [],
+}: {
+  rows: Row[]
+  onPick?: (i: number) => void
+  indices?: number[]
+}) {
+  const [offset, set] = useState(0)
+  if (!rows.length) return <p>No rows</p>
+  return (
+    <>
+      <div className="scrolltable">
+        <table>
+          <thead>
+            <tr>
+              {onPick && <th>Row</th>}
+              {Object.keys(rows[0]).map((k) => (
+                <th key={k}>{label(k)}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.slice(offset, offset + 60).map((r, i) => (
+              <tr key={i} className={indices.includes(i + offset) ? 'rowPicked' : ''}>
+                {onPick && (
+                  <td>
+                    <button
+                      className="pickrow"
+                      onClick={() => onPick(i + offset)}
+                      aria-label={'Select row ' + (i + offset + 1)}
+                    >
+                      {i + offset + 1} <ArrowRight />
+                    </button>
+                  </td>
+                )}
+                {Object.keys(rows[0]).map((k) => (
+                  <td key={k}>{String(r[k] ?? '—')}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {rows.length > 60 && (
+        <div className="toolbar">
+          <button onClick={() => set(offset - 60)} disabled={!offset}>
+            Previous
+          </button>
+          {offset + 1}–{Math.min(offset + 60, rows.length)} of {rows.length}
+          <button onClick={() => set(offset + 60)} disabled={offset + 60 >= rows.length}>
+            Next
+          </button>
+        </div>
+      )}
+    </>
+  )
+}
+function Code({ name, body }: { name: string; body: string }) {
+  const [copied, setCopied] = useState(false)
+  return (
+    <>
+      <h3>
+        {name}{' '}
+        <button
+          onClick={() => {
+            navigator.clipboard.writeText(body)
+            setCopied(true)
+          }}
+        >
+          <Clipboard size={15} />
+          {copied ? 'Copied' : 'Copy'}
+        </button>
+      </h3>
+      <pre>{body}</pre>
+    </>
+  )
+}
+function Evidence({ stud, selection }: { stud: Study; selection: Selection }) {
+  const rows = entries(selection, stud.tables),
+    [papers, setPapers] = useState<Row[]>([]),
+    [done, setDone] = useState(false)
+  const ids = Array.from(new Set(JSON.stringify(rows).match(/W[0-9]{5,}/g) || []))
+  useEffect(() => {
+    setDone(false)
+    setPapers([])
+    get<Row[]>('/api/papers?ids=' + ids.slice(0, 500).join(',')).then((r) => {
+      setPapers(r)
+      setDone(true)
+    })
+  }, [stud.id, ids.join(',')])
+  return (
+    <>
+      <h3>Selected records · {rows.length}</h3>
+      {rows.length > 50 && <p>First 50 shown</p>}
+      {rows.slice(0, 50).map((r, i) => (
+        <dl key={i}>
+          {Object.entries(r).map(([k, x]) => (
+            <React.Fragment key={k}>
+              <dt>{label(k)}</dt>
+              <dd>{String(x ?? '—')}</dd>
+            </React.Fragment>
+          ))}
+        </dl>
+      ))}
+      <h3>Linked papers {done && ' · ' + papers.length}</h3>
+      {done && !papers.length && (
+        <p>
+          No paper IDs are attached to these rows. Ask for the underlying publications in your next
+          question.
+        </p>
+      )}
+      {ids.length > 500 && <p>Showing at most 500 publications.</p>}
+      {papers.map((p) => (
+        <a
+          className="record"
+          key={p.paper_id}
+          href={'https://openalex.org/' + p.paper_id}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <small>
+            {p.year} · {p.paper_id}
+          </small>
+          {p.title}
+          <ExternalLink size={14} />
+        </a>
+      ))}
+    </>
+  )
+}
+export function Inspect({
+  type,
+  close,
+  info,
+  stud,
+  select,
+  steps,
+  open,
+  onPick,
+}: {
+  onPick: (s: Selection) => void
+  type: string
+  close: () => void
+  info: Info
+  stud?: Study
+  select: Selection
+  steps: Step[]
+  open: (id: string) => void
+}) {
+  const d = info.dataset
+  const [name, set] = useState('')
+  const current = stud && (stud.tables[name] ? name : Object.keys(stud.tables)[0])
+  return (
+    <div className="veil" onClick={close}>
+      <aside
+        className="drawer"
+        role="dialog"
+        aria-label={type}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="drawerhead">
+          <h2>{type}</h2>
+          <button className="icon" aria-label="Close" onClick={close} autoFocus>
+            <X />
+          </button>
+        </div>
+        <div className="drawerbody">
+          {type === 'Data source' && (
+            <>
+              <small>OpenAlex · CC0</small>
+              <h2>IEEE Transactions on Visualization and Computer Graphics</h2>
+              <p>
+                Articles recorded by OpenAlex with TVCG DOI prefix, published from 2019 to 2024.
+                Snapshot taken {d.retrieved.slice(0, 10)}. Results describe this subset.
+              </p>
+              <dl>
+                {Object.entries(d.counts).map(([k, v]) => (
+                  <React.Fragment key={k}>
+                    <dt>{label(k)}</dt>
+                    <dd>{v.toLocaleString()}</dd>
+                  </React.Fragment>
+                ))}
+              </dl>
+              <h3>Coverage by year</h3>
+              <Table rows={d.years.map(([year, papers]) => ({ year, papers }))} />
+              <h3>Method</h3>
+              <p>
+                Works and author credits are deduplicated by OpenAlex IDs. Home institutions use the
+                largest number of distinct papers over the full snapshot. The lowest institution ID
+                resolves ties. Unreported affiliations can undercount collaboration. Missing author
+                IDs are excluded from author statistics.
+              </p>
+              <p>
+                Reference links may point outside the sample. Citation totals reflect the retrieval
+                date. Author identity resolution depends on OpenAlex.
+              </p>
+              <Code name="Snapshot SHA-256" body={d.sha256} />
+              <Code name="Acquisition" body={JSON.stringify(d.params, null, 2)} />
+            </>
+          )}
+          {type === 'History' && (
+            <>
+              <p>
+                Return to an earlier analysis to start a new branch. Recorded runs are saved results
+                from model calls.
+              </p>
+              {info.runs.map((r) => (
+                <button
+                  key={r.id}
+                  className={'version ' + (r.id === stud?.id ? 'current' : '')}
+                  onClick={() => open(r.id)}
+                >
+                  <History size={17} />
+                  <span>
+                    {r.title}
+                    <small>
+                      {r.example ? 'Recorded study' : 'Local analysis'} ·{' '}
+                      {new Date(r.created * 1000).toLocaleString()}
+                    </small>
+                    {r.parent && (
+                      <small>From {info.runs.find((b) => b.id === r.parent)?.title}</small>
+                    )}
+                  </span>
+                  <ArrowRight size={17} />
+                </button>
+              ))}
+            </>
+          )}
+          {type === 'Activity' && (
+            <>
+              {stud && !steps.length && (
+                <p>
+                  {stud.model} · {stud.calls} calls · {stud.tokens.toLocaleString()} tokens
+                </p>
+              )}
+              <Activity steps={steps.length ? steps : stud?.history || []} />
+              {stud && !steps.length && (
+                <Code name="Browser checks" body={JSON.stringify(stud.checks, null, 2)} />
+              )}
+            </>
+          )}
+          {stud && type === 'Evidence' && <Evidence stud={stud} selection={select} />}
+          {stud && type === 'Data' && current && (
+            <>
+              <small>Data version · {stud.fingerprint}</small>
+              <p>{stud.method}</p>
+              <div className="tabs">
+                {Object.entries(stud.tables).map(([t, r]) => (
+                  <button key={t} className={t === current ? 'active' : ''} onClick={() => set(t)}>
+                    {label(t)} · {r.length}
+                  </button>
+                ))}
+              </div>
+              <p className="tiptext">
+                Select a row by number to find it in the figure or ask a follow-up question.
+              </p>
+              <Table
+                key={current}
+                rows={stud.tables[current]}
+                indices={select[current]}
+                onPick={(i) => {
+                  onPick({ [current]: [i] })
+                  close()
+                }}
+              />
+              <button
+                className="secondary"
+                onClick={() =>
+                  saveFile(current + '.json', JSON.stringify(stud.tables[current], null, 2))
+                }
+              >
+                <Download /> Save table
+              </button>
+            </>
+          )}
+          {stud && type === 'Code' && (
+            <>
+              <small>
+                {stud.model} · {stud.id}
+              </small>
+              <p>{stud.algorithm}</p>
+              <p>D3 7.9.0 · Observable Plot 0.6.17</p>
+              {stud.displayRevision && (
+                <p>Display revised in run {stud.displayRevision.id}. See Activity for both runs.</p>
+              )}
+              {!Object.keys(stud.queries).length && stud.parent && (
+                <button className="secondary" onClick={() => open(stud.parent!)}>
+                  <Database /> View source analysis <ArrowRight />
+                </button>
+              )}
+              {Object.entries(stud.queries).map(([k, s]) => (
+                <Code key={k} name={k + ' · SQL'} body={s} />
+              ))}
+              <Code name="Visualization · JavaScript" body={stud.code} />
+            </>
+          )}
+        </div>
+      </aside>
+    </div>
+  )
+}

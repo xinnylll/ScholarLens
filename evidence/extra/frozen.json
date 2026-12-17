@@ -1,0 +1,17 @@
+{
+  "engine/__init__.py": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+  "engine/agents.py": "1ace0ceb771876603862b981431fa7124a5fe9f29f2a7bb4f1a31588a6203125",
+  "engine/data.py": "8abac791760655060a155457f24c4ab18123664aa9a87078ce2bb6f5c9fc4452",
+  "engine/frame.py": "b55d3fa91040f1d6d5c1ab54e5863a7722e9a1b3b25ee07e8a4a28b0b990eac9",
+  "engine/server.py": "11dfc77f442c6103f7a5aa9eed577e08031e532711eebf0bdbc3c51a99899929",
+  "src/Figure.tsx": "d05eb5f2c8a8bfe4ee88364b66d25900fc229cb2cf27038961b24926957ec16b",
+  "src/Inspect.tsx": "760dc15a98ff1aba88f105724447d03c605ce39d310dd01ba7c339fed980194d",
+  "src/main.tsx": "e453fbc9faa421a06820db823cb25d9d385f8c5ad33202a24b5397037baf26f7",
+  "src/style.css": "e1614d891fc6f3fdddce34aa63b5182afd0b89e79ed116f68192bb5b71f84fbd",
+  "src/types.ts": "3d5910d6ad7d56cecdcb58b27695ff67c99d2b80248c9d98b10dc36a68b5a244",
+  "scripts/architecture.py": "b53d947f9b891d33aa8bbbc6b46c3074e5a2478fb27ffd6ab45dbfeb89d5b95f",
+  "scripts/fetch.py": "ed67b4ba66a9e5c30e96f5896f8fad5a7149fc9156806d17781a30c9bca2f142",
+  "scripts/preflight.mjs": "1931781d4e2ced2c36f1aa7f984ea88d288cdce7df2305667cf7d4d0256189da",
+  "scripts/print.mjs": "5588bd1d46fdf7bcf07b64340dc8d4de5d8a5878d65e626e1f3f2f88db73ffe6",
+  "scripts/vendor.mjs": "f610521045ded383550179af21be3ef82bdb6f4fc6f2b91e787dd2d43c2b30cc"
+}

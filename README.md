@@ -1,0 +1,86 @@
+# ScholarLens
+
+**Explore research through conversation and interactive figures.** A local, single-user research workbench built for WHALES Lab Project 1. Ask a question, inspect the SQL and generated figure, select a mark, then use that exact selection in the next question.
+
+[Watch the 3:34 narrated demo](docs/ScholarLens-Demo.mp4) · [Read the test report](docs/evaluation.md) · [Architecture PDF](docs/architecture.pdf) · [Chinese walkthrough](docs/interview-zh.md)
+
+![A coauthor network and a hierarchical layout linked by a shared selection](evidence/screens/compare.png)
+
+## Run on Windows
+
+Install Python 3.11 or newer with venv, Node 22.12+ with npm, and Chrome. Tested with Python 3.13.2 and Node 24.13.0. In PowerShell, change into the folder containing this README and run
+
+```powershell
+.\run.cmd
+```
+
+Visit [http://127.0.0.1:8765](http://127.0.0.1:8765). Keep the terminal open. Stop with Ctrl+C. First launch installs dependencies into `.venv` and `node_modules` and builds the web client. To use installed Edge instead, set `$env:SL_BROWSER='msedge'` before launching. The application binds only to loopback.
+
+No key is needed for the three recorded studies, History, downloads, or linked recomputation. **Recorded study** means an interactive rendering of a saved result from an actual model call. **Live analysis** means a new provider run. **Linked update** reuses the generated computation with new rows. The model dot indicates key presence, not provider health.
+
+For a quick look without installing anything, download the project and open any [standalone HTML](docs/interactive/) in a browser. Start with [annual shares](docs/interactive/years.html), [coauthors](docs/interactive/network.html), [bundled links](docs/interactive/bundle.html) or the [matrix](docs/interactive/matrix.html). The library code and result rows travel with each file. Language requests, the evidence drawer, cross-view links and history require the server.
+
+## Enable fresh questions
+
+Set credentials in the server process environment before startup. Use a private terminal. The following PowerShell example prompts for a DashScope key without putting its value in the command history.
+
+```powershell
+$env:SL_PROVIDER='dashscope'
+$env:SL_MODEL='qwen3.8-flash'
+$env:DASHSCOPE_API_KEY=[System.Net.NetworkCredential]::new('',(Read-Host 'API key' -AsSecureString)).Password
+.\run.cmd
+```
+
+The saved trend used `qwen3.6-plus`. The later runs used `qwen3.8-flash`. Provider access and model availability depend on the account. `SL_PROVIDER=openai` with `OPENAI_API_KEY` and `SL_MODEL=gpt-4.1` is an alternative adapter, untested in this evaluation. See [.env.example](.env.example) for options. There is no automatic dotenv loader. A custom `SL_ENDPOINT` must be a trusted Chat Completions base URL and receives the selected key.
+
+Questions, sampled public rows, selected values, generated code and diagnostics may reach the configured provider. Calls can incur charges. The browser does not receive the provider key. Keep private information out of prompts. Run locally with public data only.
+
+## Try the recorded session
+
+1. Select the annual study. Hover over 2020 to see 277 of 386 papers. Click years and use Shift+click to add or remove points. Each result exposes **Data**, **Code** and **Activity**.
+2. Open the coauthor study, then **Compare**. All six years were selected for this analysis. Click 2024 to remove it. The saved query recomputes the ranking and ties for 2019–2023, taking the edge count from 104 to 101. Close Compare and reopen the original study to return to the full sample.
+3. Hover over an author to emphasize neighbors. Select a line and open **View evidence** for the underlying OpenAlex works. For dense lines, go to **Data → Coauthor links** and click row 3. This selects Huamin Qu and Yong Wang's 16-paper link.
+4. Open the bundled view. Move the strength slider, then compare with the force layout. Select the same entity in either pane. Both use the exact same rows and ordering. **Reset view** redraws the figure. **History** opens earlier branches, the additional matrix, the topic analysis and the link follow-up.
+5. Try a fresh request from **New**, such as “Which primary topics had the highest mean citations in 2022 among topics with at least ten papers? Show counts and means.” Ask for another arrangement, or select marks and refer to them by saying “these.” Click **Export** for the complete record, data, JavaScript or a standalone interactive page.
+
+## How it works
+
+![Architecture of the four roles and their shared tools](docs/architecture.svg)
+
+Four role-specific LLM calls share a bounded Python harness. They can use the same underlying model. The code in [engine/agents.py](engine/agents.py) defines role contracts, budgets, state, and handoffs. There is no chart-type switch. The recorded files are read by the history store and are never searched as solutions for new requests. Explicitly opening a study makes it the current parent, just as opening a previous live result does.
+
+| Role | Inputs and decisions | What runs |
+| --- | --- | --- |
+| Planner | Current request, schema, counts, field samples, parent and selected row context | Clarify, query, or reuse unmodified tables |
+| Analyst | Scope, available fields, prior SQL and optional repair diagnostics | Generates ordered SELECT statements. SQLite executes them on local records and temporary result tables |
+| Visualization | Truncated samples in runtime format, sizes, objective and relevant prior code | Generates a JavaScript render function with access to D3, Observable Plot, SVG, HTML and two selection helpers |
+| Reviewer | Query results, generated source and Playwright diagnostics | Accept or request targeted regeneration. Up to two repair attempts are allowed |
+
+[engine/data.py](engine/data.py) performs deterministic ingestion. The model chooses subsequent joins, filters, aggregations and data transformations. SQLite runs read-only with an authorizer, function allowlist, a five-second query budget, and output limits. No LLM-generated Python or shell commands execute.
+
+[engine/frame.py](engine/frame.py) creates a document with inline local libraries. The renderer receives `{container,tables,width,height,d3,Plot,mark,pick}`. It attaches a DOM element to a table and original row number with `mark`. A multi-row interaction can call `pick`. [scripts/preflight.mjs](scripts/preflight.mjs) exercises the figure in offline Chrome. [src/Figure.tsx](src/Figure.tsx) displays it inside a scripts-only sandboxed iframe. Messages must come from that frame with its per-render token. The server validates the selected indices against the parent version. Selection is an explicit set of discrete rows. It is never inferred from pixels.
+
+`prev_` tables hold the prior result. `picked_` tables hold selected rows. Identical content fingerprints enable shared highlighting. When a generated query references the selected table, changing the parent selection re-executes that SQL and checks the figure again. Other views cannot assume a valid mapping. New results are append-only in a local snapshot-specific SQLite history. The UI streams action summaries, keeps the last successful version on error and supports cancellation. Already-issued network calls can finish after cancellation.
+
+The browser isolation, SQL checks and timeouts reduce risk. This research prototype has no user authentication or OS-level isolation for arbitrary hostile code. Do not expose the server on a network. Automated checks do not establish scientific accuracy.
+
+## Data and limits
+
+The [OpenAlex](https://openalex.org/) CC0 snapshot includes 2,601 articles with DOI prefix `10.1109/tvcg.`, publication years 2019–2024 and 6,493 identified authors. [Snapshot metadata](data/snapshot.json) includes query parameters, UTC retrieval time, count and SHA-256. [scripts/fetch.py](scripts/fetch.py) shows acquisition and reduction. The gzip is included to avoid relying on future API availability. To acquire fresh data, run `python scripts/fetch.py` in a separate clean copy. It uses a local page cache and replaces the snapshot. Changed snapshots invalidate the included replay studies.
+
+The denominator is all sampled papers each year. A paper with at least two distinct reported institution IDs is counted as multi-institution. Missing affiliations can suppress the measured share. The graph assigns one home per author using the most frequent institution across the entire snapshot, breaking ties by ID. A pair's weight counts distinct joint papers. Home grouping is a layout convention. It does not describe the affiliation at every publication date. Citation counts reflect the retrieval date. Missing author IDs, identity errors and this single-venue sampling limit generalization.
+
+## Tests and evidence
+
+```powershell
+.\run.cmd test
+node tests/offline.mjs
+```
+
+Run the first command to install dependencies, build, independently recompute values, and test the UI with Chrome. The second checks all seven exported figures offline. To run the optional paid browser study with a configured key, activate the virtual environment in a prepared project and run `npm run live`. Fresh traces go to `.local/live-<timestamp>`. Responses vary. No live test runs at startup.
+
+Manual build on other systems with Chrome and an active Python environment uses `python -m pip install -r requirements.txt`, `npm ci --include=dev`, `npm run build` and `npm start`. Only the Windows setup was exercised. The [evaluation report](docs/evaluation.md) describes failed attempts, independent checks, the scope of generalization and the precise distinction between saved and live results.
+
+## Research and attribution
+
+[SciSciGPT](https://github.com/Northwestern-CSSI/SciSciGPT) informed the agent handoffs. [Nexus](https://arxiv.org/abs/2604.08491v3) informed mark-to-row interaction and saved figure state. [Data Formulator](https://github.com/microsoft/data-formulator) and [InterChat](https://arxiv.org/abs/2503.04110) informed the interaction design. [Holten's hierarchical edge bundling](https://pubmed.ncbi.nlm.nih.gov/17080795/) informed the external algorithm audit. These are conceptual references. The harness and UI were developed for this project with AI coding assistance. The saved SQL and renderers came from the recorded model runs. See [third-party notices](docs/third-party.md) for dependencies and redistribution terms.

@@ -1,0 +1,66 @@
+
+> scholarlens@1.0.0 build
+> tsc --noEmit && vite build && node scripts/vendor.mjs
+
+vite v7.3.2 building client environment for production...
+transforming...
+✓ 1583 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                      0.47 kB │ gzip:  0.31 kB
+dist/assets/manrope-vietnamese-wght-normal-CvPE_C53.woff2            8.31 kB
+dist/assets/manrope-greek-wght-normal--KUh6X2k.woff2                 9.19 kB
+dist/assets/source-sans-3-greek-ext-wght-normal-xJtVpetf.woff2       9.78 kB
+dist/assets/source-sans-3-vietnamese-wght-normal-C54N3Iud.woff2     10.30 kB
+dist/assets/source-sans-3-cyrillic-ext-wght-normal-DRCEkt1i.woff2   10.72 kB
+dist/assets/manrope-cyrillic-wght-normal-C1zWlyYG.woff2             14.20 kB
+dist/assets/source-sans-3-greek-wght-normal-DMoEshA0.woff2          14.46 kB
+dist/assets/manrope-latin-ext-wght-normal-D62tbE3i.woff2            14.80 kB
+dist/assets/source-sans-3-cyrillic-wght-normal-CBKVyBaP.woff2       18.46 kB
+dist/assets/manrope-latin-wght-normal-DWlqe-xm.woff2                24.38 kB
+dist/assets/source-sans-3-latin-wght-normal-CJ0msDsQ.woff2          28.82 kB
+dist/assets/source-sans-3-latin-ext-wght-normal-C9MlJypZ.woff2      51.62 kB
+dist/assets/index-Cjpf9M5Y.css                                      18.32 kB │ gzip:  7.09 kB
+dist/assets/index-DXOQ3FK1.js                                      220.08 kB │ gzip: 70.14 kB
+✓ built in 1.51s
+2019 225 319 70.53
+2020 277 386 71.76
+2021 274 388 70.62
+2022 297 437 67.96
+2023 337 498 67.67
+2024 385 573 67.19
+Network 42 authors 32 homes 104 pairs 94 cross-home 264 pair-paper incidences
+Isolates 4
+Link 0 Zhejiang University Zhejiang University 20 [(2019, 1), (2020, 2), (2021, 5), (2022, 5), (2023, 3), (2024, 4)]
+Link 2 Hong Kong University of Science and Technology Singapore Management University 16 [(2019, 4), (2020, 4), (2021, 3), (2022, 2), (2023, 3)]
+Link 3 University of Konstanz Shandong University 12 [(2019, 3), (2020, 2), (2021, 1), (2022, 3), (2023, 3)]
+Additional query [{'topic': 'Data Visualization and Analytics', 'paper_count': 107, 'mean_citations': 22.046728971962615}, {'topic': '3D Shape Modeling and Analysis', 'paper_count': 42, 'mean_citations': 39}, {'topic': 'Computer Graphics and Visualization Techniques', 'paper_count': 26, 'mean_citations': 12.26923076923077}, {'topic': 'Virtual Reality Applications and Impacts', 'paper_count': 24, 'mean_citations': 17.5}, {'topic': 'Generative Adversarial Networks and Image Synthesis', 'paper_count': 16, 'mean_citations': 33.5625}]
+detail 16 papers match the snapshot
+linked 12 papers match the snapshot
+All independently checked results match.
+
+> scholarlens@1.0.0 test
+> python -X utf8 -m unittest discover -s tests && node tests/browser.mjs
+
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.030s
+
+OK
+Annual tooltip, additive selection, clear and inspection panels passed
+New year selection reran SQL with zero model calls 96eaa49322bd6ab2 {
+  marks: 143,
+  byTable: { coauthor_links: 101, top_authors: 42 },
+  visible: 143,
+  invalid: 0,
+  clipped: 0,
+  labels: 8,
+  tooltip: true,
+  select: true
+}
+Matched 104 SVG paths against independent D3 node.path reference { '3': 10, '5': 94 }
+Underlying row selection locates a dense, overlapping relationship
+Matched 104 SVG paths against independent D3 node.path reference { '3': 10, '5': 94 }
+Same colors, hover neighbors, slider geometry, reset, bidirectional selection, back and refresh passed
+History reopens additional runs, matrix selection works in app
+Offline download reopened and operated with networking disabled. Mobile layout and conversation passed.
