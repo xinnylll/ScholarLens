@@ -10,7 +10,9 @@ With a separately authorized provider, an operator can supply `SL_ENDPOINT` (an 
 npm run study:intent -- --live --execute --study live-example --turn 1
 ```
 
-Use the [fixed questions](../tests/intent-questions.json). Each invocation runs one full attempt through the same production agents, SQL engine, operators, retrieval, renderer and reviewer. Each attempt retains the application's internal repair loop, 9-request limit, 46,000-token stop and 360-second deadline. There are at most 3 full attempts per question and 30 provider requests for the study, including failed requests. Each new request reserves one file in the shared ledger before sending. Do not delete reservations. An interrupted reservation counts against the budget.
+Use the [fixed questions](../tests/intent-questions.json). Each invocation runs one full attempt through the same production agents, SQL engine, operators, retrieval, renderer and reviewer. Each attempt retains the application's internal repair loop, 9-request limit, 46,000-token stop and 360-second deadline. By default there are at most 3 full attempts per question and 30 provider requests for the study, including failed requests. Each new request reserves one file in the shared ledger before sending. Do not delete reservations. An interrupted reservation counts against the budget.
+
+If the account owner explicitly renews authorization beyond those defaults, adding `--authorized-continuation` permits one additional invocation under the same application limits. It has no effect on future commands. Retain the original study label and all request receipts. Every continuation is identified in the attempt and request metadata. The option never starts a retry loop.
 
 Setting `SL_CHAT_TRANSPORT=stream` requests server-sent events with final usage. It preserves the prompts, model and budgets. No automatic retry occurs. A truncated stream or missing usage interrupts the run. HTTP failures retain only a fixed error category when available.
 

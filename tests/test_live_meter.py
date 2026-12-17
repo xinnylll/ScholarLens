@@ -110,6 +110,27 @@ class StudyMeterTests(unittest.TestCase):
         self.assertEqual(receipt["error_class"], "timeout")
         self.assertNotIn("private-placeholder", json.dumps(receipt))
 
+    def test_explicit_continuation_shares_receipts_and_expires_after_one_attempt(self):
+        for _ in range(3):
+            self.meter.begin(1)
+        for _ in range(LIMIT):
+            self.meter.reserve({"turn": 1})
+        new = Meter(self.home, continuation=True)
+        with self.assertRaisesRegex(Stopped, "Start a continuation"):
+            new.reserve({})
+        number, _ = new.begin(1)
+        self.assertEqual(number, 4)
+        receipt = read(new.reserve(dict(turn=1, attempt=number)))
+        self.assertTrue(receipt["continuation"])
+        self.assertEqual(receipt["ordinal"], LIMIT+1)
+        self.assertEqual(self.meter.count(), LIMIT+1)
+        with self.assertRaisesRegex(Stopped, "one attempt"):
+            new.begin(1)
+        with self.assertRaisesRegex(Stopped, "budget"):
+            Meter(self.home).begin(1)
+        with self.assertRaisesRegex(Stopped, "budget"):
+            Meter(self.home).reserve({})
+
     def test_response_receipt_has_only_public_metadata(self):
         response = requests.Response()
         response.status_code = 200

@@ -63,8 +63,12 @@ def safe_reason(error):
 class Meter:
     """One shared, fail-closed reservation ledger for all turns of one study."""
 
-    def __init__(self, home):
+    def __init__(self, home, *, continuation=False):
         self.home = home
+        # Only the current invocation can receive a renewed authorization.
+        # All earlier attempts and failed requests remain in the same ledger.
+        self.continuation = continuation
+        self.started = False
         home.mkdir(parents=True, exist_ok=True)
         self.receipts = home / "receipts"
         self.receipts.mkdir(exist_ok=True)
@@ -76,14 +80,18 @@ class Meter:
             raise Stopped("Already accepted")
         if turn > 1 and not (self.home / f"q{turn-1}.audit.json").is_file():
             raise Stopped("Audit the previous turn first")
-        if self.count() >= LIMIT:
+        if self.started and self.continuation:
+            raise Stopped("A continuation can start only one attempt")
+        if not self.continuation and self.count() >= LIMIT:
             raise Stopped("Study budget reached")
-        for i in range(1, ATTEMPTS+1):
+        slots = len(list(self.home.glob(f"q{turn}-attempt-*"))) + 1 if self.continuation else ATTEMPTS
+        for i in range(1, slots+1):
             folder = self.home / f"q{turn}-attempt-{i}"
             try:
                 folder.mkdir()
             except FileExistsError:
                 continue
+            self.started = True
             return i, folder
         raise Stopped("Turn attempt limit reached")
 
@@ -91,11 +99,14 @@ class Meter:
         return len(list(self.receipts.glob("*.json")))
 
     def reserve(self, data):
-        for i in range(1, LIMIT + 1):
+        slots = self.count() + 1 if self.continuation else LIMIT
+        if self.continuation and not self.started:
+            raise Stopped("Start a continuation before dispatch")
+        for i in range(1, slots + 1):
             path = self.receipts / f"{i:02}.json"
             try:
                 with path.open("x", encoding="utf8", newline="\n") as f:
-                    f.write(dump(dict(data, ordinal=i, status="reserved"))+"\n")
+                    f.write(dump(dict(data, ordinal=i, status="reserved", continuation=self.continuation))+"\n")
                 return path
             except FileExistsError:
                 continue
@@ -138,7 +149,8 @@ class MeteredRun(Run):
             prompt_sha256=digest(payload["messages"][0]["content"]),
             body_sha256=digest(dump(payload)), temperature=payload.get("temperature")))
         row = read(path)
-        print(f"Q{self.turn} attempt {self.attempt} · request {row['ordinal']}/{LIMIT} · {role}", flush=True)
+        suffix = " · authorized continuation" if self.meter.continuation else f"/{LIMIT}"
+        print(f"Q{self.turn} attempt {self.attempt} · request {row['ordinal']}{suffix} · {role}", flush=True)
         begin = time.monotonic()
         try:
             response = super().send(role, payload)
@@ -187,9 +199,9 @@ def revision():
     return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, env=env).strip()
 
 
-def attempt(home, turn):
+def attempt(home, turn, *, continuation=False):
     prepare()
-    meter = Meter(home)
+    meter = Meter(home, continuation=continuation)
     parent, selection = None, {}
     if turn > 1:
         previous = home / f"q{turn-1}.json"
@@ -211,7 +223,7 @@ def attempt(home, turn):
     for k in list(os.environ):
         if re.search(r"key|token|auth|secret|pass(word)?|endpoint|debug|trace|cookie", k, re.I):
             del os.environ[k]
-    meta = dict(mode="live", started=now(), run_id=run.id, turn=turn, attempt=number,
+    meta = dict(mode="live", continuation=continuation, started=now(), run_id=run.id, turn=turn, attempt=number,
                 model=run.config["model"], snapshot=META["sha256"], prompt_version=PROMPT_VERSION,
                 revision=base_revision,
                 engine_sha256=digest((ROOT / "engine/agents.py").read_bytes()),
@@ -245,11 +257,13 @@ def main():
     parser.add_argument("--study", required=True)
     parser.add_argument("--turn", type=int, required=True, choices=(1,2,3))
     parser.add_argument("--execute", action="store_true", required=True)
+    parser.add_argument("--authorized-continuation", action="store_true",
+                        help="Explicit authorization to run one more bounded attempt beyond the study defaults")
     args = parser.parse_args()
     if not re.fullmatch(r"live-[a-z0-9-]{4,40}", args.study):
         parser.error("Choose a short live- study label")
     try:
-        return attempt(STATE / "intent" / args.study, args.turn)
+        return attempt(STATE / "intent" / args.study, args.turn, continuation=args.authorized_continuation)
     except Exception as error:
         print("Study stopped:", safe_reason(error))
         return 1
