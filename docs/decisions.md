@@ -74,3 +74,13 @@ The work stays on `codex/scholarlens-p0`. Every numbered step is a separate comm
 **Decision and reason.** Keep parsed values and derived studies in memory. Require the request token for uploads, profile changes, row pages and removal. Bind file reads to an HTTP-only same-site session cookie, verify that parent and selection come from the same file, and block all file requests from entering the model path. Reject attempts to save file studies to SQLite. Limit the process to eight uploads, 32 studies per file and a 128 MiB estimated data budget. The budget is accounting, not a bound on process RSS. Closing a tab alone does not reclaim server memory. Use Remove or shut down the server. A downloaded figure contains derived values and labels and survives removal.
 
 **Rollback.** Remove file endpoints and the feature descriptor from the local server. The article application does not require a cookie for its existing endpoints.
+
+## Review-time files · browser entry
+
+**Question.** How can new reviewers reach the upload workflow without changing existing study links?
+
+**Options.** Replace the existing home screen, add a separate application, or expose a header action with an optional direct entry URL.
+
+**Decision and reason.** Keep the article workflow. Show file controls only when the backend declares file support. Use `/?upload=1` to open the local picker directly. Strip the flag after opening, preserve only an opaque study ID for refresh, and never put row or column values in a URL. Keep method, field types and row scope editable. Link both directions between rendered results and original records. The existing Worker has no file capability flag.
+
+**Rollback.** Hide the feature flag. The local client continues to support the original data source and saved studies.

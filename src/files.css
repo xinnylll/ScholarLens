@@ -1,0 +1,390 @@
+/* Local file workflow. Reuse the workspace typography and teal action color. */
+.fileEnabled header {
+  gap: clamp(9px, 1.2vw, 18px);
+}
+.fileEnabled .source {
+  min-width: 0;
+  max-width: min(26vw, 340px);
+}
+.fileEnabled .source > span,
+.fileMode .title h1 {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.fileEnabled .brand,
+.fileEnabled .hist,
+.uploadButton,
+.filePrimary {
+  flex-shrink: 0;
+}
+.uploadButton,
+.filePrimary,
+.editFile {
+  font-weight: 630;
+  color: var(--deep);
+  border: 1px solid #b5dbd5;
+  padding: 6px 12px;
+  background: #eff9f7;
+  justify-content: center;
+  white-space: nowrap;
+}
+.uploadButton span {
+  margin-left: -4px;
+}
+.uploadButton:hover:enabled,
+.editFile:hover:enabled {
+  background: var(--tint);
+}
+.filePrimary {
+  background: var(--teal);
+  color: #fff;
+  border: 0;
+  padding: 9px 16px;
+}
+.filePrimary:hover:enabled {
+  background: var(--deep);
+}
+.fileMode .scope { white-space: nowrap }
+.fileMode .rowsLink {
+  padding: 0 0 0 12px;
+  gap: 2px;
+  color: var(--deep);
+  font-size: inherit;
+}
+.fileMode .rowsLink svg { width: 14px }
+.fileMode .measures { row-gap: 2px }
+.mobileFinding { display: none }
+.fileSummary {
+  margin: 17px 2px 12px;
+  border-top: 1px solid var(--rule);
+  padding-top: 18px;
+  font-size: 15px;
+}
+.fileSummary .minihead {
+  color: var(--deep);
+  margin-bottom: 10px;
+}
+.fileSummary strong {
+  display: block;
+  font-weight: 670;
+  font-size: 16px;
+}
+.fileSummary p {
+  color: var(--slate);
+  margin: 3px 0 9px;
+}
+.fileRule { height: 8px }
+.fileSummary > button {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 9px 0;
+  color: var(--deep);
+}
+.fileSummary > button svg:last-child { margin-left: auto }
+.fileSummary > button:hover:enabled { background: #e7f1f2 }
+.fileSummary > button:disabled { opacity: .5 }
+.fileDialog {
+  border: 1px solid #c9dddd;
+  border-radius: 17px;
+  color: var(--ink);
+  width: min(566px, calc(100% - 34px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: auto;
+  box-shadow: 0 24px 80px #0b314235;
+  overflow: hidden;
+  font: inherit;
+}
+.fileWide { width: min(1030px, calc(100% - 38px)) }
+.fileDialog::backdrop {
+  background: rgb(14 41 59 / 35%);
+  backdrop-filter: blur(2px);
+}
+.fileShell {
+  display: flex;
+  flex-direction: column;
+  max-height: min(880px, calc(100dvh - 44px));
+  min-height: 0;
+}
+.fileHeading,
+.fileBody,
+.fileIdentity,
+.fileActions,
+.fileTabs {
+  padding-inline: 26px;
+}
+.fileHeading, .fileIdentity, .fileActions, .fileTabs, .sourcePaging {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.fileHeading {
+  justify-content: space-between;
+  padding-block: 15px 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.fileHeading h2 { font-size: 21px }
+.fileBody {
+  padding-block: 18px 22px;
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  min-height: 0;
+  overflow-wrap: anywhere;
+}
+.fileBody p, .fileIdentity p {
+  color: var(--slate);
+  line-height: 1.44;
+  font-size: 15px;
+}
+.fileBody .fileLead {
+  font-size: 18px;
+  margin-bottom: 4px;
+  font-weight: 640;
+  color: var(--ink);
+}
+.fileBody .fileHelp {
+  font-size: 14px;
+  margin: 6px 0 0;
+}
+.fileInput { display: none }
+.dropArea {
+  border: 1.5px dashed #78b8b0;
+  background: #f3faf9;
+  flex-direction: column;
+  justify-content: center;
+  padding: 22px 14px;
+  width: 100%;
+  margin: 20px 0;
+  border-radius: 12px;
+  text-align: center;
+  gap: 6px;
+}
+.dropArea > * { pointer-events: none }
+.dropArea.drag, .dropArea:hover:enabled {
+  border-color: var(--deep);
+  background: var(--tint);
+}
+.dropArea b { font-size: 17px; font-weight: 650 }
+.dropArea span, .fileName span > span { font-size: 14px; font-weight: 430; color: var(--slate) }
+.dropArea u { color: var(--deep); text-underline-offset: 3px }
+.dropArea svg:not(.lens) { width: 34px; height: 34px; color: var(--teal); stroke-width: 1.6; margin-bottom: 3px }
+.fileLabel { display: block; color: var(--ink); font-size: 15px; font-weight: 620; min-width: 0 }
+.fileLabel > span { font-size: 14px; font-weight: 430; margin-left: 6px; color: var(--slate) }
+.fileDialog input:not([type=file]), .fileDialog select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  text-overflow: ellipsis;
+  border-radius: 7px;
+  border: 1px solid #b8cdd4;
+  background: white;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 470;
+  color: var(--ink);
+  min-height: 41px;
+}
+.fileDialog select:focus, .fileDialog input:focus {
+  outline: 2px solid #73b5ae;
+  outline-offset: 1px;
+}
+.filePending, .privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 18px;
+}
+.filePending svg, .privacy svg { color: var(--deep); margin-top: 2px }
+.fileDialog .privacy p { font-size: 14px }
+.fileDialog .fileAlert, .fileDialog .confirmFile p {
+  background: #fff4e7;
+  color: #824510;
+  padding: 8px 11px;
+  border-radius: 8px;
+}
+.fileDialog .fileAlert { margin-top: 14px }
+.sheetList { margin: 16px 0; display: grid; gap: 9px }
+.sheetList button {
+  border: 1px solid var(--rule);
+  padding: 12px;
+  min-width: 0;
+}
+.sheetList button > svg:last-child { margin-left: auto }
+.sheetList button > svg:first-child { color: var(--teal) }
+.fileList {
+  margin-top: 22px;
+  border-top: 1px solid var(--rule);
+}
+.fileList h3 { margin: 16px 0 6px }
+.fileList > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.fileName { flex: 1; min-width: 0; padding-block: 10px; gap: 12px }
+.fileName > svg, .fileIdentity > svg:not(.lens) {
+  color: var(--teal);
+  width: 22px;
+  height: 22px;
+}
+.fileName > span > span { display: block }
+.fileName b { font-size: 16px; font-weight: 630 }
+.confirmFile {
+  flex: 0 0 100%;
+  background: #fff4e7;
+  text-align: right;
+  padding-bottom: 4px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+.confirmFile > p { text-align: left }
+.danger { color: #9e3329 }
+.fileIdentity {
+  align-items: flex-start;
+  gap: 10px;
+  overflow-wrap: anywhere;
+  padding-block: 14px 12px;
+}
+.fileIdentity > svg:not(.lens) { margin-top: 3px }
+.fileIdentity strong { font-size: 17px }
+.fileIdentity p { font-size: 14px }
+.fileTabs { gap: 18px; border-bottom: 1px solid var(--rule) }
+.fileTabs button {
+  border-radius: 0;
+  padding: 7px 2px 10px;
+  color: var(--slate);
+  border-bottom: 2px solid transparent;
+}
+.fileTabs [aria-pressed=true] {
+  color: var(--deep);
+  border-color: var(--teal);
+}
+.fileWhy {
+  border-left: 3px solid var(--teal);
+  padding: 2px 0 2px 13px;
+  margin-bottom: 18px;
+}
+.fileWhy p { margin-top: 4px }
+.fileWarnings, .fileHash, .typeEditor {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.fileWarnings {
+  margin: 9px 0 15px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #eff4f6;
+  color: #385568;
+}
+.fileSummary .fileWarnings { background: #e8eff3 }
+.fileWarnings ul { margin: 6px 0 0; padding-left: 19px }
+.fileWarnings li { margin: 5px 0 }
+.fileSummary summary, .fileDialog summary { cursor: pointer; font-weight: 610 }
+.fieldGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+  row-gap: 12px;
+  margin: 16px 0 18px;
+}
+.fileWide .fieldGrid { margin-top: 0 }
+.typeEditor, .fileHash {
+  padding: 13px 0 0;
+  border-top: 1px solid var(--rule);
+  margin-top: 13px;
+}
+.typeEditor > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 45%;
+  gap: 12px;
+  align-items: center;
+  margin: 13px 0;
+}
+.fileDialog .typeEditor p, .fileHash p { font-size: 14px }
+.fileHash :not(summary) { margin-top: 6px }
+.fileHash code { display: block; font-size: 13px }
+.fileActions {
+  padding-block: 14px;
+  justify-content: space-between;
+  border-top: 1px solid var(--rule);
+}
+.sourceTable {
+  overflow: auto;
+  max-height: min(48dvh, 485px);
+  margin-top: 16px;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+}
+.sourceTable table { font-size: 14px; min-width: 100%; border-collapse: separate; border-spacing: 0 }
+.sourceTable tr > * {
+  padding: 8px 12px;
+  white-space: pre-wrap;
+  min-width: 100px;
+  max-width: 275px;
+  text-align: left;
+  border-bottom: 1px solid var(--rule);
+  background: white;
+}
+.sourceTable thead th { white-space: nowrap; position: sticky; inset-block-start: 0; background: var(--wash); z-index: 1 }
+.sourceTable tr > :first-child { position: sticky; left: 0; border-right: 1px solid var(--rule); min-width: 76px }
+.sourceTable thead tr > :first-child { z-index: 2 }
+.sourceTable tbody tr:hover td { background: #eff9f7 }
+.sourceTable em, .fileBlank { color: var(--muted) }
+.fileBlank { text-align: center; padding: 30px 0 }
+.sourcePaging { margin-top: 12px; justify-content: space-between; font-size: 15px }
+
+@media (max-width: 1050px) {
+  .fileEnabled .model { display: none }
+  .fileMode .mainbar .slice { display: none }
+}
+@media (max-width: 860px) {
+  .fileMode .mobileFinding {
+    margin: 5px 0 0;
+    color: #355568;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 430;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 650px) {
+  .fileEnabled header { gap: 5px; padding-inline: 9px }
+  .fileEnabled .source, .fileMode .scope, .uploadButton span { display: none }
+  .fileEnabled .hist { font-size: 0; gap: 0; padding: 9px }
+  .uploadButton, .editFile { font-size: 14px; padding: 7px 9px }
+  .fileMode .title h1 { font-size: 19px }
+  .fileMode .mainbar { gap: 1px }
+  .fileMode .footbar { padding: 5px 8px }
+  .fileMode .footbar .choice { max-width: unset }
+  .fileMode .figures { overflow: auto }
+  .fileMode .pane { min-height: 305px }
+  .fileMode .double .pane { min-height: 385px }
+  .fileDialog, .fileWide { width: calc(100% - 18px); border-radius: 13px }
+  .fileShell { max-height: calc(100dvh - 20px) }
+  .fileHeading, .fileBody, .fileIdentity, .fileActions, .fileTabs { padding-inline: 16px }
+  .fileHeading { padding-block: 10px }
+  .fileBody { padding-block: 14px }
+  .fieldGrid { column-gap: 10px }
+  .sourcePaging, .sourcePaging button { gap: 5px; padding-inline: 0; font-size: 14px }
+  .fileIdentity { padding-block: 10px 7px }
+}
+@media (max-width: 380px) {
+  .fileEnabled .brand { font-size: 16px; gap: 4px }
+  .fileEnabled .lens { width: 25px }
+  .fileEnabled header { gap: 4px; padding-inline: 6px }
+  .fileEnabled .hist, .fileEnabled .mobile, .uploadButton { padding: 6px }
+  .editFile { font-size: 13px; padding-inline: 7px }
+  .fileMode .mainbar .icon { padding-inline: 6px }
+  .fileMode .measures span + span:before { margin: 0 5px }
+  .fileMode .rowsLink { padding-left: 6px }
+}

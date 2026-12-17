@@ -355,7 +355,7 @@ export function Inspect({
                   <span>
                     {r.title}
                     <small>
-                      {r.mock ? 'Mock study' : r.example ? 'Recorded study' : 'Local analysis'} ·{' '}
+                      {r.fileName || (r.mock ? 'Mock study' : r.example ? 'Recorded study' : 'Local analysis')} ·{' '}
                       {new Date(r.created * 1000).toLocaleString()}
                     </small>
                     {r.parent && (
@@ -388,7 +388,7 @@ export function Inspect({
               )}
             </>
           )}
-          {stud && type === 'Evidence' && <Evidence stud={stud} selection={select} />}
+          {stud && !stud.file && type === 'Evidence' && <Evidence stud={stud} selection={select} />}
           {stud && type === 'Data' && current && (
             <>
               <small>Data version · {stud.fingerprint}</small>
@@ -428,7 +428,13 @@ export function Inspect({
                 {stud.model} · {stud.id}
               </small>
               <p>{stud.algorithm}</p>
-              <p>D3 7.9.0 · Observable Plot 0.6.17</p>
+              <p>{stud.file && stud.libraries
+                ? Object.entries(stud.libraries).map(([alias, v]) => alias + ' ' + v).join(' · ')
+                : 'D3 7.9.0 · Observable Plot 0.6.17'}</p>
+              {stud.file && <>
+                <Code name="Local calculation" body={JSON.stringify(stud.file.config, null, 2)} />
+                <Code name="Mark and scale settings" body={JSON.stringify(stud.design?.grammar, null, 2)} />
+              </>}
               {stud.displayRevision && (
                 <p>Display revised in run {stud.displayRevision.id}. See Activity for both runs.</p>
               )}

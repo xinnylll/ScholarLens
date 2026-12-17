@@ -6,6 +6,14 @@
 
 ![A coauthor network and a hierarchical layout linked by a shared selection](evidence/screens/compare.png)
 
+## Analyze a file
+
+Start the local app below. Open [Upload data](http://127.0.0.1:8765/?upload=1) or click **Upload data** in the header. Choose one CSV, TSV, Excel (.xlsx or .xls) or JSON file. Choose a sheet or records array when asked. With no question, analysis starts automatically. An optional question can match English or Chinese field names and method keywords. Use **Edit analysis** for explicit controls. Prediction, general filtering and causal inference are outside this local mode.
+
+* **Edit analysis** shows the method, measures, calculation, time period when relevant and rows to include. Expand **Field types and missing values** to review or change the assumptions.
+* **Source rows** shows original records. Select a mark, a legend group or drag from blank space. Use **Inspect** to see the contributing rows, or choose **Edit analysis** to recompute on that selection. Click an excluded count to inspect missing values directly.
+* **Compare** and **History** keep earlier versions in the browser session. **Export** offers a self-contained figure and an analysis record. **Upload data** lists temporary files and allows removal.
+
 ## Run on Windows
 
 Install Python 3.11 or newer with venv, Node 22.12+ with npm, and Chrome. Tested with Python 3.13.2 and Node 24.13.0. In PowerShell, change into the folder containing this README and run
@@ -16,7 +24,7 @@ Install Python 3.11 or newer with venv, Node 22.12+ with npm, and Chrome. Tested
 
 Visit [http://127.0.0.1:8765](http://127.0.0.1:8765). Keep the terminal open. Stop with Ctrl+C. First launch installs dependencies into `.venv` and `node_modules` and builds the web client. To use installed Edge instead, set `$env:SL_BROWSER='msedge'` before launching. The application binds only to loopback.
 
-No key is needed for the three recorded studies, History, downloads, or linked recomputation. **Recorded study** means an interactive rendering of a saved result from an actual model call. **Live analysis** means a new provider run. **Linked update** reuses the generated computation with new rows. The model dot indicates key presence, not provider health.
+No key is needed for file analysis, the three recorded studies, History, downloads, or linked recomputation. **Recorded study** means an interactive rendering of a saved result from an actual model call. **Live analysis** means a new provider run. **Linked update** reuses the generated computation with new rows. The model dot indicates key presence, not provider health.
 
 For a quick look without installing anything, download the project and open any [standalone HTML](docs/interactive/) in a browser. Start with [annual shares](docs/interactive/years.html), [coauthors](docs/interactive/network.html), [bundled links](docs/interactive/bundle.html) or the [matrix](docs/interactive/matrix.html). The library code and result rows travel with each file. Language requests, the evidence drawer, cross-view links and history require the server.
 

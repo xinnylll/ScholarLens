@@ -10,6 +10,7 @@
     "study:intent": "node scripts/study.mjs intent",
     "preview:intent": "node scripts/study.mjs preview --port 18771",
     "test:review": "node tests/review-ui.mjs",
+    "test:files": "node tests/imports.mjs",
     "figure": "node scripts/print.mjs",
     "test:figure": "node scripts/print.mjs --check",
     "study:scale": "node scripts/study.mjs scale && node tests/benchmark-scale.mjs",

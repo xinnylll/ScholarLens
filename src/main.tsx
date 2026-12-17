@@ -28,19 +28,23 @@ import {
   X,
   FileCode2,
   Layers,
+  FileUp,
+  SlidersHorizontal,
   ChartNoAxesCombined,
   Network,
 } from 'lucide-react'
 import { Inspect } from './Inspect'
 import { Figure } from './Figure'
+import { FileOverview, FilePanel, UploadDialog, selectedRows } from './Files'
 import { get, count, entries, label, saveFile } from './types'
-import type { Study, Step, Info, Selection } from './types'
+import type { Study, Step, Info, Selection, FileJob } from './types'
 import '@fontsource-variable/manrope'
 import '@fontsource-variable/source-sans-3'
 import { Comparison } from './Review'
 import { sameRows } from './metrics'
 import './style.css'
 import './review.css'
+import './files.css'
 function Lens() {
   return (
     <svg viewBox="0 0 40 40" aria-hidden="true" className="lens">
@@ -73,12 +77,18 @@ function App() {
     [chat, setChat] = useState(false)
   const [expanded, expand] = useState(false)
   const [pending, setPending] = useState('')
+  const [filePanel, setFilePanel] = useState<'' | 'upload' | 'settings' | 'rows' | 'excluded'>('')
+  const [fileMessage, setFileMessage] = useState('')
+  const fileRun = useRef(false)
   const job = useRef(''),
     input = useRef<HTMLTextAreaElement>(null),
     turn = useRef(0)
   async function open(id?: string) {
     if (job.current) return
     const stamp = ++turn.current
+    setFilePanel('')
+    setFileMessage('')
+    setDraft('')
     setError('')
     setDrawer('')
     setMenu(false)
@@ -88,8 +98,20 @@ function App() {
     setSel({})
     setOther({})
     setPending('')
-    const a = id ? await version(id) : undefined
-    const b = a?.parent ? await version(a.parent) : undefined
+    let a: Study | undefined, b: Study | undefined
+    try {
+      a = id ? await version(id) : undefined
+      b = a?.parent ? await version(a.parent) : undefined
+    } catch {
+      if (stamp !== turn.current) return
+      setError('This version is no longer available. Refresh or upload the file again.')
+      if (id?.startsWith('file-')) {
+        setFileMessage('This temporary study has expired. Upload the file again.')
+        setFilePanel('upload')
+        await load()
+      }
+      return
+    }
     if (stamp !== turn.current) return
     expand(false)
     setV(a)
@@ -101,6 +123,12 @@ function App() {
     const i = await get<Info>('/api/start')
     setInfo(i)
     if (first) {
+      if (i.files && new URLSearchParams(window.location.search).get('upload') === '1') {
+        window.history.replaceState(null, '', window.location.pathname)
+        await open()
+        uploadDialog()
+        return
+      }
       const id = localStorage.getItem('analysis')
       await open(
         id === ''
@@ -136,22 +164,50 @@ function App() {
     job.current = ''
     setBusy('')
     setSteps([])
-    if (pending !== 'Update linked view') setDraft(pending)
+    if (!fileRun.current && pending !== 'Update linked view') setDraft(pending)
     setPending('')
     setError('Stopped. Your previous result is unchanged.')
   }
-  async function run(linked = false, s: Selection = {}) {
-    if (job.current || (!linked && (!draft.trim() || !info?.config.live))) return
+  function uploadDialog(message = '') {
+    setFileMessage(message)
+    setFilePanel('upload')
+    setMenu(false)
+    setDrawer('')
+    setError('')
+  }
+  function analyzeFile(params: FileJob) {
+    if (job.current) return
+    setFilePanel('')
+    setDrawer('')
+    setChat(false)
+    setDraft('')
+    void run(false, {}, params)
+  }
+  function evidence() {
+    if (v?.file) setFilePanel('rows')
+    else setDrawer('Evidence')
+  }
+  async function run(linked = false, s: Selection = {}, file?: FileJob) {
+    if (job.current || (!linked && !file && !draft.trim())) return
+    if (v?.file && !file) {
+      file = {
+        uploadId: v.file.id, parent: v.id, question: draft.trim(),
+        scope: count(sel) ? 'selected' : 'current', selection: sel,
+        config: { method: 'auto', types: v.file.config.types },
+      }
+    }
+    if (!linked && !file && !info?.config.live) return
+    fileRun.current = !!file
     const key = crypto.randomUUID()
     job.current = key
-    const question = linked ? 'Update linked view' : draft.trim()
-    setPending(question)
+    const question = file ? file.question || '' : linked ? 'Update linked view' : draft.trim()
+    setPending(question || 'Analyzing local file')
     setBusy(key)
     setSteps([])
     setError('')
     if (!linked) setDraft('')
     try {
-      const r = await post('analyze', {
+      const r = await post('analyze', file ? { ...file, key, question } : {
         key,
         question,
         selection: linked ? s : sel,
@@ -189,7 +245,14 @@ function App() {
         setBusy('')
         job.current = ''
         setPending('')
-        if (linked) setOther(v?.selection || {})
+        if (file) {
+          if (!file.parent) uploadDialog(e.message)
+          else {
+            setDraft(question)
+            setChat(true)
+            setFull(false)
+          }
+        } else if (linked) setOther(v?.selection || {})
         else setDraft(question)
       }
     }
@@ -201,6 +264,7 @@ function App() {
         {error || 'Opening workspace…'}
       </div>
     )
+  const file = v?.file
   const d = info.dataset,
     last = steps[steps.length - 1]
   const n = count(sel),
@@ -250,25 +314,28 @@ function App() {
     if (compare) setFull(false)
   }
   return (
-    <div className={'layout ' + (full ? 'full ' : '') + (chat ? 'showchat' : '')}>
+    <div className={'layout ' + (full ? 'full ' : '') + (chat ? 'showchat ' : '') +
+        (info.files ? 'fileEnabled ' : '') + (file ? 'fileMode' : '')}>
       <header>
         <div className="brand">
           <Lens />
           ScholarLens
         </div>
-        <button className="source" onClick={() => setDrawer('Data source')}>
+        <button className="source" title={file?.name || 'Data source'}
+          onClick={() => file ? setFilePanel('settings') : setDrawer('Data source')}>
           <Database />
-          <span>
-            OpenAlex <span className="quiet"> / </span> IEEE TVCG
-          </span>
+          <span>{file ? file.name : <>OpenAlex <span className="quiet"> / </span> IEEE TVCG</>}</span>
           <ChevronDown />
         </button>
         <div className="spacer" />
-        <span className={'model ' + (!info.config.live ? 'offline' : '')}>
+        <span className={'model ' + (!file && !info.config.live ? 'offline' : '')}>
           <i />
-          {info.config.live ? info.config.model : 'Live unavailable'}
+          {file ? 'Local analysis' : info.config.live ? info.config.model : info.files ? 'Article chat offline' : 'Live unavailable'}
         </span>
-        <button className="hist" onClick={() => setDrawer('History')}>
+        {info.files && <button className="uploadButton" disabled={!!busy} onClick={() => uploadDialog()} aria-label="Upload data">
+          <FileUp /> Upload<span> data</span>
+        </button>}
+        <button className="hist" aria-label="History" onClick={() => setDrawer('History')}>
           <History /> History
         </button>
         <button
@@ -285,9 +352,9 @@ function App() {
       <main>
         <section className="sidebar">
           <div className="sidehead">
-            <strong>Research chat</strong>
+            <strong>{file ? 'File analysis' : 'Research chat'}</strong>
             <button
-              title="Start a new analysis"
+              title={file ? 'Return to article collection' : 'Start a new analysis'}
               disabled={!!busy}
               onClick={() => {
                 open()
@@ -297,14 +364,14 @@ function App() {
                 setTimeout(() => input.current?.focus(), 100)
               }}
             >
-              <Plus /> New
+              {file ? <><BookOpen /> Articles</> : <><Plus /> New</>}
             </button>
           </div>
           <div className="dialogue" key={v?.id}>
             {v && (
               <>
                 <div className="you">
-                  <div className="who">{v.mock ? 'Mock question' : v.example ? 'Recorded question' : 'You'}</div>
+                  <div className="who">{file ? 'Local request' : v.mock ? 'Mock question' : v.example ? 'Recorded question' : 'You'}</div>
                   <div className={expanded || v.question.length <= 190 ? '' : 'short'}>
                     {v.question}
                   </div>
@@ -342,7 +409,8 @@ function App() {
                 </p>
               </div>
             )}
-            {!busy && examples.length > 0 && (
+            {file && <FileOverview file={file} marks={n} edit={() => setFilePanel('settings')} rows={evidence} />}
+            {!file && !busy && examples.length > 0 && (
               <section className="examples">
                 <div className="minihead">
                   <BookOpen />
@@ -386,10 +454,10 @@ function App() {
             )}
             {n > 0 && (
               <div className="selected">
-                <button onClick={() => setDrawer('Evidence')}>
+                <button onClick={evidence}>
                   <MousePointer2 />
                   <span>
-                    {n === 1 ? desc || 'One record' : n + ' records'}
+                    {file ? selectedRows(file, sel).toLocaleString() + ' source rows' : n === 1 ? desc || 'One record' : n + ' records'}
                     <small>View evidence</small>
                   </span>
                 </button>
@@ -403,10 +471,10 @@ function App() {
                 ref={input}
                 aria-label="Ask a question"
                 disabled={!!busy}
-                maxLength={2500}
+                maxLength={file ? 600 : 2500}
                 placeholder={
-                  n
-                    ? 'Ask about your selection…'
+                  file ? n ? 'Try “distribution” on selected rows…' : 'Enter a method and field names…'
+                    : n ? 'Ask about your selection…'
                     : v
                       ? 'Ask a follow-up question…'
                       : 'Ask about this dataset…'
@@ -422,19 +490,20 @@ function App() {
               />
               <div>
                 <span>
-                  {busy ? 'Running' : info.config.live ? 'Enter to send' : 'Configure a key to ask'}
+                  {busy ? 'Running' : file ? 'Local · keywords only' : info.config.live ? 'Enter to send' :
+                    info.files ? 'File analysis works without a key' : 'Configure a key to ask'}
                 </span>
                 <button
                   aria-label={busy ? 'Cancel' : 'Send question'}
                   className="send"
-                  disabled={!busy && (!draft.trim() || !info.config.live)}
+                  disabled={!busy && (!draft.trim() || (!file && !info.config.live))}
                   onClick={() => (busy ? stop() : run())}
                 >
                   {busy ? <Square /> : <ArrowUp />}
                 </button>
               </div>
             </div>
-            <div className="sidenote">Verify AI results against the source data.</div>
+            <div className="sidenote">{file ? 'Check inferred fields and source rows before sharing.' : 'Verify AI results against the source data.'}</div>
           </div>
         </section>
         <section className="workspace" onClick={() => menu && setMenu(false)}>
@@ -452,7 +521,7 @@ function App() {
             )}
             <span className="scope">
               {v
-                ? v.linkedFrom
+                ? file ? 'File study' : v.linkedFrom
                   ? 'Linked update'
                   : v.mock
                     ? 'Mock study'
@@ -463,10 +532,13 @@ function App() {
                         : 'Linked update'
                 : 'Collection overview'}
             </span>
-            <span className="slice">{d.records.toLocaleString()} papers · 2019–2024</span>
+            <span className="slice">{file ? file.fields.length + ' fields · ' + file.count.toLocaleString() + ' rows'
+              : d.records.toLocaleString() + ' papers · 2019–2024'}</span>
             <div className="spacer" />
             {v && (
               <>
+                {file && <button className="editFile" aria-label="Edit analysis" disabled={!!busy}
+                  onClick={() => setFilePanel('settings')}><SlidersHorizontal /> <span>Edit analysis</span></button>}
                 <button
                   className={'icontext ' + (compare ? 'on' : '')}
                   title="Compare with previous view"
@@ -525,7 +597,7 @@ function App() {
                       </button>
                       <button onClick={() => saveFile('render.js', v.code)}>
                         <Braces />
-                        Generated code
+                        {file ? 'Renderer code' : 'Generated code'}
                       </button>
                       <button onClick={() => saveFile('study.json', JSON.stringify(v, null, 2))}>
                         <Layers />
@@ -549,8 +621,14 @@ function App() {
                         <b>{t.length.toLocaleString()}</b> {label(k)}
                       </span>
                     ))}
-                  <span>{v.model}</span>
+                  {file ? <>
+                    <span><b>{file.facts.used.toLocaleString()}</b> of {file.facts.scope.toLocaleString()} source rows</span>
+                    <button className="rowsLink" onClick={() => setFilePanel(file.facts.excluded > 0 ? 'excluded' : 'rows')}>
+                      {file.facts.excluded > 0 ? file.facts.excluded + ' excluded' : 'Source rows'} <ArrowUpRight />
+                    </button>
+                  </> : <span>{v.model}</span>}
                 </div>
+                {file && <button className="mobileFinding" onClick={() => setFilePanel('settings')}>{v.caption}</button>}
               </div>
               <div className={'figures ' + (compare && prior ? 'double' : '')}>
                 {compare && prior && (
@@ -583,15 +661,15 @@ function App() {
               )}
               <div className="footbar">
                 {n ? (
-                  <button className="choice" onClick={() => setDrawer('Evidence')}>
+                  <button className="choice" onClick={evidence}>
                     <MousePointer2 />
-                    {n} selected · View evidence
+                    {file ? selectedRows(file, sel).toLocaleString() + ' rows · Inspect' : n + ' selected · View evidence'}
                     <ArrowUpRight />
                   </button>
                 ) : (
                   <span className="hint">
                     <MousePointer2 />
-                    Hover for details · Shift + click to select more
+                    {file ? 'Click a mark or drag across a group' : 'Hover for details · Shift + click to select more'}
                   </span>
                 )}{' '}
                 {n > 0 && <button onClick={() => setSel({})}>Clear</button>}
@@ -610,11 +688,15 @@ function App() {
           ) : (
             <div className="welcome">
               <Lens />
-              <h1>Explore the TVCG collection</h1>
+              <h1>{info.files ? 'Explore a dataset' : 'Explore the TVCG collection'}</h1>
               <p>
+                {info.files && <>Upload a local table or explore the TVCG collection of </>}
                 {d.records.toLocaleString()} publications by {d.counts.authors.toLocaleString()}{' '}
                 authors, indexed by OpenAlex.
               </p>
+              {info.files && <button className="filePrimary" onClick={() => uploadDialog()}>
+                <FileUp /> Analyze CSV, Excel or JSON
+              </button>}
               <button className="secondary" onClick={() => setDrawer('Data source')}>
                 <Database />
                 Inspect dataset
@@ -632,6 +714,19 @@ function App() {
           )}
         </section>
       </main>
+      {filePanel === 'upload' && info.files && (
+        <UploadDialog info={info} message={fileMessage} close={() => setFilePanel('')} analyze={analyzeFile}
+          open={open} reload={load} discard={async id => {
+            await load()
+            if (id === file?.id) { await open(); setFull(false); setFilePanel('upload') }
+          }} />
+      )}
+      {file && v && (filePanel === 'settings' || filePanel === 'rows' || filePanel === 'excluded') && (
+        <FilePanel info={info} study={v} selection={sel} startRows={filePanel !== 'settings'} excluded={filePanel === 'excluded'}
+          close={() => setFilePanel('')} analyze={analyzeFile} locate={s => {
+            setSel(s); setFilePanel(''); setChat(false)
+          }} />
+      )}
       {drawer && (
         <Inspect
           type={drawer}

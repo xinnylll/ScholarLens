@@ -7,6 +7,7 @@ boundary feeds value-only tables into engine/files/profile.py outside that scope
 The local planner and measures retain a separate source index for each result row.
 File bindings use the same mark host and three-view verification as the article path.
 Their revisions remain in the loopback FileStore and bypass durable article history.
+The file panels share the article host's selection, compare and verification controls.
 """
 
 from base64 import b64encode

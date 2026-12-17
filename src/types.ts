@@ -5,6 +5,7 @@ export type Tables = Record<string, Row[]>
 export type Selection = Record<string, number[]>
 export type Design = {
   selected: string
+  grammar?: object
   rationale: string
   options: { name: string; basis: string; rejection?: string }[]
   primitives: string[]
@@ -47,8 +48,12 @@ export type Brief = {
   created: number
   parent?: string
   fingerprint: string
+  fileId?: string
+  fileName?: string
 }
 export type Study = Brief & {
+  file?: FileStudy
+  libraries?: Record<string, string>
   scripted_calls?: number
   network?: Record<string, unknown> | null
   snapshot?: string
@@ -76,6 +81,7 @@ export type Study = Brief & {
 }
 export type Info = {
   token: string
+  files?: { maxBytes: number; active: (FileSource & { versions: number })[] }
   runs: Brief[]
   dataset: {
     years: number[][]
@@ -103,4 +109,67 @@ export async function get<T>(url: string): Promise<T> {
   const r = await fetch(url)
   if (!r.ok) throw Error('Unable to open the saved result')
   return r.json()
+}
+
+export type FileSource = { id: string; name: string; sheet?: string; count: number; size: number }
+export type FileConfig = {
+  method: string
+  stat?: string | null
+  x?: number | null
+  y?: number | null
+  z?: number | null
+  period?: string
+  types?: Record<string, string>
+}
+export type FileField = {
+  index: number
+  name: string
+  kind: string
+  valid: number
+  distinct: number
+  unit: string
+  invalid: number
+  missing: number
+  note: string
+  inferred: string
+  min?: number | string
+  max?: number | string
+}
+export type FileChoice = {
+  method: string
+  label: string
+  defaults: FileConfig
+  roles: [string, string][]
+  stats: string[]
+  reason: string
+  score: number
+  automatic: boolean
+}
+export type FileProfile = FileSource & {
+  digest: string
+  fields: FileField[]
+  choices: FileChoice[]
+  config: FileConfig
+  warnings: string[]
+  format: string
+  locator: string
+  encoding?: string
+  reason: string
+  matches: string[]
+}
+export type FileStudy = FileProfile & {
+  facts: { scope: number; used: number; excluded: number }
+  members: Record<string, number[][]>
+  method: string
+  scope: string
+  positions: number[]
+  indices: number[]
+}
+export type FileJob = {
+  uploadId: string
+  config?: FileConfig
+  question?: string
+  scope: 'all' | 'current' | 'selected'
+  parent?: string
+  selection?: Selection
 }
