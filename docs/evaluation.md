@@ -145,3 +145,7 @@ Run `python -m tests.file_visuals` for the [fixture suite](../tests/fixtures/fil
 Run `python -m unittest tests.test_file_server` for loopback HTTP checks with two separate cookie jars. Browser geometry is mocked in this suite only. Assertions cover wrong host and request token, malformed uploads, multiple sheets, pagination, type correction, row membership, expired parents, cross-session reads, capacity, removal, no article-store writes and no model construction. Tests use an isolated temporary SQLite file.
 
 Run `npm run test:files` after building. Playwright chooses actual CSV files, follows a legend selection to 151 input rows, pages and searches columns, selects a mark from a source record, changes types and methods, compares versions, reloads, downloads HTML and JSON, recomputes a 123-row subset and removes both uploads. The test also checks excluded rows, direct upload entry and mobile layouts. It uses loopback port 18773 and an isolated history. Screenshots are kept under `.local/file-browser`.
+
+### Cross-dataset verification
+
+Run `npm run check:uploads` after building. The command uses ports 18840–18848, separate server processes and fresh Chrome profiles. It writes to `.local/file-review` and invokes `python -m tests.file_audit`. The [verification note](file-verification.md) identifies public versus synthetic examples and the limits of numerical and browser checks. To diagnose one fixture, use `npm run check:uploads -- club`. A partial run is not a complete audit. Regenerate the full set before packaging.

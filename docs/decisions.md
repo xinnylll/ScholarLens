@@ -94,3 +94,13 @@ The work stays on `codex/scholarlens-p0`. Every numbered step is a separate comm
 **Decision and reason.** Keep strict channel verification. A different lexical ordering of the same graph gave scores 0.029987373737373736 and 0.02998737373737374. No browser radius can express this difference at these sizes. Preserve the raw values and derive a four-decimal display field. Record both the field mapping and operator provenance. Report separate input outcomes and perform numerical checks on downloaded results independently.
 
 **Rollback.** Revert the derived field, local binding and regression together. This restores rejection of the nearly tied graph. The original graph operator, article path and archived studies are unchanged.
+
+## Review-time files · verification after the precision fix
+
+**Question.** How do we distinguish analysis of the chosen bytes from a plausible caption in a demo?
+
+**Options.** Check the DOM alone, recompute on the server using its own methods, or download results from separate browser sessions and recompute from the corresponding input.
+
+**Decision and reason.** Isolate each dataset in a fresh loopback server, history and browser profile. Only an explicit follow-up shares the first profile. Record each failure separately and refuse to certify an incomplete run. Open each downloaded HTML offline and exercise keyboard selection. Recompute the downloaded JSON from original input files in a module with no engine imports. For the small graph, enumerate shortest paths for betweenness. Community reproducibility uses the same pinned NetworkX implementation on an independently reconstructed graph. Check negative controls by deliberately corrupting the result text and row references in memory.
+
+**Rollback.** Remove the standalone dataset generator, receipts test and independent checker. The application does not depend on their output.

@@ -9,6 +9,7 @@ File bindings use the same mark host and three-view verification as the article 
 Their revisions remain in the loopback FileStore and bypass durable article history.
 The file panels share the article host's selection, compare and verification controls.
 File score display precision is recorded separately from the raw operator output.
+The independent tests/file_audit.py operates on downloads, outside runtime planning.
 """
 
 from base64 import b64encode

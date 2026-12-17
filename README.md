@@ -14,6 +14,8 @@ Start the local app below. Open [Upload data](http://127.0.0.1:8765/?upload=1) o
 * **Source rows** shows original records. Select a mark, a legend group or drag from blank space. Use **Inspect** to see the contributing rows, or choose **Edit analysis** to recompute on that selection. Click an excluded count to inspect missing values directly.
 * **Compare** and **History** keep earlier versions in the browser session. **Export** offers a self-contained figure and an analysis record. **Upload data** lists temporary files and allows removal.
 
+Use `npm run check:uploads` to rerun the [cross-dataset checks](docs/file-verification.md) with the local Chrome installation. The generated input files, browser screenshots, interactive HTML, downloaded study records and numeric audit are in `.local/file-review/`. They are test outputs and never enter application retrieval.
+
 ## Run on Windows
 
 Install Python 3.11 or newer with venv, Node 22.12+ with npm, and Chrome. Tested with Python 3.13.2 and Node 24.13.0. In PowerShell, change into the folder containing this README and run
