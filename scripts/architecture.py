@@ -6,6 +6,7 @@ Option A describes the article workflow. The separate engine/files/reader.py inp
 boundary feeds value-only tables into engine/files/profile.py outside that scope.
 The local planner and measures retain a separate source index for each result row.
 File bindings use the same mark host and three-view verification as the article path.
+Their revisions remain in the loopback FileStore and bypass durable article history.
 """
 
 from base64 import b64encode

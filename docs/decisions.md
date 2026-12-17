@@ -64,3 +64,13 @@ The work stays on `codex/scholarlens-p0`. Every numbered step is a separate comm
 **Decision and reason.** Retrieve compatible cards at the measured result size. A binding supplies abstract mark and scale parameters, and a single checked JavaScript implementation draws them. Pass labels as JSON values, always use text nodes, and never treat a cell as a URL or a selector. The frame keeps a separate source-key mapping. Align plotted centers and radii to a 1/4096 CSS-pixel grid so that browser bounding-box readback is consistent for coincident values. Leave the existing verifier strict. Coverage checks test bindings. Occlusion and overdraw remain separate quality warnings.
 
 **Rollback.** Remove card-local bindings, the optional grammar parameter to the host and the local renderer. Existing recorded renderers do not use the parameter.
+
+## Review-time files · history boundary
+
+**Question.** How can a reviewer inspect original records, refresh the page and compare versions without writing their file into the article store?
+
+**Options.** Save a full copy in SQLite, keep uploads in browser storage, or keep a temporary workspace behind a session cookie on the loopback server.
+
+**Decision and reason.** Keep parsed values and derived studies in memory. Require the request token for uploads, profile changes, row pages and removal. Bind file reads to an HTTP-only same-site session cookie, verify that parent and selection come from the same file, and block all file requests from entering the model path. Reject attempts to save file studies to SQLite. Limit the process to eight uploads, 32 studies per file and a 128 MiB estimated data budget. The budget is accounting, not a bound on process RSS. Closing a tab alone does not reclaim server memory. Use Remove or shut down the server. A downloaded figure contains derived values and labels and survives removal.
+
+**Rollback.** Remove file endpoints and the feature descriptor from the local server. The article application does not require a cookie for its existing endpoints.

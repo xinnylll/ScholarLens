@@ -1,9 +1,10 @@
 """Loopback-only HTTP application with streamed job events and immutable revisions."""
 
 from contextlib import closing
+import hmac
 import argparse, json, os, re, sqlite3, threading, time, secrets, uuid
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse, parse_qs, unquote
 from mimetypes import guess_type
 from .data import ROOT, STATE, DB, prepare, context, query, checked_rows
 from .agents import Run, dump, configuration, preflight, fingerprint, Stopped
@@ -12,11 +13,18 @@ from .compute import execute
 from .design import validate_inputs
 from .vis.ir import compile_ir
 from .data import META
+from .files.reader import MAX_BYTES, FileError, require
+from .files.run import study as file_study
+from .files.store import FileStore, describe_plan, file_id
+from .files.planner import plan as file_plan
 
 STORE = STATE / ("history-" + META["sha256"][:14] + ".sqlite")
 TOKEN = secrets.token_hex(24)
 JOBS = {}
 GATE = threading.BoundedSemaphore(2)
+READERS = threading.BoundedSemaphore(2)
+FILES = FileStore()
+SESSION_SECRET = secrets.token_bytes(32)
 
 
 def init():
@@ -33,6 +41,8 @@ def init():
 
 
 def save(d):
+    if "file" in d or file_id(d["id"]):
+        raise ValueError("File studies must stay in the temporary workspace.")
     with closing(sqlite3.connect(STORE)) as c, c:
         c.execute("insert into runs values (?,?)", (d["id"], dump(d)))
 
@@ -132,10 +142,32 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    def session(self, create=False):
+        """Different browser profiles on the same computer get different temporary workspaces."""
+        name = "sl_files_" + str(self.server.server_port)
+        cookie = self.headers.get("Cookie", "")
+        match = re.search(r"(?:^|;\s*)" + name + r"=([0-9a-f]{32})\.([0-9a-f]{64})(?:;|$)", cookie)
+        def sign(value):
+            return hmac.digest(SESSION_SECRET, value.encode(), "sha256").hex()
+        if match and hmac.compare_digest(sign(match[1]), match[2]):
+            return match[1]
+        if create:
+            value = secrets.token_hex(16)
+            self.new_cookie = f"{name}={value}.{sign(value)}; Path=/api/; HttpOnly; SameSite=Strict"
+            return value
+        return None
+
+    def lookup(self, key):
+        if file_id(key):
+            return FILES.version(self.session(), key)
+        return read(key)
+
     def respond(self, content, status=200, mime="application/json; charset=utf-8", download=None):
         data = content if isinstance(content, bytes) else dump(content).encode()
         self.send_response(status)
         self.send_header("Content-Type", mime)
+        if getattr(self, "new_cookie", None):
+            self.send_header("Set-Cookie", self.new_cookie)
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
@@ -161,13 +193,14 @@ class Handler(BaseHTTPRequestHandler):
         p = u.path
         try:
             if p == "/api/start":
-                return self.respond(
-                    dict(dataset=context(), runs=summary(), config=configuration()[0], token=TOKEN)
-                )
+                files, runs = FILES.start(self.session(create=True))
+                runs = sorted(runs + summary(), key=lambda r: r["created"], reverse=True)
+                return self.respond(dict(dataset=context(), runs=runs, files=files,
+                                         config=configuration()[0], token=TOKEN))
             if p.startswith("/api/version/"):
-                return self.respond(read(p.split("/")[-1]))
+                return self.respond(self.lookup(p.split("/")[-1]))
             if p.startswith("/api/frame/"):
-                d = read(p.split("/")[-1])
+                d = self.lookup(p.split("/")[-1])
                 token = parse_qs(u.query).get("token", [""])[0][:60]
                 return self.respond(
                     (frame(d, token) if token else offline(d)).encode(),
@@ -197,13 +230,58 @@ class Handler(BaseHTTPRequestHandler):
         except (KeyError, ValueError) as e:
             self.respond({"error": str(e)}, 400)
 
+    def receive_file(self, size):
+        owner = self.session()
+        require(owner, "Refresh to start a file session.")
+        require(self.headers.get_content_type() == "application/octet-stream", "Upload a file as binary data.")
+        if not READERS.acquire(False):
+            return self.respond({"error": "Two readers are busy. Please retry shortly."}, 429)
+        try:
+            name = unquote(self.headers.get("X-File-Name", ""), errors="strict")
+            sheet = self.headers.get("X-File-Sheet")
+            body = self.rfile.read(size)
+            require(len(body) == size, "File transfer was interrupted.")
+            info = FILES.ingest(owner, name, body, int(sheet) if sheet is not None else None)
+            return self.respond(info)
+        finally:
+            READERS.release()
+
+    def file_action(self, data):
+        owner = self.session()
+        key = data.get("uploadId")
+        if self.path == "/api/files/remove":
+            return self.respond(FILES.remove(owner, key))
+        if self.path == "/api/files/rows":
+            return self.respond(FILES.inspect(owner, data))
+        if self.path == "/api/files/profile":
+            entry = FILES.get(owner, key)
+            intent = file_plan(entry.source, data.get("question", ""), {"types": data.get("types")})
+            return self.respond(describe_plan(entry, intent))
+        return self.respond({}, 404)
+
     def do_POST(self):
         if not self.valid() or self.headers.get("X-ScholarLens") != TOKEN:
             return self.respond({}, 403)
-        if int(self.headers.get("Content-Length", "0")) > 50000:
-            return self.respond({}, 413)
-        data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        key = data["key"]
+        upload = self.path == "/api/files"
+        try:
+            if self.headers.get("Transfer-Encoding") or len(self.headers.get_all("Content-Length") or []) != 1:
+                return self.respond({"error": "A single content length is required."}, 400)
+            size = int(self.headers["Content-Length"])
+            if size < 0 or size > (MAX_BYTES if upload else 50000):
+                return self.respond({"error": "File limit is 8 MiB." if upload else "Request is too large."}, 413)
+            self.connection.settimeout(25)
+            if upload:
+                return self.receive_file(size)
+            data = json.loads(self.rfile.read(size))
+            require(isinstance(data, dict), "Invalid request body.")
+            if self.path.startswith("/api/files/"):
+                return self.file_action(data)
+            key = data.get("key")
+            require(isinstance(key, str) and 0 < len(key) <= 100, "A valid request ID is required.")
+        except FileError as exc:
+            return self.respond({"error": str(exc)}, 400)
+        except (TypeError, ValueError, OSError, RecursionError):
+            return self.respond({"error": "Malformed or incomplete request."}, 400)
         if self.path == "/api/stop":
             if key in JOBS:
                 JOBS[key].set()
@@ -223,17 +301,28 @@ class Handler(BaseHTTPRequestHandler):
         try:
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
-            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Cache-Control", "no-store")
             self.end_headers()
-            base = read(data["parent"]) if data.get("parent") else None
+            base = self.lookup(data["parent"]) if data.get("parent") else None
             sel = data.get("selection", {})
             notify = lambda e: send("step", e)
-            if data.get("linked"):
+            is_file = ("uploadId" in data or "scope" in data or "config" in data
+                       or bool(base and "file" in base) or file_id(data.get("linked")))
+            if is_file:
+                require(not data.get("linked") and (not base or "file" in base),
+                        "File studies cannot use an article query.")
+                owner = self.session()
+                entry = FILES.get(owner, data.get("uploadId"))
+                d = file_study(entry, data, base, stop, notify)
+            elif data.get("linked"):
                 d = rerun(read(data["linked"]), base, sel, stop, notify)
             else:
                 d = Run(data["question"], base, sel, notify, stop).run()
             if not stop.is_set():
-                save(d)
+                if is_file:
+                    FILES.publish(owner, entry, d)
+                else:
+                    save(d)
                 send("result", d["id"])
         except Exception as e:
             send(

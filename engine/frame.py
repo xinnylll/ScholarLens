@@ -220,4 +220,21 @@ def offline(v):
 
     title = escape(v["title"])
     body = escape(frame(v))
+    if v.get("file"):
+        caption = escape(v["caption"])
+        facts = v["file"]["facts"]
+        detail = escape(v["method"])
+        warnings = "".join("<li>" + escape(w) + "</li>" for w in v["file"]["warnings"])
+        return f"""<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
+<style>
+body{{margin:0;color:#153550;font:15px/1.45 system-ui,sans-serif;display:flex;height:100dvh;flex-direction:column}}
+header{{border-bottom:1px solid #dce8eb;padding:12px clamp(12px,4vw,48px);overflow:auto;max-height:36dvh;overflow-wrap:anywhere}}
+small,summary{{color:#056960}}h1{{font-size:clamp(17px,2.2vw,24px);margin:4px 0}}p{{margin:4px 0}}
+summary{{cursor:pointer}}iframe{{display:block;border:0;width:100%;flex:1;min-height:260px}}
+</style><header><small>ScholarLens · Offline · {facts["used"]:,} of {facts["scope"]:,} rows</small>
+<h1>{title}</h1><p>{caption}</p><details><summary>Method and limits</summary><p>{detail}</p>
+<ul>{warnings}</ul>Hover or focus to inspect. Click to select. Hold Shift to add marks.
+Source rows remain in the original local session.</details></header>
+<iframe sandbox="allow-scripts" referrerpolicy="no-referrer" title="{title}" srcdoc="{body}"></iframe></html>"""
     return f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>body{{margin:0;font:16px Segoe UI,Arial;color:#133149}}header{{padding:15px 24px;height:60px;box-sizing:border-box;overflow:auto;border-bottom:1px solid #dae6e7}}small{{color:#007e72;padding-right:20px}}iframe{{border:none;display:block;width:100%;height:calc(100dvh - 60px)}}</style><header><small>ScholarLens · Offline</small><b>{title}</b></header><iframe sandbox="allow-scripts" referrerpolicy="no-referrer" title="{title}" srcdoc="{body}"></iframe></html>"""
