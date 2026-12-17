@@ -171,6 +171,70 @@ def compare(view, result):
         near(view.get(field), value, f"{field} readback, expected {value}")
 
 
+def footprint(scene, doc, view):
+    """Use a disjoint-set forest, with rectangles from a separate DOM capture."""
+    from unicodedata import normalize
+
+    spec = doc["network"]
+    rows = doc["tables"][spec["table"]]
+    links = doc["tables"][spec["edges"]]
+    ids = [n[spec["key"]] for n in rows]
+    parent = {k:k for k in ids}
+
+    def root(k):
+        while parent[k] != k:
+            k = parent[k]
+        return k
+
+    for e in links:
+        parent[root(e[spec["source"]])] = root(e[spec["target"]])
+    sets = defaultdict(set)
+    for i, key in enumerate(ids):
+        sets[root(key)].add(i)
+    largest = max(sets.values(), key=len)
+    other = len([g for g in sets.values() if len(g) == 1])
+    edges = sum(root(e[spec["source"]]) == root(ids[next(iter(largest))]) for e in links)
+    marks = {int(m["key"].split(":")[1]):m for m in scene["marks"]
+             if m["key"].startswith(spec["table"]+":")}
+    check(len(marks) == len(rows), "complete vertex reading")
+    plot_id, = {m["plot"] for m in marks.values()}
+    check(plot_id >= 0, "SVG plot")
+    x0, y0, x1, y1 = scene["plots"][plot_id]
+    x0, y0, x1, y1 = max(0, x0), max(0, y0), min(x1, scene["width"]), min(y1, scene["height"])
+    xs, ys, rs, bs = zip(*(marks[i]["bounds"] for i in largest))
+    box = [max(x0, min(xs)), max(y0, min(ys)), min(x1, max(rs)), min(y1, max(bs))]
+    ratio = (box[2]-box[0])*(box[3]-box[1]) / ((x1-x0)*(y1-y0))
+    contract = next(m for m in doc["design"]["marks"] if m["table"] == spec["table"])
+
+    def clean(s):
+        return " ".join(normalize("NFKC",s).split())
+
+    field = contract.get("labelField", "name")
+    candidates = {clean(n[field]) for n in rows}
+    names = set()
+    for t in scene["text"]:
+        x, y, right, bottom = t["box"]
+        if (t["plot"] == plot_id and not t["tick"] and t["font"] >= 11 and
+                x >= x0-1 and y >= y0-1 and right <= x1+1 and bottom <= y1+1):
+            name = clean(t["value"])
+            if name in candidates:
+                names.add(name)
+
+    recorded = view["network"].get("component")
+    if recorded:
+        check(recorded["rule"] == 1 and recorded["components"] == len(sets)
+              and recorded["isolates"] == other and recorded["nodes"] == len(largest)
+              and recorded["edges"] == edges, "dominant set")
+        for a, b in zip(recorded["bounds"]+recorded["plot"], box+[x0,y0,x1,y1], strict=True):
+            near(a, b, "screen extent", 1e-5)
+        near(recorded["share"], ratio, "component area", 1e-6)
+        check(recorded["direct_names"] == (len(names) if "labelField" in contract else None),
+              "direct name readback")
+        check(scene["horizontal"] == view["layout"]["horizontal_scroll_px"], "horizontal overflow")
+    return dict(component_share=ratio, component_size=len(largest), component_edges=edges,
+                direct_names=sorted(names), horizontal_scroll_px=scene["horizontal"])
+
+
 def verify(study, scratch):
     base, receipt = {}, []
     for q in (1, 2, 3):
@@ -195,6 +259,10 @@ def verify(study, scratch):
                     values["weighted_ink_ratio"] = values["weighted_pixels"] / base[width]["weighted_pixels"]
                 compare(view["network"], values)
                 record.update(values)
+                spec = doc.get("network")
+                if spec and "text" in frame and ("name" in doc["tables"][spec["table"]][0] or any(
+                        m.get("labelField") for m in doc["design"]["marks"])):
+                    record.update(footprint(frame, doc, view))
             receipt.append(record)
     check(len(receipt) == 9, "three views for all three questions")
     print("Three new SVG readings at each of three sizes matched the saved comparison values.")

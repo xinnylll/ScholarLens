@@ -1,0 +1,298 @@
+{
+  "mode": "scripted mock",
+  "real_model_calls": 0,
+  "provider_cost_usd": 0,
+  "snapshot": "82afdee63308041cdf5919004b4da8ef63f073fae42002e83d3461fd55710092",
+  "selected_years": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+  ],
+  "ordered_fingerprint": "c62cebfcc9cd9cbd",
+  "q1": {
+    "labels": 27,
+    "tooltips": 6,
+    "annual": [
+      {
+        "year": 2019,
+        "success": 225,
+        "total": 319,
+        "uncertain": 6,
+        "rate": 0.7053291536050157,
+        "low95": 0.6530960414168381,
+        "high95": 0.7526758829157095
+      },
+      {
+        "year": 2020,
+        "success": 277,
+        "total": 386,
+        "uncertain": 5,
+        "rate": 0.7176165803108808,
+        "low95": 0.6707349479232957,
+        "high95": 0.760209468579288
+      },
+      {
+        "year": 2021,
+        "success": 274,
+        "total": 388,
+        "uncertain": 5,
+        "rate": 0.7061855670103093,
+        "low95": 0.659017649624668,
+        "high95": 0.7493107607521821
+      },
+      {
+        "year": 2022,
+        "success": 297,
+        "total": 437,
+        "uncertain": 14,
+        "rate": 0.6796338672768879,
+        "low95": 0.6344824596746559,
+        "high95": 0.7216546432647876
+      },
+      {
+        "year": 2023,
+        "success": 337,
+        "total": 498,
+        "uncertain": 12,
+        "rate": 0.6767068273092369,
+        "low95": 0.6344092220940633,
+        "high95": 0.7162991478632385
+      },
+      {
+        "year": 2024,
+        "success": 385,
+        "total": 573,
+        "uncertain": 19,
+        "rate": 0.6719022687609075,
+        "low95": 0.6324248903286059,
+        "high95": 0.7090900909328843
+      }
+    ],
+    "difference": {
+      "first": 2019,
+      "last": 2024,
+      "difference": -0.03342688484410816,
+      "low95": -0.09507245390066944,
+      "high95": 0.030692005716765683
+    },
+    "trend": {
+      "z": -1.7364109282191935,
+      "p_two_sided": 0.0824912013347231
+    }
+  },
+  "q2": {
+    "labels": 29,
+    "tooltips": 176,
+    "people": 48,
+    "pairs": 128,
+    "cross_pairs": 56,
+    "pair_works": 329,
+    "components": 6,
+    "communities": 12,
+    "modularity": 0.5336055653587827,
+    "isolates": 4,
+    "cutoff": 15,
+    "bridges": [
+      {
+        "name": "Wei Chen",
+        "normalized": 0.13801495448799145,
+        "other_groups": 3
+      },
+      {
+        "name": "Yingcai Wu",
+        "normalized": 0.11773792208166697,
+        "other_groups": 3
+      },
+      {
+        "name": "Huamin Qu",
+        "normalized": 0.11480128509703522,
+        "other_groups": 4
+      },
+      {
+        "name": "Hanspeter Pfister",
+        "normalized": 0.09512991890420197,
+        "other_groups": 5
+      },
+      {
+        "name": "Shixia Liu",
+        "normalized": 0.05631159016504829,
+        "other_groups": 4
+      }
+    ]
+  },
+  "q3": {
+    "labels": 37,
+    "tooltips": 176,
+    "people": 48,
+    "pairs": 128,
+    "cross_pairs": 56,
+    "pair_works": 329,
+    "components": 6,
+    "communities": 12,
+    "modularity": 0.5336055653587827,
+    "isolates": 4,
+    "cutoff": 15,
+    "bridges": [
+      {
+        "name": "Wei Chen",
+        "normalized": 0.13801495448799145,
+        "other_groups": 3
+      },
+      {
+        "name": "Yingcai Wu",
+        "normalized": 0.11773792208166697,
+        "other_groups": 3
+      },
+      {
+        "name": "Huamin Qu",
+        "normalized": 0.11480128509703522,
+        "other_groups": 4
+      },
+      {
+        "name": "Hanspeter Pfister",
+        "normalized": 0.09512991890420197,
+        "other_groups": 5
+      },
+      {
+        "name": "Shixia Liu",
+        "normalized": 0.05631159016504829,
+        "other_groups": 4
+      }
+    ]
+  },
+  "layout": [
+    {
+      "width": 900,
+      "height": 560,
+      "measurements": {
+        "edge_crossings": [
+          356,
+          1172
+        ],
+        "node_overlap": [
+          0,
+          0
+        ],
+        "node_edge_occlusion": [
+          23,
+          0
+        ],
+        "ink_pixels": [
+          20947,
+          29553
+        ],
+        "weighted_pixels": [
+          22165,
+          30612
+        ],
+        "ambiguity": [
+          0.02964223207531558,
+          0.27843274673765483
+        ],
+        "detour": [
+          1.0000000000142182,
+          2.1461116159839113
+        ],
+        "ink_ratio": [
+          null,
+          1.4108464219219936
+        ],
+        "weighted_ink_ratio": [
+          null,
+          1.381096323031807
+        ]
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "measurements": {
+        "edge_crossings": [
+          377,
+          1171
+        ],
+        "node_overlap": [
+          0,
+          0
+        ],
+        "node_edge_occlusion": [
+          23,
+          0
+        ],
+        "ink_pixels": [
+          19704,
+          21981
+        ],
+        "weighted_pixels": [
+          20699,
+          22640
+        ],
+        "ambiguity": [
+          0.054128304811967655,
+          0.34167174541170675
+        ],
+        "detour": [
+          1.0000000000140263,
+          2.1448397410282563
+        ],
+        "ink_ratio": [
+          null,
+          1.1155602923264312
+        ],
+        "weighted_ink_ratio": [
+          null,
+          1.093772646021547
+        ]
+      }
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "measurements": {
+        "edge_crossings": [
+          356,
+          1174
+        ],
+        "node_overlap": [
+          0,
+          0
+        ],
+        "node_edge_occlusion": [
+          17,
+          0
+        ],
+        "ink_pixels": [
+          41439,
+          61415
+        ],
+        "weighted_pixels": [
+          44038,
+          63906
+        ],
+        "ambiguity": [
+          0.015853542830048615,
+          0.16769582911210723
+        ],
+        "detour": [
+          1.0000000000442777,
+          2.147244022572747
+        ],
+        "ink_ratio": [
+          null,
+          1.4820579647192258
+        ],
+        "weighted_ink_ratio": [
+          null,
+          1.4511558199736592
+        ]
+      }
+    }
+  ],
+  "display_counts": {
+    "labels": 93,
+    "tooltips": 358
+  }
+}

@@ -47,7 +47,7 @@ def clean(text):
                         r"https?://[^/ ]+:[^/ ]+@", text), "private data in candidate release")
 
 
-def package(home, dest):
+def ledger(home, dest):
     receipts = [read(p) for p in sorted((home / "receipts").glob("*.json"), key=lambda p:int(p.stem))]
     attempts = []
     for path in sorted(home.glob("q*-attempt-*/attempt.json")):
@@ -59,6 +59,26 @@ def package(home, dest):
     check(receipts and all(r["status"] != "reserved" for r in receipts), "unfinished request")
     save(dest / "attempts.json", attempts)
     save(dest / "receipts.json", receipts)
+    return receipts
+
+
+def export_turn(dest, folder, result, audit_file, turn):
+    stem = f"q{turn}"
+    doc = read(result)
+    raw = (folder / "frame.html").read_bytes().decode()
+    exported = (folder / "interactive.html").read_bytes().decode()
+    check(normalize_nonce(exported) == normalize_nonce(offline(doc)), "changed offline export")
+    check(normalize_nonce(raw) == normalize_nonce(frame(doc)), "changed renderer")
+    for path, suffix in ((result, ".json"), (audit_file, ".audit.json"), (folder / "display.json", ".display.json"),
+                         (folder / "interactive.html", ".html"), (folder / "figure.png", ".png")):
+        (dest / (stem + suffix)).write_bytes(path.read_bytes())
+    if turn == 1:
+        (dest / "selection.png").write_bytes((folder / "selection.png").read_bytes())
+    (dest / (stem + ".embed.html")).write_text(embedded(raw), "utf8", newline="\n")
+
+
+def package(home, dest):
+    receipts = ledger(home, dest)
     turns = []
     for turn in range(1, 4):
         stem = f"q{turn}"
@@ -71,28 +91,22 @@ def package(home, dest):
         folder = home / f"{stem}-attempt-{number}"
         check(report == audit_turn(home, turn, number), "stale audit")
         check(sha(result) == report["study_sha256"], "edited result")
-        doc = read(result)
-        raw = (folder / "frame.html").read_bytes().decode()
-        exported = (folder / "interactive.html").read_bytes().decode()
-        check(normalize_nonce(exported) == normalize_nonce(offline(doc)), "changed offline export")
-        check(normalize_nonce(raw) == normalize_nonce(frame(doc)), "changed renderer")
-        for path, suffix in ((result, ".json"), (audit_file, ".audit.json"), (folder / "display.json", ".display.json"),
-                             (folder / "interactive.html", ".html"), (folder / "figure.png", ".png")):
-            (dest / (stem + suffix)).write_bytes(path.read_bytes())
-        if turn == 1:
-            (dest / "selection.png").write_bytes((folder / "selection.png").read_bytes())
-        (dest / (stem + ".embed.html")).write_text(embedded(raw), "utf8", newline="\n")
+        export_turn(dest, folder, result, audit_file, turn)
         turns.append(turn)
+    manifest(dest, turns, receipts)
+    public_audit(dest)
+
+
+def manifest(dest, turns, receipts, **context):
     for path in dest.iterdir():
         if path.suffix in (".json", ".html"):
             clean(path.read_text("utf8"))
     save(dest / "manifest.json", dict(
-        mode="recorded live", snapshot=sha(DATA), turns=turns,
+        mode="recorded live", snapshot=sha(DATA), turns=turns, **context,
         requests=len(receipts), responses=sum(r.get("http")==200 for r in receipts),
         reported_tokens=sum(r.get("usage",{}).get("total_tokens",0) for r in receipts),
         unknown_usage=sum("total_tokens" not in r.get("usage",{}) for r in receipts), cost_usd=None,
         files={f.name:sha(f) for f in sorted(dest.iterdir())}))
-    public_audit(dest)
 
 
 if __name__ == "__main__":

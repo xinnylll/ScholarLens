@@ -17,11 +17,24 @@ function primitives() {
     return [r.left, r.top, r.right, r.bottom]
   }
   const visible = (e) => e.checkVisibility({opacityProperty: true, visibilityProperty: true})
-  const labels = Array.from(chart.querySelectorAll('svg text, [data-label], [data-axis-note]'))
-    .filter(e => visible(e) && e.textContent.trim()).map(bounds)
+  const roots = [...chart.querySelectorAll('svg')].filter(el=>!el.ownerSVGElement)
+  const plot = el => roots.findIndex(root=>root.contains(el))
+  const text = Array.from(chart.querySelectorAll('svg text, [data-label], [data-axis-note]'))
+    .filter(e => visible(e) && e.textContent.trim()).map(el => {
+      const matrix = el instanceof SVGGraphicsElement ? el.getScreenCTM() : null
+      return {value:el.textContent.trim(), box:bounds(el), plot:plot(el),
+        tick:!!el.closest('.tick,[data-tick]'),
+        font:parseFloat(getComputedStyle(el).fontSize)*(matrix?Math.hypot(matrix.c,matrix.d):1)}
+    }).filter(t=>t.box[0] < t.box[2] && t.box[1] < t.box[3])
+  const labels = text.map(t=>t.box)
+  const scroll = [...chart.querySelectorAll('*')].filter(el=>el instanceof HTMLElement &&
+    visible(el) && el.clientWidth && /^(auto|scroll)$/.test(getComputedStyle(el).overflowX))
+    .map(el=>el.scrollWidth-el.clientWidth).filter(n=>n>3)
   const marks = Array.from(chart.querySelectorAll('[data-mark]')).filter(visible).map(el => {
     const key = el.getAttribute('data-mark')
-    if (el.localName === 'circle') return {key, bounds: bounds(el)}
+    if (['circle','ellipse','rect'].includes(el.localName)) return {key, bounds:bounds(el),plot:plot(el)}
+    if (el.localName === 'g' && el.querySelector('circle,ellipse'))
+      return {key,bounds:bounds(el.querySelector('circle,ellipse')),plot:plot(el)}
     if (!['path','line'].includes(el.localName)) throw Error('Unexpected SVG primitive')
     const style = getComputedStyle(el), m = el.getScreenCTM()
     if (style.stroke === 'none' || !Number(style.strokeOpacity)) throw Error('Hidden edge')
@@ -36,7 +49,8 @@ function primitives() {
     return {key, points, width: parseFloat(style.strokeWidth) *
       (style.vectorEffect === 'non-scaling-stroke' ? 1 : scale)}
   })
-  return {width: innerWidth, height: innerHeight, labels, marks}
+  return {width: innerWidth, height: innerHeight, labels, marks, text,
+    plots:roots.map(bounds), horizontal:Math.max(0,...scroll)}
 }
 
 const browser = await chromium.launch({
@@ -44,7 +58,7 @@ const browser = await chromium.launch({
   args: ['--disable-background-networking'], env,
 })
 try {
-  for (const q of [1, 2, 3]) {
+  for (const q of process.argv.slice(4).length ? process.argv.slice(4).map(Number) : [1, 2, 3]) {
     const html = readFileSync(join(study, 'q' + q + '.frame'), 'utf8')
     for (const [width, height] of [[900,560], [390,844], [1440,900]]) {
       const page = await openPreview(browser, {width, height})

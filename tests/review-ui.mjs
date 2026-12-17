@@ -114,15 +114,31 @@ try {
   await capture('activity-metrics')
   await button('Close').click()
   await compare()
-  assert.match(await p.locator('.metric-highlights').innerText(), /356 → 1,172/)
+  const left = q2.checks.views[0].network, right = q3.checks.views[0].network
+  const num = (x, digits=0) => x.toLocaleString('en-US',{maximumFractionDigits:digits})
+  function expected(a,b,percent=false) {
+    const scale = percent ? 100 : 1, unit = percent?'%':'', digits = percent?2:0
+    const sign = b>a?'+':b<a?'−':''
+    return [num(a*scale,digits)+unit,num(b*scale,digits)+unit,
+      sign+num(Math.abs(b-a)*scale,digits)+(percent?' pp':'')]
+  }
+  const cross = expected(left.edge_crossings, right.edge_crossings)
+  assert((await p.locator('.metric-highlights').innerText()).includes(cross[0]+' → '+cross[1]))
   await capture('comparison')
   await button('Metrics').press('Enter')
   await p.getByRole('table',{name: 'Saved metrics'}).waitFor()
-  assert.deepEqual(await fields('Edge crossings'), ['356', '1,172', '+816'])
-  assert.deepEqual(await fields('Node–edge occlusions'), ['31', '0', '−31'])
-  assert.deepEqual(await fields('Ambiguous length'), ['2.92%', '27.84%', '+24.92 pp'])
+  assert.deepEqual(await fields('Edge crossings'), cross)
+  assert(left.node_edge_occlusion>right.node_edge_occlusion)
+  assert.deepEqual(await fields('Node–edge occlusions'),expected(left.node_edge_occlusion,right.node_edge_occlusion))
+  if (left.component && right.component) {
+    assert.deepEqual(await fields('Largest component area'),expected(left.component.share,right.component.share,true))
+    assert(left.component.share >= left.component.threshold)
+  }
+  assert.deepEqual(await fields('Ambiguous length'),expected(left.ambiguity,right.ambiguity,true))
   assert.deepEqual(await fields('Coverage · ties'), ['100%', '100%', '0 pp'])
-  assert.match(await p.locator('.ink-check').innerText(), /2.181×.*2.148×/)
+  const ink = await p.locator('.ink-check').innerText()
+  for(const key of ['ink_pixels','weighted_pixels'])
+    assert(ink.includes(num(right[key]/left[key],3)+'×'))
   await capture('comparison-expanded')
   for (const v of q3.checks.views) {
     await select.selectOption({label: v.width + ' × ' + v.height})
@@ -130,7 +146,7 @@ try {
     const [left, right, difference] = await fields('Edge crossings')
     assert.equal(left, a.network.edge_crossings.toLocaleString('en-US'))
     assert.equal(right, v.network.edge_crossings.toLocaleString('en-US'))
-    assert.equal(difference, '+' + (v.network.edge_crossings - a.network.edge_crossings))
+    assert.equal(difference, expected(a.network.edge_crossings,v.network.edge_crossings)[2])
   }
   await select.selectOption({label: '390 × 844'})
   await p.setViewportSize({width:390,height:844})

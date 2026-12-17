@@ -51,6 +51,28 @@ class IndependentAuditTests(unittest.TestCase):
         for k in "ABCD":
             self.assertAlmostEqual(scores[k], 1 / 12)
 
+    def test_independent_component_area_ignores_isolates_and_detects_changed_evidence(self):
+        from tests.layout_reference import footprint
+
+        rows = [{"k": i, "n": f"Station {i}"} for i in range(9)]
+        edges = [{"a": k, "b": k+1} for k in range(7)]
+        roles = dict(table="v", key="k", edges="e", source="a", target="b")
+        doc = dict(network=roles, tables={"v":rows, "e":edges},
+                   design={"marks":[dict(table="v", labelField="n")]})
+        marks = [dict(key=f"v:{i}", plot=0, bounds=[20+i*10,10+i*5,30+i*10,20+i*5]) for i in range(8)]
+        marks.append(dict(key="v:8", plot=0, bounds=[180,70,190,80]))
+        text = dict(value="Station 2", tick=False, plot=0, font=12, box=[22,12,77,30])
+        scene = dict(plots=[[20,0,220,100]], width=200, height=100, horizontal=0,
+                     marks=marks[::-1], text=[text, text, dict(text,value="Station 3",font=8)])
+        record = dict(rule=1, nodes=8, components=2, isolates=1, edges=7,
+                      plot=[20,0,200,100], bounds=[20,10,100,55], share=.2, direct_names=1)
+        view = {"network":{"component":record}, "layout":{"horizontal_scroll_px":0}}
+        self.assertEqual(footprint(scene,doc,view)["direct_names"], ["Station 2"])
+        for field in ("share", "nodes", "edges", "direct_names"):
+            bad = dict(view, network={"component":dict(record, **{field:0})})
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                footprint(scene,doc,bad)
+
     def test_wrong_labels_and_duplicate_marks_are_rejected(self):
         display = dict(marks=[dict(bind="sample:0", label="exact 4")],
                        text=[["estimate", "4.00"]], offline_keyboard=True)

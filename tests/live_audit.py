@@ -55,12 +55,12 @@ def match_ids(row, expected):
         check(sorted(observed) == sorted(expected), "contributing work IDs")
 
 
-def verify_receipts(doc, meta, receipts, turn):
+def verify_receipts(doc, meta, receipts, turn, *, version="v3", questions=QUESTIONS):
     calls = [r for r in receipts if r["run_id"] == doc["id"]]
     trace = [e for e in doc["trace"] if "output_hash" in e]
     check(doc["id"] == meta["run_id"] and meta["turn"] == turn and meta["mode"] == "live"
           and meta["status"] == "rendered" and not doc.get("mock"), "live run identity")
-    check(doc["question"] == QUESTIONS[turn-1] and meta["snapshot"] == sha(DATA), "source and question")
+    check(doc["question"] == questions[turn-1] and meta["snapshot"] == sha(DATA), "source and question")
     check(1 <= meta["attempt"] and (meta["attempt"] <= 3 or meta.get("continuation")) and receipts,
           "run limits")
     check(all(r["ordinal"] <= 30 or r.get("continuation") for r in receipts), "additional request record")
@@ -73,7 +73,7 @@ def verify_receipts(doc, meta, receipts, turn):
         check(r["turn"] == turn and r["attempt"] == meta["attempt"] and r["status"] == "returned"
               and r["http"] == 200 and r["role"] == e["node"] and e["run_id"] == doc["id"]
               and r["requested_model"] == e["model"] == meta["model"] == doc["model"]
-              and r["prompt_version"] == e["prompt_version"] == meta["prompt_version"] == "v3"
+              and r["prompt_version"] == e["prompt_version"] == meta["prompt_version"] == version
               and r["usage"]["total_tokens"] == e["tokens"], "role receipt")
         check(all(re.fullmatch(r"[a-f0-9]{64}", r[k])
                   for k in ("prompt_sha256", "body_sha256", "content_sha256")), "receipt digest")
@@ -412,7 +412,7 @@ def audit_turn(home, turn, attempt, *, capture=False, accept=False, public=False
     return report
 
 
-def public_audit(home):
+def verify_ledger(home):
     home = Path(home)
     manifest = read(home / "manifest.json")
     files = manifest["files"]
@@ -444,6 +444,12 @@ def public_audit(home):
         check(all(r.get("continuation", False) == a.get("continuation", False) for r in runs),
               "authorization context")
         check(a["tokens"] == sum(r.get("usage", {}).get("total_tokens", 0) for r in runs), "attempt tokens")
+    return manifest, receipts, attempts
+
+
+def public_audit(home):
+    home = Path(home)
+    manifest, receipts, _ = verify_ledger(home)
     check(manifest["turns"] == list(range(1, len(manifest["turns"])+1)) and
           1 <= len(manifest["turns"]) <= 3, "nonconsecutive turns")
     for turn in manifest["turns"]:

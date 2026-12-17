@@ -37,9 +37,17 @@ function render({container,tables,width,height,d3,mark}){
   .force('x',d3.forceX(0).strength(0.065)).force('y',d3.forceY(0).strength(0.08))
   .force('space',d3.forceCollide(d=>radius(d)+4).iterations(3));
  sim.tick(290);
- const ax=d3.scaleLinear().domain(d3.extent(people,d=>d.x)).range([25,plotW-25]);
- const ay=d3.scaleLinear().domain(d3.extent(people,d=>d.y)).range([77,62+plotH-15]);
- people.forEach(d=>{d.x=ax(d.x);d.y=ay(d.y)});
+ const parts=d3.groups(people,d=>d.component).sort((a,b)=>b[1].length-a[1].length);
+ const primary=parts[0][1], minor=parts.slice(1).flatMap(d=>d[1]);
+ const perRow=Math.max(1,Math.floor((plotW-24)/32));
+ const strip=32*Math.ceil(minor.length/perRow);
+ const ax=d3.scaleLinear().domain(d3.extent(primary,d=>d.x)).range([25,plotW-25]);
+ const ay=d3.scaleLinear().domain(d3.extent(primary,d=>d.y)).range([77,62+plotH-strip-15]);
+ primary.forEach(d=>{d.x=ax(d.x);d.y=ay(d.y)});
+ minor.forEach((d,i)=>{
+   d.x=28+32*(i%perRow);
+   d.y=62+plotH-strip+16+32*Math.floor(i/perRow);
+ });
  const edgeTag='line';
  function positionEdges(lines){
    lines.attr('x1',e=>e.source.x).attr('y1',e=>e.source.y).attr('x2',e=>e.target.x).attr('y2',e=>e.target.y);
