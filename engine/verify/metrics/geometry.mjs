@@ -12,6 +12,23 @@ export function captureGeometry({network, spacing=2, maxSamples=140000}={}) {
     return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,
       width:r.width,height:r.height,x:r.x+r.width/2,y:r.y+r.height/2}
   }
+  // The rendered root SVG excludes neighboring HTML panels and legends.
+  // Its screen rectangle is independent of fitted/zoomed groups inside it.
+  const owners=new Map(), plots=[]
+  function plotIndex(el) {
+    if(!network)return null
+    let owner=el.ownerSVGElement
+    if(!owner)return null
+    while(owner.ownerSVGElement)owner=owner.ownerSVGElement
+    if(!owners.has(owner)){
+      const b=box(owner)
+      const left=Math.max(0,b.left),right=Math.min(innerWidth,b.right)
+      const top=Math.max(0,b.top),bottom=Math.min(innerHeight,b.bottom)
+      owners.set(owner,plots.length)
+      plots.push({left,top,right,bottom,width:right-left,height:bottom-top})
+    }
+    return owners.get(owner)
+  }
   const labels=[]
   for(const e of chart.querySelectorAll('svg text, [data-label], [data-axis-note]')) {
     const text=e.textContent.trim()
@@ -22,7 +39,9 @@ export function captureGeometry({network, spacing=2, maxSamples=140000}={}) {
     const owner=e.ownerSVGElement
     const clip=owner&&getComputedStyle(owner).overflow!=='visible'?box(owner):null
     const clipped=clip&&(r.left<clip.left-3||r.right>clip.right+3||r.top<clip.top-3||r.bottom>clip.bottom+3)
-    labels.push({...r,clipped:!!clipped,text:text.slice(0,180),tick:!!e.closest('.tick,[data-tick]'),
+    const transform=e instanceof SVGGraphicsElement?e.getScreenCTM():null
+    const screenFont=parseFloat(css.fontSize)*(transform?Math.hypot(transform.c,transform.d):1)
+    labels.push({...r,screenFont,plot:plotIndex(e),clipped:!!clipped,text:text.slice(0,180),tick:!!e.closest('.tick,[data-tick]'),
       axis:e.closest('[data-axis]')?.getAttribute('data-axis')??null,
       color:e instanceof SVGElement?css.fill:css.color,font:parseFloat(css.fontSize)})
   }
@@ -52,7 +71,7 @@ export function captureGeometry({network, spacing=2, maxSamples=140000}={}) {
     if(key===network.table) {
       const glyph=el.matches('circle,ellipse')?el:el.querySelector('circle,ellipse')||el
       const g=box(glyph)
-      nodes.push({index,x:g.x,y:g.y,r:Math.min(g.width,g.height)/2})
+      nodes.push({index,bounds:g,plot:plotIndex(glyph),x:g.x,y:g.y,r:Math.min(g.width,g.height)/2})
     }
     if(key!==network.edges) continue
     const edge=el.matches('line,polyline,path')?el:el.querySelector('line,polyline,path')
@@ -82,11 +101,18 @@ export function captureGeometry({network, spacing=2, maxSamples=140000}={}) {
   const ranges=[...chart.querySelectorAll('[data-interval]')].filter(shown).map(el=>({
     id:el.getAttribute('data-interval'),...box(el),
   }))
+  // Internal scrollbars can cut off a category key while the iframe fits.
+  let horizontalScroll=0
+  for(const e of chart.querySelectorAll('div,section,aside,ul,ol,nav,header,fieldset,figure')){
+    if (e.clientWidth>0 && e.scrollWidth>e.clientWidth+3 && shown(e) &&
+        ['auto','scroll'].includes(getComputedStyle(e).overflowX))
+      horizontalScroll=Math.max(horizontalScroll,e.scrollWidth-e.clientWidth)
+  }
   const first=targets[0]
   targets.sort((a,b)=>b[4]-a[4])
   return {
     first,ranges,width:innerWidth,height:innerHeight,marks:all.length,visible,byTable,keyboard,invalid,unregistered,
-    labels,rects,targets,outside,smooth,nodes,paths,capped,spacing,
+    labels,rects,targets,outside,smooth,nodes,paths,capped,spacing,plots,horizontalScroll,
     scroll:chart.scrollWidth>chart.clientWidth+2 || chart.scrollHeight>chart.clientHeight+2,
   }
 }

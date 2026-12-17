@@ -72,6 +72,8 @@ def validate_plan(plan):
             k not in CHANNELS or not _text(field) for k, field in channels.items()
         ):
             raise ValueError("Invalid mark channel or field")
+        if "labelField" in mark and not _text(mark["labelField"]):
+            raise ValueError("A direct label needs a field name")
         _check_scales(mark)
     axis = design.get("axis")
     if axis is not None:
@@ -132,6 +134,9 @@ def validate_inputs(plan, tables, lineage):
             raise ValueError(f"Missing planned table {table}")
         if any(e["index"] >= len(tables[table]) for e in mark.get("excluded", [])):
             raise ValueError("Excluded row outside result")
+        label = mark.get("labelField")
+        if label and label not in tables[table][0]:
+            raise ValueError(f"Missing label field {table}.{label}")
         for column in mark.get("channels", {}).values():
             if column not in tables[table][0]:
                 raise ValueError(f"Missing planned field {table}.{column}")

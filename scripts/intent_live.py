@@ -227,7 +227,7 @@ def attempt(home, turn, *, continuation=False):
                 model=run.config["model"], snapshot=META["sha256"], prompt_version=PROMPT_VERSION,
                 revision=base_revision,
                 engine_sha256=digest((ROOT / "engine/agents.py").read_bytes()),
-                prompts={p.name: digest(p.read_bytes()) for p in sorted((ROOT / "engine/prompts").glob("*.v3.md"))})
+                prompts={p.name: digest(p.read_bytes()) for p in sorted((ROOT / "engine/prompts").glob(f"*.{PROMPT_VERSION}.md"))})
     write(folder / "attempt.json", meta)
     try:
         result = run.run()

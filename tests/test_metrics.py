@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from engine.agents import Run, VerificationError, baseline_for, fingerprint
 from engine.data import prepare
-from engine.design import validate_plan
+from engine.design import validate_inputs, validate_plan
 from tests.test_workflow import ANALYSIS, ANNUAL, CODE, REVIEW, reply
 
 
@@ -45,6 +45,34 @@ class MetricContracts(unittest.TestCase):
         del case["design"]["axis"]["interval"]
         with self.assertRaisesRegex(ValueError, "endpoints"):
             validate_plan(case)
+
+    def test_named_entity_contract_is_optional_and_resolved_before_rendering(self):
+        draft = deepcopy(ANNUAL)
+        draft["needs"] = []
+        glyph = draft["design"]["marks"][0]
+        rows = {"counts": [{"rate": 0.3}]}
+        validate_inputs(draft, rows, [])
+        for invalid in ("  ", None, [], 8):
+            glyph["labelField"] = invalid
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, "direct label"):
+                validate_plan(draft)
+        glyph["labelField"] = "place"
+        validate_plan(draft)
+        with self.assertRaisesRegex(ValueError, "Missing label field counts.place"):
+            validate_inputs(draft, rows, [])
+        rows["counts"][0]["place"] = "Southport"
+        validate_inputs(draft, rows, [])
+
+    def test_measurement_prompt_is_task_neutral(self):
+        from engine.agents import PLAN, VIS, PROMPT_VERSION
+        self.assertNotEqual(PROMPT_VERSION, "v3")
+        for fragment in ("group membership", "bridge scores", "bridges between groups",
+                         "louvain", "betweenness", "coauthor", "2022", "active_authors"):
+            self.assertNotIn(fragment, PLAN.casefold())
+        self.assertIn("operator_catalog", PLAN)
+        self.assertIn("labelField", PLAN)
+        self.assertIn("labelField", VIS)
+        self.assertIn("language of the question", VIS)
 
     def test_measurements_survive_repair(self):
         failed = {"views": [{"width": 390, "issues": ["encoding"]}], "error": "390 binding error"}

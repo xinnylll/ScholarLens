@@ -216,7 +216,7 @@ def require_outputs(needs, lineage):
         def targets(need):
             return {(x["table"], x["edges"]) for x in lineage if _resolve(x["op"])[1].need == need}
         if not targets("groups") & targets("bridges"):
-            raise ValueError("Group membership and bridge scores need the same graph")
+            raise ValueError("Joint entity measures need the same graph")
 
 
 def hierarchy(parent, binding):

@@ -115,6 +115,24 @@ export async function inspectViewport(browser,input,viewport,{auditOnly=false}={
   } finally {await page.close()}
 }
 
+// Only a checked contract can trigger layout repair. Legacy readbacks remain
+// available, and advisory diagnostics never silently turn into failed runs.
+export function repairFeedback(view, input) {
+  const problems=view.issues.filter(k=>critical.has(k)||k==='invalid_geometry')
+  if(view.layout.clipped>Math.max(5,view.layout.labels*.25))problems.push('clipped labels')
+  if (input.design && input.network) {
+    const c=view.network?.component
+    if(view.issues.includes('small_component'))
+      problems.push('main component '+(c.share*100).toFixed(1)+'% of SVG, need ≥'+
+        Math.round(c.threshold*100)+'%. Fit it separately, pack small parts compactly')
+    if(view.issues.includes('missing_direct_names'))
+      problems.push('place at least two full entity labels on the plot')
+    if(view.issues.includes('horizontal_scroll'))
+      problems.push('wrap the key or controls, horizontal overflow '+view.layout.horizontal_scroll_px+'px')
+  }
+  return problems
+}
+
 export async function inspect(browser,input,options={}) {
   const results=[]
   for(const v of VIEWPORTS)results.push(await inspectViewport(browser,input,v,options))
@@ -129,8 +147,7 @@ export async function inspect(browser,input,options={}) {
     for(const v of views) {
       if(!input.design && v!==primary)continue
       if(v.reason) flags.push(v.reason)
-      const failures=v.issues.filter(k=>critical.has(k)||k==='invalid_geometry')
-      if(v.layout.clipped>Math.max(5,v.layout.labels*.25))failures.push('clipped labels')
+      const failures=repairFeedback(v,input)
       if(failures.length)flags.push(v.width+'×'+v.height+' '+failures.join(', '))
     }
     if(flags.length)stats.error=flags.join(' · ').slice(0,350)

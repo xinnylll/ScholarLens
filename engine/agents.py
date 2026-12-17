@@ -27,7 +27,7 @@ def configuration():
     return dict(provider=provider, model=model, live=bool(key)), key, endpoint
 
 
-PROMPT_VERSION = "v3"
+PROMPT_VERSION = "v4"
 TEMPERATURE = 0.15
 
 

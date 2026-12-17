@@ -248,3 +248,13 @@ Use a two-stage prepare and publish protocol. The page passes structured data to
 **Choice and reason.** Add `HOME`, `XDG_CACHE_HOME` and `PLAYWRIGHT_BROWSERS_PATH` to the allowlist and test the environment actually passed to Node. Windows Chrome was exercised locally. Native Unix browser execution remains unverified.
 
 **Rollback.** Revert the preflight environment change in `a1929fd` and configure a system browser explicitly.
+
+## General layout feedback after the v3 study
+
+**Problem.** The first view of a disconnected layout can devote most of the plot to outliers. A long key and hover-only names further impede identification. The v3 Planner also named two specific measurements together.
+
+**Options.** Edit the recording, force a particular technique, or add screen-space evidence to the shared repair loop and issue new versioned prompts.
+
+**Choice and reason.** Keep v3 immutable. Version 4 follows the third accepted v3 result. It derives every need from the question and operator catalog. The previous instruction pairing group membership and bridge scores and its related task example were removed after that recording. Executable provenance checks still enforce consistency for requested measures. For a free spatial layout, measure the dominant set in its rendered SVG. Suppress size penalties when positions are data-constrained or membership is uncertain. Require readable names only for a declared name field with at least two distinct candidates. A wrapped key and redundant category cues make single-colour identification unnecessary. Thresholds are engineering heuristics, with no user study.
+
+**Rollback.** Restore the v3 prompt version, remove the new entries from repairFeedback and keep archived checks versioned. No stored geometry or program needs rewriting.

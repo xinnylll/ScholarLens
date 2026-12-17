@@ -12,6 +12,7 @@ export type Viewport = {
   tooltip?: boolean
   issues?: string[]
   layout?: Partial<{
+    horizontal_scroll_px: number
     label_overlap: number
     clipped: number
     overflow: number
@@ -22,6 +23,7 @@ export type Viewport = {
     limits?: Record<string, number>
     baseline_id?: string | null
     edge_crossings?: number | null
+    component?: { share: number; direct_names: number | null; threshold: number | null } | null
     node_edge_occlusion?: number | null
     node_overlap?: number | null
     label_edge_occlusion?: number | null
@@ -57,6 +59,7 @@ export type Metric = { label: string; unit: Unit; read: (v: Viewport) => Value }
 const common: Metric[] = [
   { label: 'Visible marks', unit: 'count', read: (v) => v.visible },
   { label: 'Label overlap pairs', unit: 'count', read: (v) => v.layout?.label_overlap },
+  { label: 'Horizontal scroll (px)', unit: 'count', read: (v) => v.layout?.horizontal_scroll_px },
   { label: 'Clipped labels', unit: 'count', read: (v) => v.layout?.clipped },
   { label: 'Smoothed discrete values', unit: 'flag', read: (v) => v.layout?.discrete_smoothing },
   { label: 'Unmarked truncated axis', unit: 'flag', read: (v) => v.layout?.truncated_axis },
@@ -68,6 +71,8 @@ const graph: Metric[] = [
   { label: 'Edge crossings', unit: 'count', read: (v) => v.network?.edge_crossings },
   { label: 'Node–edge occlusions', unit: 'count', read: (v) => v.network?.node_edge_occlusion },
   { label: 'Ambiguous length', unit: 'percent', read: (v) => v.network?.ambiguity },
+  { label: 'Largest component area', unit: 'percent', read: (v) => v.network?.component?.share },
+  { label: 'Direct names', unit: 'count', read: (v) => v.network?.component?.direct_names },
   { label: 'Overlapping node pairs', unit: 'count', read: (v) => v.network?.node_overlap },
   { label: 'Label–edge occlusions', unit: 'count', read: (v) => v.network?.label_edge_occlusion },
   { label: 'Equal-width ink (px)', unit: 'count', read: (v) => v.network?.ink_pixels },

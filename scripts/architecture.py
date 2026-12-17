@@ -239,6 +239,8 @@ def diagram():
     box("contract", "data", 502, 299, 136, 96, "Rows + VisIR",
         ["Field roles", "Design choices", "Library set"])
     box("visualization", "role", 502, 183, 136, 90, "Visualization", ["Write interactive", "JavaScript"])
+    # Layout includes the dominant-component footprint, named labels and interior overflow.
+    # All are readbacks in this verifier, with the same existing repair route.
     box("verifier", "tool", 662, 183, 143, 90, "Verifier",
         ["AST + 3 viewports", "Marks + encodings", "Layout + picking"])
     box("reviewer", "role", 662, 299, 143, 96, "Reviewer",
