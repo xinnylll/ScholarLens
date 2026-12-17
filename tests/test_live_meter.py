@@ -10,7 +10,7 @@ from unittest.mock import patch
 import requests
 
 from engine.agents import Stopped
-from scripts.intent_live import LIMIT, Meter, MeteredRun, read, revision
+from scripts.intent_live import LIMIT, Meter, MeteredRun, context_for, read, revision, write
 
 
 class StudyMeterTests(unittest.TestCase):
@@ -19,6 +19,54 @@ class StudyMeterTests(unittest.TestCase):
         self.meter = Meter(self.home)
         self.enterContext(patch.dict(os.environ, dict(OPENAI_API_KEY="private-placeholder",
             SL_PROVIDER="openai", SL_ENDPOINT="https://gateway.example/v1", SL_MODEL="listed-model")))
+
+    def test_independent_question_has_no_context_and_shares_a_budget(self):
+        self.assertEqual(context_for(self.home, 4), (None, {}))
+        number, _ = self.meter.begin(4)
+        self.assertEqual(number, 1)
+        job = MeteredRun(self.meter, 4, number, None, {})
+        self.assertIsNone(job.parent)
+        self.assertFalse(job.focus or job.previous or job.selection)
+        self.assertIn("被引次数", job.question)
+        with self.assertRaisesRegex(Stopped, "Independent"):
+            MeteredRun(self.meter, 4, number, {"tables": {}}, {})
+        with self.assertRaisesRegex(Stopped, "previous"):
+            context_for(self.home, 3)
+        with self.assertRaisesRegex(Stopped, "Invalid"):
+            self.meter.begin(5)
+        for _ in range(LIMIT):
+            self.meter.reserve({"turn": 4})
+        with self.assertRaisesRegex(Stopped, "budget"):
+            self.meter.begin(1)
+
+    def test_new_ledger_keeps_only_the_verified_first_selection(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from scripts.fork_intent import start
+
+        source = Path("docs/agent-runs/v3-20261218")
+        target = self.home / "followup"
+        with redirect_stdout(StringIO()):
+            start(source, target)
+            with self.assertRaises(FileExistsError):
+                start(source, target)
+        self.assertEqual({p.name for p in target.iterdir()}, {"q1.json", "q1.audit.json", "inherited.json"})
+        for name in ("q1.json", "q1.audit.json"):
+            self.assertTrue((target / name).read_bytes() == (source / name).read_bytes())
+        parent, selected = context_for(target, 2)
+        self.assertEqual(parent["id"], read(source / "q1.json")["id"])
+        self.assertEqual(selected, read(source / "q1.audit.json")["selection"])
+        self.assertEqual(Meter(target).count(), 0)
+        with self.assertRaisesRegex(Stopped, "Already accepted"):
+            Meter(target).begin(1)
+        proof = target / "q1.audit.json"
+        write(proof, dict(read(proof), selection={"annual": [1]}))
+        with self.assertRaisesRegex(Stopped, "Inherited selection changed"):
+            context_for(target, 2)
+        with (target / "q1.json").open("ab") as f:
+            f.write(b" ")
+        with self.assertRaisesRegex(Stopped, "Previous result"):
+            context_for(target, 2)
 
     def test_version_check_drops_partial_git_config_and_credentials(self):
         with patch.dict(os.environ, {"GIT_CONFIG_COUNT": "3", "GIT_CONFIG_VALUE_1": "private-placeholder"}):

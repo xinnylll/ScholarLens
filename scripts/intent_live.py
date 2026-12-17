@@ -23,6 +23,9 @@ from engine.serialization import dump
 
 LIMIT, ATTEMPTS = 30, 3
 QUESTIONS = json.loads((ROOT / "tests/intent-questions.json").read_text("utf8"))
+# The fourth slot is an independent question under the same accounting policy.
+QUESTIONS += json.loads((ROOT / "tests/intent-extra.json").read_text("utf8"))
+PARENTS = {2: 1, 3: 2}
 ROLES = ("Planner", "Analyst", "Visualization", "Reviewer")
 SAFE_ID = re.compile(r"^[A-Za-z0-9_./:-]{1,90}$")
 
@@ -78,7 +81,7 @@ class Meter:
             raise Stopped("Invalid turn")
         if (self.home / f"q{turn}.json").exists():
             raise Stopped("Already accepted")
-        if turn > 1 and not (self.home / f"q{turn-1}.audit.json").is_file():
+        if turn in PARENTS and not (self.home / f"q{PARENTS[turn]}.audit.json").is_file():
             raise Stopped("Audit the previous turn first")
         if self.started and self.continuation:
             raise Stopped("A continuation can start only one attempt")
@@ -131,6 +134,8 @@ def error_kind(response):
 
 class MeteredRun(Run):
     def __init__(self, meter, turn, attempt, parent, selection):
+        if turn not in PARENTS and (parent is not None or selection):
+            raise Stopped("Independent question cannot use previous results")
         super().__init__(QUESTIONS[turn-1], parent, selection)
         self.meter, self.turn, self.attempt = meter, turn, attempt
         target = urlsplit(self.endpoint)
@@ -199,20 +204,35 @@ def revision():
     return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, env=env).strip()
 
 
+def context_for(home, turn):
+    if turn not in PARENTS:
+        return None, {}
+    previous = home / f"q{PARENTS[turn]}.json"
+    report = home / f"q{PARENTS[turn]}.audit.json"
+    if not previous.is_file() or not report.is_file():
+        raise Stopped("Audit the previous turn first")
+    proof = read(report)
+    if (not proof.get("passed") or proof.get("turn") != PARENTS[turn]
+            or digest(previous.read_bytes()) != proof["study_sha256"]):
+        raise Stopped("Previous result is missing or changed")
+    selection = proof["selection"] if turn == 2 else {}
+    if turn == 2:
+        if not selection:
+            raise Stopped("A browser selection is required")
+        ref = home / "inherited.json"
+        if ref.is_file():
+            origin = read(ref)
+            if (origin.get("turn") != 1 or origin.get("study_sha256") != proof["study_sha256"]
+                    or origin.get("audit_sha256") != digest(report.read_bytes())
+                    or origin.get("selection") != selection):
+                raise Stopped("Inherited selection changed")
+    return read(previous), selection
+
+
 def attempt(home, turn, *, continuation=False):
     prepare()
     meter = Meter(home, continuation=continuation)
-    parent, selection = None, {}
-    if turn > 1:
-        previous = home / f"q{turn-1}.json"
-        proof = read(home / f"q{turn-1}.audit.json")
-        if not proof.get("passed") or digest(previous.read_bytes()) != proof["study_sha256"]:
-            raise Stopped("Previous result is missing or changed")
-        parent = read(previous)
-        if turn == 2:
-            selection = proof["selection"]
-            if not selection:
-                raise Stopped("A browser selection is required")
+    parent, selection = context_for(home, turn)
     if not all(os.getenv(k) for k in ("SL_MODEL", "SL_ENDPOINT", "OPENAI_API_KEY")):
         raise Stopped("Missing live credentials or target")
     base_revision = revision()
@@ -225,7 +245,8 @@ def attempt(home, turn, *, continuation=False):
             del os.environ[k]
     meta = dict(mode="live", continuation=continuation, started=now(), run_id=run.id, turn=turn, attempt=number,
                 model=run.config["model"], snapshot=META["sha256"], prompt_version=PROMPT_VERSION,
-                revision=base_revision,
+                revision=base_revision, parent=parent["id"] if parent else None,
+                question_sha256=digest(run.question),
                 engine_sha256=digest((ROOT / "engine/agents.py").read_bytes()),
                 prompts={p.name: digest(p.read_bytes()) for p in sorted((ROOT / "engine/prompts").glob(f"*.{PROMPT_VERSION}.md"))})
     write(folder / "attempt.json", meta)
@@ -233,7 +254,7 @@ def attempt(home, turn, *, continuation=False):
         result = run.run()
         if turn == 3 and (result["queries"] or result["tables"] != parent["tables"]
                           or result["fingerprint"] != parent["fingerprint"]):
-            raise Stopped("Unchanged population required for the last question")
+            raise Stopped("Unchanged population required for the layout revision")
         write(folder / "result.json", result)
         (folder / "frame.html").write_text(frame(result), "utf8", newline="\n")
         (folder / "interactive.html").write_text(offline(result), "utf8", newline="\n")
@@ -255,7 +276,7 @@ def attempt(home, turn, *, continuation=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--study", required=True)
-    parser.add_argument("--turn", type=int, required=True, choices=(1,2,3))
+    parser.add_argument("--turn", type=int, required=True, choices=range(1, len(QUESTIONS)+1))
     parser.add_argument("--execute", action="store_true", required=True)
     parser.add_argument("--authorized-continuation", action="store_true",
                         help="Explicit authorization to run one more bounded attempt beyond the study defaults")

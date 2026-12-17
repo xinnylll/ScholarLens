@@ -258,3 +258,13 @@ Use a two-stage prepare and publish protocol. The page passes structured data to
 **Choice and reason.** Keep v3 immutable. Version 4 follows the third accepted v3 result. It derives every need from the question and operator catalog. The previous instruction pairing group membership and bridge scores and its related task example were removed after that recording. Executable provenance checks still enforce consistency for requested measures. For a free spatial layout, measure the dominant set in its rendered SVG. Suppress size penalties when positions are data-constrained or membership is uncertain. Require readable names only for a declared name field with at least two distinct candidates. A wrapped key and redundant category cues make single-colour identification unnecessary. Thresholds are engineering heuristics, with no user study.
 
 **Rollback.** Restore the v3 prompt version, remove the new entries from repairFeedback and keep archived checks versioned. No stored geometry or program needs rewriting.
+
+## Follow-up ledger and independent question
+
+**Problem.** A rerender needs the original first selection and a new second result. The additional question must have no analytical context from the conversation.
+
+**Options.** Re-run the entire session, mix historical and new calls, or authenticate the accepted first selection and open a distinct ledger.
+
+**Choice and reason.** Copy the exact verified first result and its audit as parent context. Only turns 2 and 3 inherit anything. Start the citation-distribution question without a parent, using the same accounting directory. Commit the question and tie policy before sending it. Compare every contributing ID and total with a separate calculation. The same data corpus limits what can be claimed about generalization.
+
+**Rollback.** Omit the offline fork and slot 4. The original three-turn driver and v3 files remain available.

@@ -37,3 +37,9 @@ python -m tests.live_audit --study live-example --turn 1 --attempt 1 --capture -
 The audit compares source IDs, numeric results, the saved model receipts and the displayed marks. It accepts a result only when all checks pass. Its display checks target the published study's schema and labels. If a fresh provider produces a different valid analysis or program, review the new evidence and its independent checks before accepting it. Never change a recorded output to make a check pass. The next turn reads the previously accepted version. Repeat for the next question, preserving all attempts.
 
 The [packager](../scripts/release_intent.py) writes a fresh version under `docs/agent-runs/`. It checks the receipts and original render output before export. Packaging does not change the public entry or push files. A different public session also needs a matching guide, reader checks and a new build. Keep all older versions intact.
+
+## Follow-up from an accepted selection
+
+The opt-in follow-up protocol can start from a verified first turn. Run `python -m scripts.fork_intent --from-release v3-20261218 --study live-example-followup` offline. It validates the entire original archive, copies only the first study and audit byte-for-byte, and records the manifest and selection fingerprints in a fresh directory. This step does not create provider receipts. It refuses an existing study directory. Historical charges stay in the original ledger.
+
+For the new study use the same authorized invocation with the new label and turn 2. Independently verify the result before turn 3. Slot 4 contains [a separate question](../tests/intent-extra.json) about citation concentration. It can run alone, shares the new ledger and never receives a parent, earlier tables or a selection. The ordinary three-question mock study remains unchanged. All questions are fixed before execution. No reference answer is supplied to the agents.
