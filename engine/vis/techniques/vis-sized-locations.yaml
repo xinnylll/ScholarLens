@@ -1,0 +1,57 @@
+{
+  "id": "vis-sized-locations",
+  "name": "Proportional symbols",
+  "abstractions": [
+    "geo"
+  ],
+  "tasks": [
+    "compare",
+    "explore"
+  ],
+  "size": {
+    "min": 2,
+    "max": 1200,
+    "max_edges": 0
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Finite longitude and latitude per place"
+  ],
+  "algorithm": "Project centroids and scale symbol area with magnitude",
+  "parameters": {
+    "minRadius": 2
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "node_overlap",
+    "coverage"
+  ],
+  "pitfalls": [
+    "Never invent coordinates. Distinguish geocoding failures from zero counts."
+  ],
+  "api": [
+    "geoNaturalEarth1",
+    "project supplied coordinates",
+    "scaleSqrt for radius"
+  ],
+  "references": [
+    "Slocum et al., Thematic Cartography and Geovisualization"
+  ],
+  "signals": [
+    "longitude",
+    "latitude",
+    "locations",
+    "geographic",
+    "locations",
+    "位置",
+    "经纬度",
+    "地点"
+  ]
+}

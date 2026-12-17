@@ -1,0 +1,62 @@
+{
+  "id": "vis-ancestor-routes",
+  "name": "Hierarchical edge bundling",
+  "abstractions": [
+    "network+hierarchy"
+  ],
+  "tasks": [
+    "groups",
+    "overview",
+    "trace"
+  ],
+  "size": {
+    "min": 2,
+    "max": 280,
+    "max_edges": 1800
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Trusted partition, unique leaves and shared ancestors"
+  ],
+  "algorithm": "Route each pair through the least common ancestor using radial splines",
+  "parameters": {
+    "beta": 0.78
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "ink_ratio",
+    "ambiguity",
+    "detour",
+    "coverage"
+  ],
+  "pitfalls": [
+    "Common trunks hinder individual tracing. Offer a straight reference and emphasize focused routes."
+  ],
+  "api": [
+    "hierarchy with stable leaves",
+    "cluster radial angles",
+    "leaf.path(other)",
+    "curveBundle.beta(strength)"
+  ],
+  "references": [
+    "Holten, Hierarchical Edge Bundles (2006)"
+  ],
+  "signals": [
+    "between",
+    "groups",
+    "bundles",
+    "reduce",
+    "clutter",
+    "connections",
+    "群体之间",
+    "线太密",
+    "群体间"
+  ]
+}

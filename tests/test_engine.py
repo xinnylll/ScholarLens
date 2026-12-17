@@ -13,7 +13,7 @@ def simple_plan():
     return dict(
         mode="query", scope="test", goal="test", title="unit", needs=[],
         design=dict(
-            selected="Text", rationale="One aggregate value", primitives=[],
+            selected="Text", proposal="Test-only single number", rationale="One aggregate value", primitives=[],
             marks=[{"table": "out", "tag": "text"}],
             options=[
                 {"name": "Text", "basis": "One value"},

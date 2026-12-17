@@ -1,0 +1,59 @@
+{
+  "id": "vis-discrete-series",
+  "name": "Sampled time series",
+  "abstractions": [
+    "temporal"
+  ],
+  "tasks": [
+    "trend",
+    "compare"
+  ],
+  "size": {
+    "min": 2,
+    "max": 600,
+    "max_edges": 0
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Ordered unique time stamps"
+  ],
+  "algorithm": "Piecewise linear joins with explicit gaps",
+  "parameters": {
+    "interpolation": "linear"
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "discrete_smoothing",
+    "rank",
+    "truncated_axis"
+  ],
+  "pitfalls": [
+    "Curvature suggests unsupported values between discrete observations."
+  ],
+  "api": [
+    "scaleUtc or time bands",
+    "line().defined(valid)",
+    "mark observations"
+  ],
+  "references": [
+    "Cleveland, The Elements of Graphing Data (1985)"
+  ],
+  "signals": [
+    "time",
+    "trend",
+    "changing",
+    "yearly",
+    "over",
+    "time",
+    "变化",
+    "趋势",
+    "年度"
+  ]
+}

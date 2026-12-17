@@ -30,6 +30,20 @@ This repository runs a Python server with SQLite and sandboxed Playwright prefli
 
 Run `node tests/worker-parity.mjs` after building. A local snapshot of that browser client and the Python engine receive the same question, mock responses and synthetic database. The test compares SQL, rows, call count and bound mark counts. It does not contact the site or exercise its authentication, quota storage, deployed model or new local features.
 
+## Optional offline libraries
+
+After the base build, install each approved package from the project root. These commands are separate from runtime generation and require npm access or the matching local npm cache.
+
+```sh
+npm run vendor:add d3-sankey
+npm run vendor:add elkjs
+npm run vendor:add graphology
+npm run vendor:add sigma
+node tests/libraries.mjs --required
+```
+
+The [registry](engine/vis/libraries/registry.yaml) pins package versions, SRI, licenses, dependencies, byte caps and compiled SHA-256 digests. An isolated, script-disabled npm install checks the [separate lockfile](engine/vis/libraries/package-lock.json). The installer verifies each source archive, license metadata and license text before emitting a self-contained browser bundle. Source archive links and licenses travel in the optional bundles. A rejected or missing bundle stays unavailable. Sigma also installs Graphology. No model response can run the installer. Rebuild the base libraries with `npm run build`.
+
 ## Enable fresh questions
 
 Set credentials in the server process environment before startup. Use a private terminal. The following PowerShell example prompts for a DashScope key without putting its value in the command history.
@@ -61,16 +75,18 @@ The Python harness keeps four model roles and uses a deterministic verifier. The
 
 | Role | Responsibility |
 | --- | --- |
-| Planner | Set scope, choose query or reuse, compare two or three options, explain the decision and declare observable marks, channels and required computations. |
+| Planner | Inspect the deterministic data profile and up to five scale-compatible [technique cards](engine/vis/techniques/). Set scope, choose query or reuse, compare two or three options, explain the decision and declare observable marks, channels and required computations. |
 | Analyst | Write bounded read-only SQL and declare operations from the [registry](engine/compute/). The harness computes Wilson intervals, Newcombe contrasts, Cochran–Armitage tests, connected components, seeded Louvain groups and normalized betweenness. |
 | Visualization | Implement the chosen contract. A new arrangement can use a previous computed partition as a hierarchy without changing the rows. |
 | Reviewer | Read the SQL, measured results, code and browser evidence. Accept or request a repair within the original budget. |
 
 **Activity** shows choices and runtime evidence. **Evidence** traces computed fields to source rows. **Code** shows operator declarations. Seed 42 applies to Louvain. Betweenness uses unweighted shortest paths. See [decisions](docs/decisions.md) for interpretation and limits. Old recordings predate these fields.
 
+A [typed design record](engine/vis/ir.py) stores the chosen technique, alternatives, row counts, channels, provenance, dependencies and quality objectives. [Search](engine/vis/retrieval.py) uses deterministic task and data matches plus sparse term similarity. A justified proposal stays local to that run. A new reviewed card needs only a YAML file in the JSON-compatible subset. See [the schema](engine/vis/schema.json). Subsequent agents implement and inspect the selected design within the existing budget.
+
 [engine/data.py](engine/data.py) performs deterministic ingestion. The model chooses subsequent joins, filters, aggregations and data transformations. SQLite runs read-only with an authorizer, function allowlist, a five-second query budget, and output limits. No LLM-generated Python or shell commands execute.
 
-[The TypeScript AST policy](scripts/js-policy.mjs) parses each renderer before execution. It restricts entry points, ambient capabilities, computed access and loop forms. Static checks cannot prove termination or isolate hostile code. [engine/frame.py](engine/frame.py) creates a document with inline local libraries. The renderer receives `{container,tables,width,height,d3,Plot,mark,pick}`. It attaches a DOM element to a table and original row number with `mark`. A multi-row interaction can call `pick`. [scripts/preflight.mjs](scripts/preflight.mjs) exercises the figure in offline Chrome. [src/Figure.tsx](src/Figure.tsx) displays it inside a scripts-only sandboxed iframe. Messages must come from that frame with its per-render token. The server validates the selected indices against the parent version. Selection is an explicit set of discrete rows. It is never inferred from pixels.
+[The TypeScript AST policy](scripts/js-policy.mjs) parses each renderer before execution. It restricts entry points, ambient capabilities, computed access and loop forms. Static checks cannot prove termination or isolate hostile code. [engine/frame.py](engine/frame.py) creates a document with inline local libraries. The renderer receives `{container,tables,width,height,mark,pick,hierarchy}` plus its declared library aliases. Legacy replays retain D3 and Plot. It attaches a DOM element to a table and original row number with `mark`. A multi-row interaction can call `pick`. [scripts/preflight.mjs](scripts/preflight.mjs) exercises the figure in offline Chrome. [src/Figure.tsx](src/Figure.tsx) displays it inside a scripts-only sandboxed iframe. Messages must come from that frame with its per-render token. The server validates the selected indices against the parent version. Selection is an explicit set of discrete rows. It is never inferred from pixels.
 
 `prev_` tables hold the prior result. `picked_` tables hold selected rows. Identical content fingerprints enable shared highlighting. When a generated query references the selected table, changing the parent selection re-executes that SQL and checks the figure again. Other views cannot assume a valid mapping. New results are append-only in a local snapshot-specific SQLite history. The UI streams action summaries, keeps the last successful version on error and supports cancellation. Already-issued network calls can finish after cancellation.
 

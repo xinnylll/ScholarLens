@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit && vite build && node scripts/vendor.mjs",
+    "vendor:add": "node scripts/vendor-add.mjs",
     "start": "python -X utf8 -m engine.server",
     "test": "python -X utf8 -m unittest discover -s tests && node tests/browser.mjs",
     "live": "node tests/live.mjs"
@@ -22,6 +23,7 @@
     "@types/node": "24.10.1",
     "@types/react": "19.2.2",
     "@types/react-dom": "19.2.2",
+    "esbuild": "0.27.7",
     "playwright": "1.57.0",
     "sql.js": "1.13.0",
     "typescript": "5.9.3",

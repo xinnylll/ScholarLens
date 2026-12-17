@@ -1,0 +1,55 @@
+{
+  "id": "vis-linear-arcs",
+  "name": "Arc diagram",
+  "abstractions": [
+    "network"
+  ],
+  "tasks": [
+    "order",
+    "compare"
+  ],
+  "size": {
+    "min": 2,
+    "max": 180,
+    "max_edges": 720
+  },
+  "renderer": "svg",
+  "derivations": [
+    "One-dimensional node sequence"
+  ],
+  "algorithm": "Semicircles spanning ordered endpoints",
+  "parameters": {
+    "side": "above"
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "edge_crossings",
+    "node_overlap",
+    "label_overlap"
+  ],
+  "pitfalls": [
+    "Nested arcs and crossing arcs can look similar."
+  ],
+  "api": [
+    "scalePoint on nodes",
+    "path arcs between ordered positions"
+  ],
+  "references": [
+    "Wattenberg, Arc Diagrams (2002)"
+  ],
+  "signals": [
+    "ordered",
+    "sequence",
+    "distance",
+    "along",
+    "序列",
+    "顺序"
+  ]
+}

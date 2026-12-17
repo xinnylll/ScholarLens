@@ -1,0 +1,288 @@
+{
+  "abstractions": {
+    "network": [
+      "合作",
+      "连接",
+      "合著",
+      "桥梁",
+      "社区",
+      "关系网",
+      "网络",
+      "引用网络",
+      "内部引用",
+      "coauth",
+      "collaborat",
+      "connect",
+      "links",
+      "network",
+      "between groups",
+      "internal citations",
+      "co-author",
+      "bridge"
+    ],
+    "temporal": [
+      "year",
+      "annual",
+      "over time",
+      "season",
+      "month",
+      "date",
+      "trend",
+      "年",
+      "趋势",
+      "时期",
+      "变化",
+      "时间"
+    ],
+    "table": [
+      "count",
+      "rank",
+      "share",
+      "rate",
+      "比例",
+      "占比",
+      "数量",
+      "百分比"
+    ],
+    "hierarchy": [
+      "containment",
+      "subcategories",
+      "subtree",
+      "nested",
+      "parent",
+      "hierarchy",
+      "层次",
+      "层级",
+      "类别下",
+      "嵌套",
+      "上下级"
+    ],
+    "flow": [
+      "flow",
+      "migrat",
+      "movements",
+      "transfer",
+      "transitions",
+      "流向",
+      "迁移",
+      "流量",
+      "流动",
+      "转移"
+    ],
+    "geo": [
+      "geograph",
+      "regional",
+      "coordinates",
+      "region",
+      "latitude",
+      "longitude",
+      "经纬",
+      "地理",
+      "区域",
+      "地图"
+    ],
+    "embedding": [
+      "embedding",
+      "proximity",
+      "semantic",
+      "投影",
+      "语义",
+      "嵌入"
+    ],
+    "multivariate": [
+      "correlat",
+      "variables",
+      "dimensions",
+      "relationship",
+      "multivariate",
+      "many fields",
+      "关联",
+      "相关",
+      "多维",
+      "变量",
+      "多项指标"
+    ]
+  },
+  "tasks": {
+    "uncertainty": [
+      "uncertainty",
+      "sampling",
+      "error",
+      "confidence",
+      "抽样",
+      "误差",
+      "区间",
+      "显著"
+    ],
+    "topology": [
+      "collaborat",
+      "links",
+      "connect",
+      "coauthor",
+      "合作",
+      "网络",
+      "连接",
+      "结构"
+    ],
+    "bridges": [
+      "bridge",
+      "connect",
+      "桥梁",
+      "谁连接"
+    ],
+    "groups": [
+      "clusters",
+      "groups",
+      "community",
+      "群体",
+      "社区",
+      "集群"
+    ],
+    "compare": [
+      "compar",
+      "difference",
+      "changes",
+      "比较",
+      "对比",
+      "差异",
+      "变化"
+    ],
+    "distribution": [
+      "distribut",
+      "outlier",
+      "histogram",
+      "分布",
+      "离群"
+    ],
+    "trend": [
+      "trend",
+      "evol",
+      "over time",
+      "change",
+      "趋势",
+      "变化",
+      "逐年"
+    ],
+    "rank": [
+      "rank",
+      "highest",
+      "most",
+      "largest",
+      "排名",
+      "最高",
+      "最活跃"
+    ],
+    "overview": [
+      "overview",
+      "full",
+      "whole",
+      "entire",
+      "dense",
+      "too many",
+      "all authors",
+      "全量",
+      "全部",
+      "所有",
+      "太密",
+      "整体"
+    ],
+    "lookup": [
+      "lookup",
+      "find",
+      "exact",
+      "which pair",
+      "查找",
+      "明细",
+      "精确"
+    ],
+    "relationship": [
+      "correlat",
+      "relationship",
+      "related",
+      "相关",
+      "关系"
+    ],
+    "trace": [
+      "trace",
+      "follow",
+      "path",
+      "flow",
+      "transfer",
+      "traceable",
+      "路径",
+      "追踪",
+      "流向",
+      "流量"
+    ],
+    "neighborhood": [
+      "near",
+      "similar",
+      "neighbors",
+      "邻居",
+      "相似",
+      "邻域"
+    ],
+    "explore": [
+      "explore",
+      "探索"
+    ]
+  },
+  "scope": {
+    "population": [
+      "full ",
+      "all ",
+      "entire",
+      "whole",
+      "every ",
+      "全部",
+      "全量",
+      "所有",
+      "完整"
+    ],
+    "focus": [
+      "top ",
+      "most active",
+      "最活跃",
+      "前几",
+      "排名"
+    ],
+    "reuse": [
+      "same",
+      "previous",
+      "again",
+      "these connections",
+      "unchanged",
+      "上一",
+      "保持",
+      "同一",
+      "原来",
+      "刚才"
+    ],
+    "directed": [
+      "citations",
+      "cites",
+      "directed",
+      "内部引用",
+      "引用网络",
+      "有向"
+    ],
+    "weighted": [
+      "weight",
+      "strength",
+      "强度",
+      "权重"
+    ],
+    "bipartite": [
+      "two types",
+      "bipartite",
+      "二部",
+      "两类节点"
+    ],
+    "multiple": [
+      "parallel edges",
+      "multiple edges",
+      "重边",
+      "多重边"
+    ]
+  }
+}

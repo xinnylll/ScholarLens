@@ -1,0 +1,54 @@
+{
+  "id": "vis-radial-partition",
+  "name": "Sunburst",
+  "abstractions": [
+    "hierarchy"
+  ],
+  "tasks": [
+    "overview",
+    "browse"
+  ],
+  "size": {
+    "min": 2,
+    "max": 450,
+    "max_edges": 0
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Single-root weighted tree"
+  ],
+  "algorithm": "Map depth to radius and subtree total to angular span",
+  "parameters": {
+    "padding": 0.01
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "label_overlap",
+    "coverage"
+  ],
+  "pitfalls": [
+    "Equal angles at different depths have unequal areas."
+  ],
+  "api": [
+    "partition in polar coordinates",
+    "arc per visible subtree"
+  ],
+  "references": [
+    "Stasko & Zhang, Focus+Context Display and Navigation Techniques for Enhancing Radial, Space-Filling Hierarchy Visualizations (2000)"
+  ],
+  "signals": [
+    "nested",
+    "levels",
+    "descendants",
+    "depth",
+    "嵌套",
+    "后代"
+  ]
+}

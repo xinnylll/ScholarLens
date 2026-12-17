@@ -6,6 +6,10 @@ from .data import ROOT, STATE, META, profile, query, checked_rows, summarize, NO
 from .frame import frame, validate
 from .compute import catalog, execute, hierarchy
 from .design import validate_plan, validate_inputs
+from .vis.dependencies import available, required
+from .vis.profile import DataProfiler
+from .vis.retrieval import retrieve, shortlist
+from .vis.ir import choose, compile_ir
 
 
 def dump(v):
@@ -28,7 +32,7 @@ def configuration():
     return dict(provider=provider, model=model, live=bool(key)), key, endpoint
 
 
-PROMPT_VERSION = "v2"
+PROMPT_VERSION = "v3"
 TEMPERATURE = 0.15
 
 
@@ -148,11 +152,19 @@ class Run:
             raise ValueError("Enter a question")
         self.event("Planner", "Inspect data catalog", "Schema, row counts and field samples")
         prev = self.parent or {}
+        source_catalog = profile()
+        inferred = DataProfiler.infer(self.question, source_catalog, prev, self.focus)
+        libraries = available()
+        cards = retrieve(self.question, inferred, libraries)
+        candidates = shortlist(cards)
+        self.trace.append(dict(run_id=self.id, node="DataProfiler", profile=inferred, candidates=candidates))
         base = {
             "question": self.question,
-            "catalog": profile(),
+            "catalog": source_catalog,
+            "data_profile": inferred,
+            "techniques": candidates,
             "operator_catalog": catalog(),
-            "libraries": ["d3 v7", "Observable Plot 0.6", "native SVG/HTML"],
+            "libraries": libraries,
             "prior_measurements": prev.get("operators", []),
             "prior_design": prev.get("design", {}).get("selected") if prev.get("design") else None,
             "dictionary": NOTES,
@@ -167,8 +179,15 @@ class Run:
         base["plan"] = plan
         self.event("Planner", "Set analysis scope", plan["scope"])
         design = plan["design"]
+        card = choose(design, cards)
+        packages = required(design)
+        if not packages.keys() <= libraries.keys():
+            raise ValueError("Planner requested unavailable libraries. Check local bundles.")
         self.event("Planner", "Select a design", design["rationale"], design=design)
-        self.trace.append(dict(run_id=self.id, node="Planner decision", design=design))
+        self.trace.append(dict(run_id=self.id, node="Planner decision", design=design,
+                               card=card, candidates=candidates))
+        # Only the selected contract is needed by later roles.
+        del base["techniques"]
         reuse = plan["mode"] == "reuse"
         if reuse and not self.previous:
             raise ValueError("Cannot reuse rows without a parent analysis")
@@ -234,11 +253,15 @@ class Run:
                     for item in measurements:
                         self.trace.append(dict(run_id=self.id, node="Operator", **item))
                         self.event("Analyst", item["op"], item["method"], measurement=item)
+                ir = compile_ir(plan, candidates, card, tables, operators, prev.get("id"))
                 stage = "visual"
                 self.event("Visualization", "Implement selected design", design["selected"])
                 data = {
                     "request": self.question,
                     "objective": plan,
+                    "vis_ir": ir,
+                    "technique": card,
+                    "libraries": {k: libraries[k] for k in packages},
                     "method": method,
                     "tables": {k: v["sample"] for k, v in summarize(tables, 5).items()},
                     "counts": {k: len(v) for k, v in tables.items()},
@@ -295,6 +318,10 @@ class Run:
                 return dict(
                     id=self.id,
                     design=design,
+                    profile=inferred,
+                    candidates=candidates,
+                    card=card,
+                    vis_ir=ir,
                     needs=plan["needs"],
                     operators=operators,
                     lineage=lineage,
@@ -318,7 +345,7 @@ class Run:
                     history=self.events,
                     calls=self.calls,
                     tokens=self.tokens,
-                    libraries={"d3": "7.9.0", "Plot": "0.6.17"},
+                    libraries={s["alias"]: s["version"] for s in packages.values()},
                     model=self.config["model"],
                     snapshot=META["sha256"],
                     fingerprint=fingerprint(tables),

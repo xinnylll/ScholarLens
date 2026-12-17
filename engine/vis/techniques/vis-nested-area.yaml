@@ -1,0 +1,57 @@
+{
+  "id": "vis-nested-area",
+  "name": "Treemap",
+  "abstractions": [
+    "hierarchy"
+  ],
+  "tasks": [
+    "overview",
+    "compare"
+  ],
+  "size": {
+    "min": 2,
+    "max": 800,
+    "max_edges": 0
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Containment tree with nonnegative leaf sizes"
+  ],
+  "algorithm": "Partition parent rectangles proportionally using squarification",
+  "parameters": {
+    "padding": 2
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "aspect_ratio",
+    "label_overlap",
+    "coverage"
+  ],
+  "pitfalls": [
+    "Area is imprecise for close comparisons. Show exact values on focus."
+  ],
+  "api": [
+    "hierarchy.sum on leaves",
+    "treemapSquarify with padding"
+  ],
+  "references": [
+    "Shneiderman, Tree Visualization with Tree-Maps (1992)"
+  ],
+  "signals": [
+    "composition",
+    "share",
+    "nested",
+    "relative",
+    "sizes",
+    "占用",
+    "组成",
+    "包含"
+  ]
+}

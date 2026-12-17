@@ -1,0 +1,57 @@
+{
+  "id": "vis-conserved-bands",
+  "name": "Sankey",
+  "abstractions": [
+    "flow"
+  ],
+  "tasks": [
+    "trace",
+    "compare",
+    "magnitude"
+  ],
+  "size": {
+    "min": 2,
+    "max": 180,
+    "max_edges": 800
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Acyclic directed amounts by stage"
+  ],
+  "algorithm": "Stack weighted links with conservation-aware node extents",
+  "parameters": {
+    "iterations": 6,
+    "padding": 9
+  },
+  "libraries": [
+    {
+      "package": "d3-sankey",
+      "version": "0.12.3",
+      "license": "BSD-3-Clause",
+      "bytes": 15757
+    }
+  ],
+  "objectives": [
+    "coverage",
+    "label_overlap"
+  ],
+  "pitfalls": [
+    "Resolve cycles explicitly and disclose loss. Width encodes quantity."
+  ],
+  "api": [
+    "Sankey.sankey().nodeId on row key",
+    "sankeyLinkHorizontal"
+  ],
+  "references": [
+    "Schmidt, The Sankey Diagram in Energy and Material Flow Management (2008)"
+  ],
+  "signals": [
+    "flow",
+    "volume",
+    "migration",
+    "transfer",
+    "流量",
+    "流向",
+    "转移"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "vis-cell-field",
+  "name": "Rectangular heat map",
+  "abstractions": [
+    "table",
+    "multivariate",
+    "temporal"
+  ],
+  "tasks": [
+    "compare",
+    "overview"
+  ],
+  "size": {
+    "min": 2,
+    "max": 3000,
+    "max_edges": 0
+  },
+  "renderer": "svg",
+  "derivations": [
+    "One value per cell"
+  ],
+  "algorithm": "Discrete row and column axes with ordered color scale",
+  "parameters": {
+    "missing": "blank"
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "coverage",
+    "label_overlap"
+  ],
+  "pitfalls": [
+    "Show missing separately from zero. Avoid rainbow interpolation."
+  ],
+  "api": [
+    "scaleBand per axis",
+    "scaleSequential for value",
+    "probe row on focus"
+  ],
+  "references": [
+    "Wilkinson & Friendly, The History of the Cluster Heat Map (2009)"
+  ],
+  "signals": [
+    "pattern",
+    "grid",
+    "intensity",
+    "dense",
+    "across",
+    "模式",
+    "强度"
+  ]
+}

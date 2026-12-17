@@ -1,13 +1,14 @@
 """Create a portable document for the same sandbox used by QA and the web client."""
 
 import json, os, secrets, shutil, subprocess
-from .data import ROOT, STATE
+from .data import ROOT
+from .vis.dependencies import REGISTRY, read_bundle, required
 from functools import lru_cache
 
 
-@lru_cache
 def vendor(name):
-    return (STATE / "lib" / (name + ".js")).read_text("utf8").replace("</script", "<\\/script")
+    """Compatibility for the legacy test template."""
+    return read_bundle(next(k for k, s in REGISTRY.items() if s["file"] == name + ".js"))
 
 
 def js(x):
@@ -36,7 +37,11 @@ def validate(code):
 # modify the shared vendor bundles, and never change user-visible row order.
 PROBE = """
 function observe(lib, namespace, names, seen){
- const proxy=Object.create(lib);
+ const proxy=typeof lib==='function'?new Proxy(lib,{
+   construct(target,args){seen.add(namespace);return Reflect.construct(target,args)},
+   apply(target,receiver,args){seen.add(namespace);return Reflect.apply(target,receiver,args)}
+ }):Object.create(lib);
+ if(typeof lib==='function')return proxy;
  for(const name of names){
   const [ns,k]=name.split('.');
   if(ns!==namespace||!Object.hasOwn(lib,k)||typeof lib[k]!=='function')continue;
@@ -63,6 +68,8 @@ def frame(v, token="", *, probe=False):
     code = v["code"]
     validate(code)
     nonce = secrets.token_urlsafe(16)
+    bundles = required(v.get("design"))
+    aliases = [s["alias"] for s in bundles.values()]
     return (
         """<!doctype html><html><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-"""
@@ -78,9 +85,7 @@ button,select,input{accent-color:#078273;font:inherit}
 <script nonce='"""
         + nonce
         + "'>"
-        + vendor("d3")
-        + "\n"
-        + vendor("plot")
+        + "\n;\n".join(read_bundle(k) for k in bundles)
         + """</script><script nonce='"""
         + nonce
         + """'>
@@ -89,6 +94,8 @@ const token="""
         + js(token)
         + """,source="""
         + js(v["tables"])
+        + ",aliases="
+        + js(aliases)
         + ",tree="
         + js(v.get("hierarchy"))
         + ",required="
@@ -99,7 +106,7 @@ const token="""
 const send=(kind,payload)=>{if(window!==parent)parent.postMessage({token,kind,payload},'*')};
 window.onerror=(m)=>{send('error',String(m).slice(0,220));};
 const chart=document.getElementById('chart'),tip=document.getElementById('tip');
-let chosen={},rows=new WeakMap(),cleanup,version=0;
+let chosen={},rows=new WeakMap(),cleanup,version=0,generation=0;
 const names=new Map();
 for(const table of Object.values(source))for(const row of table){
  const name=Object.entries(row).find(([k])=>/(^|_)name$/i.test(k))?.[1];
@@ -147,18 +154,26 @@ function fitContent(){
  for(const ms of [90,240,500,900,1500,2500,4200,6000])setTimeout(fit,ms)
 }
 function draw(){
- if(cleanup instanceof Function)cleanup();rows=new WeakMap();chart.replaceChildren();tip.hidden=true;
+ const current=++generation;
+ if(cleanup instanceof Function)cleanup();cleanup=null;rows=new WeakMap();chart.replaceChildren();tip.hidden=true;
  const tables=structuredClone(source);const width=innerWidth,height=innerHeight;
  const hierarchy=structuredClone(tree);
- const params={container:chart,tables,width,height,d3,Plot,mark,pick,hierarchy};
+ const params={container:chart,tables,width,height,mark,pick,hierarchy};
  const calls=new Set(),groups=new Set(),leaves=new Set();
- if(required){
-  params.d3=observe(d3,'d3',required,calls);
-  params.Plot=observe(Plot,'Plot',required,calls);
-  watchTree(hierarchy,groups,leaves);
+ for(const alias of aliases){
+  const lib=globalThis[alias];
+  if(!lib)throw Error("Missing injected library "+alias);
+  params[alias]=required?observe(lib,alias,required,calls):lib;
  }
- cleanup=render(params);paint();fitContent();
- send('ready',required?{calls:[...calls],groups:groups.size,leaves:leaves.size}:{});
+ if(required)watchTree(hierarchy,groups,leaves);
+ const done=value=>{
+  if(current!==generation){if(typeof value==='function')value();return}
+  cleanup=value;paint();fitContent();
+  send('ready',required?{calls:[...calls],groups:groups.size,leaves:leaves.size}:{});
+ };
+ const result=render(params);
+ if(result instanceof Promise)result.then(done).catch(e=>send('error',String(e.message).slice(0,220)));
+ else done(result);
 }
 addEventListener('message',e=>{if(e.source!==parent||e.data?.token!==token)return;
  if(e.data.kind==='reset'){chosen={};draw()}else if(e.data.kind==='highlight'){chosen=e.data.payload||{};paint()}});

@@ -21,7 +21,7 @@ def plan(selected, marks, needs, mode="query", **extra):
     return dict(
         title=selected, mode=mode, scope="Selected public articles", goal="Explore the data",
         needs=needs, design=dict(
-            selected=selected, rationale="Keeps every year selectable and visible.",
+            selected=selected, proposal="Test fixture with a supplied contract", rationale="Keeps every year selectable and visible.",
             options=[
                 dict(name=selected, basis="Provides individual marks", rejection=""),
                 dict(name="Compact list", basis="Exact values", rejection="Harder to see the ordering"),

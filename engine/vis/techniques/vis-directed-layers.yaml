@@ -1,0 +1,61 @@
+{
+  "id": "vis-directed-layers",
+  "name": "Layered directed layout",
+  "abstractions": [
+    "network",
+    "flow"
+  ],
+  "tasks": [
+    "topology",
+    "trace",
+    "order"
+  ],
+  "size": {
+    "min": 2,
+    "max": 400,
+    "max_edges": 1500
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Directed graph with cycle policy"
+  ],
+  "algorithm": "Sugiyama layering with crossing minimization and coordinate assignment",
+  "parameters": {
+    "direction": "RIGHT",
+    "spacing": 24
+  },
+  "libraries": [
+    {
+      "package": "elkjs",
+      "version": "0.10.0",
+      "license": "EPL-2.0",
+      "bytes": 1449723
+    }
+  ],
+  "objectives": [
+    "edge_crossings",
+    "node_overlap",
+    "coverage"
+  ],
+  "pitfalls": [
+    "State any reversed edges. Preserve actual relationship direction."
+  ],
+  "api": [
+    "ELK.layout with layered options",
+    "wait for coordinates",
+    "bind endpoints"
+  ],
+  "references": [
+    "Sugiyama, Tagawa & Toda, Methods for Visual Understanding of Hierarchical System Structures (1981)"
+  ],
+  "signals": [
+    "directed",
+    "precedence",
+    "citation",
+    "dependencies",
+    "upstream",
+    "引用",
+    "上游",
+    "依赖"
+  ]
+}

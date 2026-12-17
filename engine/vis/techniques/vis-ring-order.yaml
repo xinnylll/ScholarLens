@@ -1,0 +1,54 @@
+{
+  "id": "vis-ring-order",
+  "name": "Ordered circle",
+  "abstractions": [
+    "network",
+    "network+hierarchy"
+  ],
+  "tasks": [
+    "overview",
+    "compare"
+  ],
+  "size": {
+    "min": 3,
+    "max": 140,
+    "max_edges": 550
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Fixed cyclic ordering"
+  ],
+  "algorithm": "Even angular spacing with chords",
+  "parameters": {
+    "startDegrees": -90
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "edge_crossings",
+    "node_overlap"
+  ],
+  "pitfalls": [
+    "Circular order influences apparent clusters."
+  ],
+  "api": [
+    "scalePoint over a full turn",
+    "attach chords to node centers"
+  ],
+  "references": [
+    "Six & Tollis, A Framework for Circular Drawings of Networks (1999)"
+  ],
+  "signals": [
+    "cyclic",
+    "ring",
+    "order",
+    "顺序",
+    "环状"
+  ]
+}

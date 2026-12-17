@@ -1,0 +1,55 @@
+{
+  "id": "vis-aligned-bars",
+  "name": "Aligned bars",
+  "abstractions": [
+    "table",
+    "temporal"
+  ],
+  "tasks": [
+    "compare",
+    "rank"
+  ],
+  "size": {
+    "min": 1,
+    "max": 60,
+    "max_edges": 0
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Sorted category totals"
+  ],
+  "algorithm": "Common zero baseline and uniform bands",
+  "parameters": {
+    "padding": 0.18
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "zero_baseline",
+    "rank"
+  ],
+  "pitfalls": [
+    "A truncated quantitative axis distorts magnitude."
+  ],
+  "api": [
+    "scaleBand for items",
+    "scaleLinear starting at zero"
+  ],
+  "references": [
+    "Cleveland & McGill, Graphical Perception (1984)"
+  ],
+  "signals": [
+    "largest",
+    "rank",
+    "most",
+    "最高",
+    "排名",
+    "数量"
+  ]
+}

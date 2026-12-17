@@ -1,0 +1,58 @@
+{
+  "id": "vis-depth-bands",
+  "name": "Icicle",
+  "abstractions": [
+    "hierarchy"
+  ],
+  "tasks": [
+    "compare",
+    "browse",
+    "order"
+  ],
+  "size": {
+    "min": 2,
+    "max": 600,
+    "max_edges": 0
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Weighted tree and path labels"
+  ],
+  "algorithm": "Partition by subtree size in successive depth bands",
+  "parameters": {
+    "gap": 1
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "aspect_ratio",
+    "label_overlap",
+    "coverage"
+  ],
+  "pitfalls": [
+    "Do not double-count internal node totals."
+  ],
+  "api": [
+    "hierarchy.sum on leaves",
+    "partition",
+    "rectangular cells"
+  ],
+  "references": [
+    "Kruskal & Landwehr, Icicle Plots (1983)"
+  ],
+  "signals": [
+    "subcategories",
+    "drill",
+    "path",
+    "depth",
+    "逐层",
+    "下钻",
+    "层级"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "vis-paired-scatter",
+  "name": "Bivariate scatter",
+  "abstractions": [
+    "table",
+    "multivariate"
+  ],
+  "tasks": [
+    "relationship",
+    "compare"
+  ],
+  "size": {
+    "min": 2,
+    "max": 2800,
+    "max_edges": 0
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Complete paired measurements"
+  ],
+  "algorithm": "Two independent continuous axes",
+  "parameters": {
+    "radius": 3
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    },
+    {
+      "package": "@observablehq/plot",
+      "version": "0.6.17",
+      "license": "ISC",
+      "bytes": 209183
+    }
+  ],
+  "objectives": [
+    "rank",
+    "overdraw"
+  ],
+  "pitfalls": [
+    "Coincidence and dependence can conceal variation."
+  ],
+  "api": [
+    "Plot.dot on paired fields",
+    "bind each resulting symbol to a source row"
+  ],
+  "references": [
+    "Cleveland, Visualizing Data (1993)"
+  ],
+  "signals": [
+    "relationship",
+    "correlation",
+    "associate",
+    "相关",
+    "关系"
+  ]
+}

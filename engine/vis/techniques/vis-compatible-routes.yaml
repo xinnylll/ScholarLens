@@ -1,0 +1,59 @@
+{
+  "id": "vis-compatible-routes",
+  "name": "Force-directed edge bundling",
+  "abstractions": [
+    "network",
+    "network+hierarchy"
+  ],
+  "tasks": [
+    "groups",
+    "overview"
+  ],
+  "size": {
+    "min": 2,
+    "max": 160,
+    "max_edges": 500
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Subdivided links and pairwise compatibility"
+  ],
+  "algorithm": "Attract compatible edge points while retaining fixed endpoints",
+  "parameters": {
+    "cycles": 4,
+    "compatibility": 0.65
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "ink_ratio",
+    "ambiguity",
+    "detour"
+  ],
+  "pitfalls": [
+    "Bundling is costly. Preserve endpoints and avoid spurious junctions."
+  ],
+  "api": [
+    "subdivide edges",
+    "compute direction and proximity",
+    "update intermediate points"
+  ],
+  "references": [
+    "Holten & van Wijk, Force-Directed Edge Bundling for Graph Visualization (2009)"
+  ],
+  "signals": [
+    "similar",
+    "routes",
+    "clutter",
+    "overlap",
+    "线条",
+    "遮挡",
+    "拥挤"
+  ]
+}

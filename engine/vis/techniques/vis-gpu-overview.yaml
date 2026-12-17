@@ -1,0 +1,69 @@
+{
+  "id": "vis-gpu-overview",
+  "name": "GPU point and link overview",
+  "abstractions": [
+    "network",
+    "network+hierarchy"
+  ],
+  "tasks": [
+    "overview",
+    "explore",
+    "topology",
+    "neighborhood",
+    "groups"
+  ],
+  "size": {
+    "min": 1,
+    "max": 50000,
+    "max_edges": 200000
+  },
+  "renderer": "webgl",
+  "derivations": [
+    "Indexed endpoints and deterministic coordinates"
+  ],
+  "algorithm": "WebGL buffers with spatial level of detail and camera transforms",
+  "parameters": {
+    "labelThreshold": 9
+  },
+  "libraries": [
+    {
+      "package": "graphology",
+      "version": "0.26.0",
+      "license": "MIT",
+      "bytes": 70223
+    },
+    {
+      "package": "sigma",
+      "version": "3.0.2",
+      "license": "MIT",
+      "bytes": 101729
+    }
+  ],
+  "objectives": [
+    "coverage",
+    "first_frame_ms",
+    "interaction_fps"
+  ],
+  "pitfalls": [
+    "Do not drop isolates. Keep full pick mappings while reducing labels."
+  ],
+  "api": [
+    "Graphology.Graph with stable keys",
+    "Sigma graph buffers",
+    "bind screen coordinates to row indices"
+  ],
+  "references": [
+    "Sigma.js documentation, rendering and events"
+  ],
+  "signals": [
+    "full",
+    "entire",
+    "all",
+    "authors",
+    "large",
+    "scale",
+    "全部",
+    "所有",
+    "全量"
+  ]
+}

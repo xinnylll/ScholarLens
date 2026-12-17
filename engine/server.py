@@ -10,6 +10,7 @@ from .agents import Run, dump, configuration, preflight, fingerprint, Stopped
 from .frame import frame, offline
 from .compute import execute
 from .design import validate_inputs
+from .vis.ir import compile_ir
 from .data import META
 
 STORE = STATE / ("history-" + META["sha256"][:14] + ".sqlite")
@@ -90,6 +91,10 @@ def rerun(child, base, selection, stop, notify):
     for item in result.trace:
         trace.append(dict(run_id=run_id, node="Operator", **item))
         event("Analyst", item["op"], item["method"], measurement=item)
+    ir = None
+    if child.get("vis_ir"):
+        ir = compile_ir(child, child["candidates"], child.get("card"), rows,
+                        child.get("operators", []), base["id"])
     checks = preflight(rows, child["code"], design=design)
     trace.append(dict(run_id=run_id, node="Verifier", checks=checks))
     event("Verifier", "Recomputed with selected records", child["title"], checks=checks)
@@ -98,6 +103,7 @@ def rerun(child, base, selection, stop, notify):
         id=run_id,
         created=int(time.time()),
         tables=rows,
+        vis_ir=ir,
         lineage=result.lineage,
         measurements=result.trace,
         trace=trace,

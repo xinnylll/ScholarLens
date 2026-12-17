@@ -1,7 +1,13 @@
-import { mkdirSync, copyFileSync } from 'node:fs'
-mkdirSync('.local/lib', { recursive: true })
-for (const [name, from] of Object.entries({
-  d3: 'd3/dist/d3.min.js',
-  plot: '@observablehq/plot/dist/plot.umd.min.js',
-}))
-  copyFileSync('node_modules/' + from, '.local/lib/' + name + '.js')
+import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { root, readJSON, checkSource, notice, installBundle, registry } from './vendor-lib.mjs'
+
+const lock=readJSON(join(root,'package-lock.json'))
+for (const [pkg,s] of Object.entries(registry)) {
+  if (!s.core) continue
+  const dir=join(root,'node_modules',pkg)
+  const row=lock.packages['node_modules/'+pkg]
+  checkSource(pkg,row)
+  notice(pkg,dir,row)
+  installBundle(pkg,readFileSync(join(dir,s.entry)))
+}

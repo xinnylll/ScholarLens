@@ -1,0 +1,61 @@
+{
+  "id": "vis-small-panels",
+  "name": "Small multiples",
+  "abstractions": [
+    "temporal",
+    "table",
+    "multivariate"
+  ],
+  "tasks": [
+    "compare",
+    "trend",
+    "overview"
+  ],
+  "size": {
+    "min": 4,
+    "max": 2000,
+    "max_edges": 0
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Groups and aligned domains"
+  ],
+  "algorithm": "Repeated panels sharing a scale",
+  "parameters": {
+    "maxPanels": 16
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "rank",
+    "label_overlap",
+    "coverage"
+  ],
+  "pitfalls": [
+    "Changing scales between panels obscures comparison."
+  ],
+  "api": [
+    "group on partition key",
+    "share extents",
+    "repeat marks per panel"
+  ],
+  "references": [
+    "Tufte, The Visual Display of Quantitative Information (1983)"
+  ],
+  "signals": [
+    "compare",
+    "between",
+    "groups",
+    "series",
+    "across",
+    "groups",
+    "对比",
+    "不同组"
+  ]
+}

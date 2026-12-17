@@ -1,0 +1,56 @@
+{
+  "id": "vis-parallel-axes",
+  "name": "Parallel coordinates",
+  "abstractions": [
+    "multivariate"
+  ],
+  "tasks": [
+    "relationship",
+    "explore"
+  ],
+  "size": {
+    "min": 3,
+    "max": 1500,
+    "max_edges": 0
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Dimension order and scaled variables"
+  ],
+  "algorithm": "One polyline across independent vertical axes",
+  "parameters": {
+    "minDimensions": 3
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "overdraw",
+    "coverage"
+  ],
+  "pitfalls": [
+    "Axis order changes visible correlations. Disclose units."
+  ],
+  "api": [
+    "scalePoint for dimensions",
+    "scaleLinear per variable",
+    "line across axes"
+  ],
+  "references": [
+    "Inselberg, The Plane with Parallel Coordinates (1985)"
+  ],
+  "signals": [
+    "several",
+    "dimensions",
+    "many",
+    "variables",
+    "profiles",
+    "多维",
+    "多指标"
+  ]
+}

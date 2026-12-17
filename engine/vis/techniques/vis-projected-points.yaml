@@ -1,0 +1,55 @@
+{
+  "id": "vis-projected-points",
+  "name": "Projection view",
+  "abstractions": [
+    "embedding",
+    "multivariate"
+  ],
+  "tasks": [
+    "explore",
+    "neighborhood"
+  ],
+  "size": {
+    "min": 3,
+    "max": 3000,
+    "max_edges": 0
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Validated low-dimensional coordinates"
+  ],
+  "algorithm": "Render supplied two-dimensional coordinates using equal units",
+  "parameters": {
+    "aspect": 1
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "overdraw",
+    "coverage"
+  ],
+  "pitfalls": [
+    "Require an actual projection. Position is not a causal explanation."
+  ],
+  "api": [
+    "extent for horizontal and vertical coordinates",
+    "scale uniformly"
+  ],
+  "references": [
+    "van der Maaten & Hinton, Visualizing Data using t-SNE (2008)"
+  ],
+  "signals": [
+    "semantic",
+    "similar",
+    "proximity",
+    "语义",
+    "相似",
+    "投影"
+  ]
+}

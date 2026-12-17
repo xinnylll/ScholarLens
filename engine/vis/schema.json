@@ -1,0 +1,217 @@
+{
+  "$defs": {
+    "Option": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "basis": {
+          "title": "Basis",
+          "type": "string"
+        },
+        "rejection": {
+          "default": "",
+          "title": "Rejection",
+          "type": "string"
+        },
+        "card": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Card"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Score"
+        }
+      },
+      "required": [
+        "name",
+        "basis"
+      ],
+      "title": "Option",
+      "type": "object"
+    },
+    "Technique": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "curated",
+            "proposed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Id"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/$defs/Option"
+          },
+          "maxItems": 3,
+          "minItems": 2,
+          "title": "Options",
+          "type": "array"
+        },
+        "proposal": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Proposal"
+        }
+      },
+      "required": [
+        "status",
+        "id",
+        "name",
+        "rationale",
+        "options",
+        "proposal"
+      ],
+      "title": "Technique",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "default": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "task": {
+      "additionalProperties": true,
+      "title": "Task",
+      "type": "object"
+    },
+    "data_abstraction": {
+      "additionalProperties": true,
+      "title": "Data Abstraction",
+      "type": "object"
+    },
+    "derived_structures": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Derived Structures",
+      "type": "array"
+    },
+    "technique": {
+      "$ref": "#/$defs/Technique"
+    },
+    "renderer": {
+      "enum": [
+        "svg",
+        "html",
+        "canvas",
+        "webgl"
+      ],
+      "title": "Renderer",
+      "type": "string"
+    },
+    "libraries": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Libraries",
+      "type": "array"
+    },
+    "encodings": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "type": "object"
+      },
+      "title": "Encodings",
+      "type": "object"
+    },
+    "interactions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Interactions",
+      "type": "array"
+    },
+    "quality_objectives": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Quality Objectives",
+      "type": "array"
+    },
+    "provenance": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Provenance",
+      "type": "array"
+    },
+    "parent": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Parent"
+    }
+  },
+  "required": [
+    "task",
+    "data_abstraction",
+    "derived_structures",
+    "technique",
+    "renderer",
+    "libraries",
+    "encodings",
+    "interactions",
+    "quality_objectives",
+    "provenance",
+    "parent"
+  ],
+  "title": "VisIR",
+  "type": "object"
+}

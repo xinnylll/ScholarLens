@@ -1,0 +1,84 @@
+{
+  "d3": {
+    "version": "7.9.0",
+    "alias": "d3",
+    "file": "d3.js",
+    "license": "ISC",
+    "sri": "sha512-e1U46jVP+w7Iut8Jt8ri1YsPOvFpg46k+K8TpCb0P+zjCkjkPnV7WzfDJzMHy1LnA+wj5pLT1wjO901gLXeEhA==",
+    "maxBytes": 300000,
+    "entry": "dist/d3.min.js",
+    "requires": [],
+    "core": true,
+    "bytes": 279706,
+    "sha256": "f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539"
+  },
+  "@observablehq/plot": {
+    "version": "0.6.17",
+    "alias": "Plot",
+    "file": "plot.js",
+    "license": "ISC",
+    "sri": "sha512-/qaXP/7mc4MUS0s4cPPFASDRjtsWp85/TbfsciqDgU1HwYixbSbbytNuInD8AcTYC3xaxACgVX06agdfQy9W+g==",
+    "maxBytes": 235000,
+    "entry": "dist/plot.umd.min.js",
+    "requires": [
+      "d3"
+    ],
+    "core": true,
+    "bytes": 209183,
+    "sha256": "4358086467740777dd788d6b27a95cebdbaefdd50c730a3060117073bd7134cb"
+  },
+  "d3-sankey": {
+    "version": "0.12.3",
+    "alias": "Sankey",
+    "file": "d3-sankey.js",
+    "license": "BSD-3-Clause",
+    "sri": "sha512-nQhsBRmM19Ax5xEIPLMY9ZmJ/cDvd1BG3UVvt5h3WRxKg5zGRbvnteTyWAbzeSvlh3tW7ZEmq4VwR5mB3tutmQ==",
+    "maxBytes": 50000,
+    "entry": "",
+    "requires": [],
+    "core": false,
+    "bytes": 15757,
+    "sha256": "a120ea1bb732730c8b055c023d3e5721273475e11a82445ef2fd8275ffe412d5"
+  },
+  "elkjs": {
+    "version": "0.10.0",
+    "alias": "ELK",
+    "file": "elkjs.js",
+    "license": "EPL-2.0",
+    "sri": "sha512-v/3r+3Bl2NMrWmVoRTMBtHtWvRISTix/s9EfnsfEWApNrsmNjqgqJOispCGg46BPwIFdkag3N/HYSxJczvCm6w==",
+    "maxBytes": 2300000,
+    "entry": "lib/elk.bundled.js",
+    "requires": [],
+    "core": false,
+    "bytes": 1449723,
+    "sha256": "7a29d67d1f5c1bdc30191920b32ad18ce4e5d5cfa51f3e5895d240b09ed4216f"
+  },
+  "graphology": {
+    "version": "0.26.0",
+    "alias": "Graphology",
+    "file": "graphology.js",
+    "license": "MIT",
+    "sri": "sha512-8SSImzgUUYC89Z042s+0r/vMibY7GX/Emz4LDO5e7jYXhuoWfHISPFJYjpRLUSJGq6UQ6xlenvX1p/hJdfXuXg==",
+    "maxBytes": 140000,
+    "entry": "",
+    "requires": [],
+    "core": false,
+    "bytes": 70223,
+    "sha256": "3ff8bd66d9123c7b38a347a9164357d52a7e0df17989e7a7733e920f014d20d6"
+  },
+  "sigma": {
+    "version": "3.0.2",
+    "alias": "Sigma",
+    "file": "sigma.js",
+    "license": "MIT",
+    "sri": "sha512-/BUbeOwPGruiBOm0YQQ6ZMcLIZ6tf/W+Jcm7dxZyAX0tK3WP9/sq7/NAWBxPIxVahdGjCJoGwej0Gdrv0DxlQQ==",
+    "maxBytes": 200000,
+    "entry": "",
+    "requires": [
+      "graphology"
+    ],
+    "core": false,
+    "bytes": 101729,
+    "sha256": "a4eaad70bb39946804dacfee10c7171e0d705a97a23fb4d21af1b2496f8293ef"
+  }
+}

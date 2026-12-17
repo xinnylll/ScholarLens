@@ -1,0 +1,56 @@
+{
+  "id": "vis-ridge-routes",
+  "name": "Skeleton-based bundling",
+  "abstractions": [
+    "network"
+  ],
+  "tasks": [
+    "overview",
+    "groups"
+  ],
+  "size": {
+    "min": 2,
+    "max": 120,
+    "max_edges": 450
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Raster density and extracted centerlines"
+  ],
+  "algorithm": "Move sampled paths toward a skeleton then smooth with fixed endpoints",
+  "parameters": {
+    "radius": 8,
+    "steps": 5
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "ink_ratio",
+    "ambiguity",
+    "detour"
+  ],
+  "pitfalls": [
+    "A shared ridge may incorrectly imply a shared destination."
+  ],
+  "api": [
+    "rasterize sampled routes",
+    "extract skeleton",
+    "advect interior points"
+  ],
+  "references": [
+    "Ersoy et al., Skeleton-Based Edge Bundling for Graph Visualization (2011)"
+  ],
+  "signals": [
+    "ridges",
+    "corridors",
+    "aggregates",
+    "走廊",
+    "主干"
+  ]
+}

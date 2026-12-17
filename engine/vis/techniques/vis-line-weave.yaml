@@ -1,0 +1,58 @@
+{
+  "id": "vis-line-weave",
+  "name": "BioFabric",
+  "abstractions": [
+    "network"
+  ],
+  "tasks": [
+    "overview",
+    "topology",
+    "trace"
+  ],
+  "size": {
+    "min": 2,
+    "max": 350,
+    "max_edges": 1400
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Ordered vertices and one column per edge"
+  ],
+  "algorithm": "Horizontal vertex lines cross vertical links with endpoint marks",
+  "parameters": {
+    "gap": 5
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "coverage",
+    "label_overlap"
+  ],
+  "pitfalls": [
+    "Only marked intersections represent edges."
+  ],
+  "api": [
+    "index row per entity",
+    "column per link",
+    "emphasize both endpoints"
+  ],
+  "references": [
+    "Longabaugh, Combing the Hairball with BioFabric (2012)"
+  ],
+  "signals": [
+    "trace",
+    "links",
+    "all",
+    "separate",
+    "distinct",
+    "edges",
+    "逐一",
+    "追踪"
+  ]
+}

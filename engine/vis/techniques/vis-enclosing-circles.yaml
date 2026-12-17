@@ -1,0 +1,55 @@
+{
+  "id": "vis-enclosing-circles",
+  "name": "Circle packing",
+  "abstractions": [
+    "hierarchy"
+  ],
+  "tasks": [
+    "explore",
+    "groups"
+  ],
+  "size": {
+    "min": 2,
+    "max": 420,
+    "max_edges": 0
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Nested nonnegative masses"
+  ],
+  "algorithm": "Pack sibling disks inside enclosing circles",
+  "parameters": {
+    "padding": 3
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "node_overlap",
+    "coverage"
+  ],
+  "pitfalls": [
+    "Packing gaps make parent area unsuitable for precise estimates."
+  ],
+  "api": [
+    "hierarchy.sum on leaves",
+    "pack().size",
+    "mark leaf disks"
+  ],
+  "references": [
+    "Wang et al., Visualization of Large Hierarchical Data by Circle Packing (2006)"
+  ],
+  "signals": [
+    "containment",
+    "group",
+    "sizes",
+    "inside",
+    "包含",
+    "规模"
+  ]
+}

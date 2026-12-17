@@ -1,0 +1,59 @@
+{
+  "id": "vis-radial-branches",
+  "name": "Radial tree",
+  "abstractions": [
+    "hierarchy",
+    "network+hierarchy"
+  ],
+  "tasks": [
+    "trace",
+    "topology",
+    "overview"
+  ],
+  "size": {
+    "min": 2,
+    "max": 360,
+    "max_edges": 1200
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Acyclic parent pointers and one root"
+  ],
+  "algorithm": "Tidy tree with polar remapping and radial depth",
+  "parameters": {
+    "separation": 1.5
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "node_overlap",
+    "label_overlap",
+    "edge_crossings"
+  ],
+  "pitfalls": [
+    "Separate internal nodes from leaves and preserve path direction."
+  ],
+  "api": [
+    "tree in angle and radius",
+    "linkRadial",
+    "anchor labels outward"
+  ],
+  "references": [
+    "Reingold & Tilford, Tidier Drawings of Trees (1981)"
+  ],
+  "signals": [
+    "parent",
+    "child",
+    "branches",
+    "trace",
+    "父子",
+    "分支",
+    "路径"
+  ]
+}

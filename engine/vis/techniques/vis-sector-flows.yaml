@@ -1,0 +1,59 @@
+{
+  "id": "vis-sector-flows",
+  "name": "Chord",
+  "abstractions": [
+    "flow",
+    "network"
+  ],
+  "tasks": [
+    "groups",
+    "overview",
+    "compare"
+  ],
+  "size": {
+    "min": 2,
+    "max": 48,
+    "max_edges": 580
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Square ordered exchange matrix"
+  ],
+  "algorithm": "Allocate perimeter by volume and draw ribbons between arcs",
+  "parameters": {
+    "padAngle": 0.03
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "coverage",
+    "label_overlap"
+  ],
+  "pitfalls": [
+    "Use a directed variant for asymmetric exchanges. Explain self-flows."
+  ],
+  "api": [
+    "chordDirected for ordered matrix",
+    "ribbonArrow",
+    "bind paired amounts"
+  ],
+  "references": [
+    "Krzywinski et al., Circos (2009)"
+  ],
+  "signals": [
+    "exchange",
+    "bilateral",
+    "mutual",
+    "between",
+    "countries",
+    "交换",
+    "互相",
+    "国家间"
+  ]
+}

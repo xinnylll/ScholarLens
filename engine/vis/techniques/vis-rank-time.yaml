@@ -1,0 +1,54 @@
+{
+  "id": "vis-rank-time",
+  "name": "Rank trajectories",
+  "abstractions": [
+    "temporal"
+  ],
+  "tasks": [
+    "trend",
+    "rank"
+  ],
+  "size": {
+    "min": 3,
+    "max": 600,
+    "max_edges": 0
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Per-period ranks with tie policy"
+  ],
+  "algorithm": "Track a fixed cohort on an inverted rank axis",
+  "parameters": {
+    "ties": "dense"
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "label_overlap",
+    "discrete_smoothing"
+  ],
+  "pitfalls": [
+    "Annotate entry, exit and ties. Rank hides absolute changes."
+  ],
+  "api": [
+    "group by time",
+    "compute ranks",
+    "connect only adjacent periods"
+  ],
+  "references": [
+    "D3 documentation, d3-shape line curves (https://d3js.org/d3-shape/line)"
+  ],
+  "signals": [
+    "ranking",
+    "position",
+    "overtake",
+    "排名",
+    "名次"
+  ]
+}

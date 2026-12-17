@@ -1,0 +1,60 @@
+{
+  "id": "vis-paired-adjacency",
+  "name": "Adjacency matrix",
+  "abstractions": [
+    "network",
+    "network+hierarchy"
+  ],
+  "tasks": [
+    "lookup",
+    "compare",
+    "overview"
+  ],
+  "size": {
+    "min": 2,
+    "max": 130,
+    "max_edges": 3000
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Two coordinated orderings of the same keys"
+  ],
+  "algorithm": "Index endpoint pairs into a sparse row-column grid",
+  "parameters": {
+    "symmetry": "if undirected"
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "coverage",
+    "label_overlap"
+  ],
+  "pitfalls": [
+    "Preserve both occurrences of undirected pairs. Do not confuse blank with missing."
+  ],
+  "api": [
+    "scaleBand for entity order",
+    "bind symmetric cells to the same edge"
+  ],
+  "references": [
+    "Ghoniem, Fekete & Castagliola, A Comparison of the Readability of Graphs Using Node-Link and Matrix-Based Representations (2004)"
+  ],
+  "signals": [
+    "lookup",
+    "pairs",
+    "dense",
+    "exact",
+    "compare",
+    "precise",
+    "对照",
+    "密集",
+    "查找",
+    "两两"
+  ]
+}

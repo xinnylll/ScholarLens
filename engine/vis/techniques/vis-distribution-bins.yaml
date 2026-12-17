@@ -1,0 +1,55 @@
+{
+  "id": "vis-distribution-bins",
+  "name": "Histogram",
+  "abstractions": [
+    "table",
+    "multivariate"
+  ],
+  "tasks": [
+    "distribution",
+    "summarize"
+  ],
+  "size": {
+    "min": 3,
+    "max": 240,
+    "max_edges": 0
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Bins with inclusive last endpoint"
+  ],
+  "algorithm": "Adjacent non-overlapping bins on a shared axis",
+  "parameters": {
+    "minBins": 4,
+    "maxBins": 50
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "zero_baseline",
+    "coverage"
+  ],
+  "pitfalls": [
+    "Distinguish frequency from probability density for unequal bin widths."
+  ],
+  "api": [
+    "bin().thresholds(n)",
+    "preserve contributing IDs"
+  ],
+  "references": [
+    "Freedman & Diaconis, On the histogram as a density estimator (1981)"
+  ],
+  "signals": [
+    "distribution",
+    "frequency",
+    "tail",
+    "分布",
+    "频次"
+  ]
+}

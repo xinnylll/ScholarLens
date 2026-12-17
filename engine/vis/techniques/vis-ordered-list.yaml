@@ -1,0 +1,58 @@
+{
+  "id": "vis-ordered-list",
+  "name": "Ranked detail table",
+  "abstractions": [
+    "table",
+    "temporal"
+  ],
+  "tasks": [
+    "lookup",
+    "rank",
+    "identify"
+  ],
+  "size": {
+    "min": 1,
+    "max": 90,
+    "max_edges": 0
+  },
+  "renderer": "html",
+  "derivations": [
+    "Stable row order and typed cells"
+  ],
+  "algorithm": "Common decimal alignment and explicit rank ties",
+  "parameters": {
+    "rowHeight": 20
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "coverage",
+    "rank",
+    "label_overlap"
+  ],
+  "pitfalls": [
+    "Virtualized or hidden rows require explicit exclusion reasons."
+  ],
+  "api": [
+    "sort a copy with original row numbers",
+    "one focusable item per row"
+  ],
+  "references": [
+    "Few, Show Me the Numbers (2004)"
+  ],
+  "signals": [
+    "exact",
+    "details",
+    "names",
+    "titles",
+    "明细",
+    "标题",
+    "确切"
+  ]
+}

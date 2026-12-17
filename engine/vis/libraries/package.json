@@ -1,0 +1,11 @@
+{
+  "name": "scholarlens-offline-libraries",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "d3-sankey": "0.12.3",
+    "elkjs": "0.10.0",
+    "graphology": "0.26.0",
+    "sigma": "3.0.2"
+  }
+}

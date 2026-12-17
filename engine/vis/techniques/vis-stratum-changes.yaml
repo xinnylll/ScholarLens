@@ -1,0 +1,58 @@
+{
+  "id": "vis-stratum-changes",
+  "name": "Alluvial",
+  "abstractions": [
+    "flow",
+    "temporal"
+  ],
+  "tasks": [
+    "groups",
+    "trend",
+    "trace"
+  ],
+  "size": {
+    "min": 3,
+    "max": 120,
+    "max_edges": 800
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Stable cohorts with ordered categorical stages"
+  ],
+  "algorithm": "Stack ribbons between consecutive strata",
+  "parameters": {
+    "gap": 8
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "coverage",
+    "label_overlap"
+  ],
+  "pitfalls": [
+    "Distinguish a cohort trajectory from unrelated pairwise aggregates."
+  ],
+  "api": [
+    "rollup by adjacent stages",
+    "stack strata",
+    "connect intervals"
+  ],
+  "references": [
+    "Rosvall & Bergstrom, Mapping Change in Large Networks (2010)"
+  ],
+  "signals": [
+    "cohort",
+    "migration",
+    "migrate",
+    "transition",
+    "迁移",
+    "演变",
+    "阶段"
+  ]
+}

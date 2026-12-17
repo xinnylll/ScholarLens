@@ -1,0 +1,57 @@
+{
+  "id": "vis-area-rates",
+  "name": "Choropleth",
+  "abstractions": [
+    "geo"
+  ],
+  "tasks": [
+    "compare",
+    "overview"
+  ],
+  "size": {
+    "min": 2,
+    "max": 550,
+    "max_edges": 0
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Local polygon features and normalized rates"
+  ],
+  "algorithm": "Project joined polygons and apply a fixed quantitative scale",
+  "parameters": {
+    "missingColor": "#d2dce2"
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "coverage",
+    "label_overlap"
+  ],
+  "pitfalls": [
+    "Areas bias attention. Require valid geometry and denominators."
+  ],
+  "api": [
+    "geoEqualEarth.fitSize",
+    "geoPath",
+    "scaleSequential"
+  ],
+  "references": [
+    "Brewer, Designing Better Maps (2005)"
+  ],
+  "signals": [
+    "regions",
+    "countries",
+    "rates",
+    "geographic",
+    "区域",
+    "国家",
+    "地理",
+    "比率"
+  ]
+}

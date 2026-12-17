@@ -1,0 +1,55 @@
+{
+  "id": "vis-quartile-range",
+  "name": "Box and whisker",
+  "abstractions": [
+    "table",
+    "multivariate"
+  ],
+  "tasks": [
+    "distribution",
+    "compare"
+  ],
+  "size": {
+    "min": 4,
+    "max": 120,
+    "max_edges": 0
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Five-number summaries and outliers"
+  ],
+  "algorithm": "Split ordered samples into quartiles and map fences to observed values",
+  "parameters": {
+    "iqr": 1.5
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "rank",
+    "label_overlap"
+  ],
+  "pitfalls": [
+    "Define whiskers, quartile method and small groups explicitly."
+  ],
+  "api": [
+    "quantileSorted at 0.25, 0.5, 0.75",
+    "show points beyond fences"
+  ],
+  "references": [
+    "Tukey, Exploratory Data Analysis (1977)"
+  ],
+  "signals": [
+    "outlier",
+    "median",
+    "spread",
+    "离群",
+    "中位",
+    "数值范围"
+  ]
+}

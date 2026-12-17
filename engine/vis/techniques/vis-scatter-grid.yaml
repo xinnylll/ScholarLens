@@ -1,0 +1,54 @@
+{
+  "id": "vis-scatter-grid",
+  "name": "Scatterplot matrix",
+  "abstractions": [
+    "multivariate"
+  ],
+  "tasks": [
+    "relationship",
+    "compare"
+  ],
+  "size": {
+    "min": 3,
+    "max": 350,
+    "max_edges": 0
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Pairs of numeric dimensions"
+  ],
+  "algorithm": "Repeated bivariate panels using shared domains",
+  "parameters": {
+    "maxDimensions": 5
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "rank",
+    "overdraw",
+    "coverage"
+  ],
+  "pitfalls": [
+    "Display each row index across panels. Account for multiple views."
+  ],
+  "api": [
+    "pairs of dimensions",
+    "share scales within each column"
+  ],
+  "references": [
+    "Cleveland, Visualizing Data (1993)"
+  ],
+  "signals": [
+    "pairwise",
+    "correlations",
+    "pairs",
+    "两两相关",
+    "成对"
+  ]
+}

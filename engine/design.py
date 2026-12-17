@@ -4,6 +4,7 @@ import re
 
 from .compute import catalog, require_outputs
 from .data import identifier
+from .vis.dependencies import required
 
 TAGS = {"circle", "rect", "line", "path", "ellipse", "text", "polygon", "polyline", "g", "div", "button"}
 CHANNELS = {"fill", "stroke", "strokeWidth", "opacity", "r", "x", "y", "width", "height"}
@@ -47,10 +48,12 @@ def validate_plan(plan):
     if not _text(selected) or selected not in names or len(names) != len(options):
         raise ValueError("Select exactly one distinct named option")
     calls = design.get("primitives")
+    names = {s["alias"] for s in required(design).values()}
     if not isinstance(calls, list) or len(calls) > 8 or not all(
-        _text(c) and re.fullmatch(r"(d3|Plot)\.[a-zA-Z][a-zA-Z0-9_]*", c) for c in calls
+        _text(c) and c.split(".")[0] in names and re.fullmatch(r"[A-Za-z]\w*(?:\.[a-zA-Z]\w*)?", c)
+        for c in calls
     ):
-        raise ValueError("Declare top-level d3 or Plot function calls, or [] for native geometry")
+        raise ValueError("Declare available library calls or constructors, or [] for native geometry")
     marks = design.get("marks")
     if not isinstance(marks, list) or not 1 <= len(marks) <= 5:
         raise ValueError("Specify the primary mark contracts")

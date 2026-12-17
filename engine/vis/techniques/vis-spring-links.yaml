@@ -1,0 +1,64 @@
+{
+  "id": "vis-spring-links",
+  "name": "Force-directed placement",
+  "abstractions": [
+    "network",
+    "network+hierarchy"
+  ],
+  "tasks": [
+    "topology",
+    "neighborhood",
+    "bridges"
+  ],
+  "size": {
+    "min": 2,
+    "max": 300,
+    "max_edges": 1400
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Unique IDs and indexed links"
+  ],
+  "algorithm": "Seeded spring attraction, repulsion and collision forces",
+  "parameters": {
+    "seed": 42,
+    "ticks": 240,
+    "charge": -35
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "edge_crossings",
+    "node_overlap",
+    "label_overlap",
+    "coverage"
+  ],
+  "pitfalls": [
+    "Separate disconnected components. Derive bridge scores from topology."
+  ],
+  "api": [
+    "forceSimulation(copy).stop()",
+    "forceLink by key",
+    "tick for fixed iterations"
+  ],
+  "references": [
+    "Fruchterman & Reingold, Graph Drawing by Force-directed Placement (1991)"
+  ],
+  "signals": [
+    "collaborate",
+    "connectors",
+    "who",
+    "links",
+    "bridge",
+    "cooperate",
+    "谁连接",
+    "桥梁",
+    "合作"
+  ]
+}

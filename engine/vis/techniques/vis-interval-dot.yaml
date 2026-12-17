@@ -1,0 +1,59 @@
+{
+  "id": "vis-interval-dot",
+  "name": "Point and interval",
+  "abstractions": [
+    "temporal",
+    "table"
+  ],
+  "tasks": [
+    "compare",
+    "summarize",
+    "uncertainty"
+  ],
+  "size": {
+    "min": 1,
+    "max": 160,
+    "max_edges": 0
+  },
+  "renderer": "svg",
+  "derivations": [
+    "Binomial interval endpoints"
+  ],
+  "algorithm": "Shared scale for estimates and endpoints",
+  "parameters": {
+    "level": 0.95
+  },
+  "libraries": [
+    {
+      "package": "d3",
+      "version": "7.9.0",
+      "license": "ISC",
+      "bytes": 279706
+    }
+  ],
+  "objectives": [
+    "coverage",
+    "rank",
+    "label_overlap"
+  ],
+  "pitfalls": [
+    "Avoid mistaking marginal overlap for a test of differences."
+  ],
+  "api": [
+    "scaleLinear covers bounds",
+    "bind a point and two endpoints to one row"
+  ],
+  "references": [
+    "Cleveland, The Elements of Graphing Data (1985)"
+  ],
+  "signals": [
+    "uncertainty",
+    "sampling",
+    "error",
+    "interval",
+    "proportion",
+    "占比",
+    "抽样误差",
+    "区间"
+  ]
+}
