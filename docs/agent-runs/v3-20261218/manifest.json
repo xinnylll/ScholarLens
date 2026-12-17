@@ -1,0 +1,37 @@
+{
+  "mode": "recorded live",
+  "snapshot": "82afdee63308041cdf5919004b4da8ef63f073fae42002e83d3461fd55710092",
+  "turns": [
+    1,
+    2,
+    3
+  ],
+  "requests": 27,
+  "responses": 25,
+  "reported_tokens": 169942,
+  "unknown_usage": 2,
+  "cost_usd": null,
+  "files": {
+    "attempts.json": "657db1c168c03aea22746810a14704c71940acc0b1ae42dabb0bb42201e8805e",
+    "q1.audit.json": "ba196eef3efeda74626157c4ee7fe5e240aa4b0e3164d04fe860f01df3083bd5",
+    "q1.display.json": "89e33ee5aef796afed90fa4531af253ba85ed293dc0e0c6319a9e16ec9cb960c",
+    "q1.embed.html": "632d4bce7ecc00a49cb79bec630a76c22e9760620ed9a07912532dc0c09c34c0",
+    "q1.html": "f9309aaee83f3743ff9befc82d91e58307523deab54ddcea34e1477e88025760",
+    "q1.json": "3dd3b828ed22b50906ef6d9f1b03ad9216f564d6f6dce3e333fc7eb7cc63da96",
+    "q1.png": "1b2b17a7502fb44b27ce9821b7d5a871e8811bc0a75696da48596e60c01bdb8e",
+    "q2.audit.json": "2d7db3b604ca1b802d38be5dc14513c0fe8d13e706beb0f60d6f3e4335479c2a",
+    "q2.display.json": "93c3d817ddbac85a5fca6291beaacd0e3600460c271851168e1818b2a79f0c08",
+    "q2.embed.html": "550427f9c1f2c03026f341f89190fc229871e3de46ba8da207d83ae11e55081e",
+    "q2.html": "8c35c0c1535215758d34d877679ff44556b5ffe319599e2de85032311723844f",
+    "q2.json": "692e34d7ffabf77c3d11ea27deda9adce390fdd87bdb040a4499bd7a74a5797f",
+    "q2.png": "e15bc706d276d2c105e60c3e79443ef067b7d87e713eafdfdbccc93f84530e27",
+    "q3.audit.json": "046a482e5f528d87ee0e1d20928765cc16f6fb4fb841b737187d9f5b380aaf0d",
+    "q3.display.json": "51a20a6d3a8c2366bfc227b114306346bf1f103cbc5eb8db8a7dcbcfd440e1f5",
+    "q3.embed.html": "6671f192f17d8e5e5f9239ea1a107a216a72160dfda93b53fa2c1a5d4dec5f74",
+    "q3.html": "20e8fad5cb79c0f60daaff917e136eea33abd3b52ba4b1d93bf26c47b4da30fc",
+    "q3.json": "7c13f396df3fa2bd7e95cf553f91f41991d0d0fb5bbfb11113a4c32d6d332996",
+    "q3.png": "d7c98c8463bb0986218375642228d6f8a5694a901822085bc7a693d3ef07f2dc",
+    "receipts.json": "5e8d1665b1dca7ea8030f0ed3b480c1eec26a6d7bf6885dd37fbbc5c37bf3818",
+    "selection.png": "d447aef222dd10998bd4e2d673bab131a5c27de6c4f8e8f7b53ecfc324b3fa56"
+  }
+}

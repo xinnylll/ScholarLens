@@ -1,0 +1,238 @@
+[
+  {
+    "mode": "live",
+    "started": "2026-12-17T15:58:07+00:00",
+    "run_id": "23f13c0c2533404f",
+    "turn": 1,
+    "attempt": 2,
+    "model": "gpt-6.2-sol",
+    "snapshot": "82afdee63308041cdf5919004b4da8ef63f073fae42002e83d3461fd55710092",
+    "prompt_version": "v3",
+    "revision": "9c9bac3075977478493c306f0ada6dacc81c9ae9",
+    "engine_sha256": "1b7eea3d13eaf637af2b9cad13a3f88003fb377ec7d7f9f0cd482d4fe486ad1a",
+    "prompts": {
+      "analyst.v3.md": "2b05b50a9322bf7103570991789f5ae7b1f939b076ca9d59aaa65da12c6d7ed1",
+      "planner.v3.md": "44faf21f15ec519ad040b4791c10c37e916cd58afe187678ccb6fd76b3cad8ae",
+      "reviewer.v3.md": "62e9f88456fca69db7048dc5f766a09e3be61a0764cc43932eb0f89ed9c75a0b",
+      "visualization.v3.md": "0eb1b250ef040733ca381eb4b514c10b85cdf9c2201da4583d7935f136b2e44c"
+    },
+    "status": "failed",
+    "reason": "Planner provider returned HTTP 500. Check model, quota and configuration.",
+    "failure": "Stopped",
+    "finished": "2026-12-17T15:58:33+00:00",
+    "calls": 1,
+    "tokens": 0,
+    "reservations": 1,
+    "elapsed_s": 26.557,
+    "repairs": []
+  },
+  {
+    "mode": "live",
+    "started": "2026-12-17T16:02:22+00:00",
+    "run_id": "b2f0de578914468c",
+    "turn": 1,
+    "attempt": 3,
+    "model": "gpt-6.2-sol",
+    "snapshot": "82afdee63308041cdf5919004b4da8ef63f073fae42002e83d3461fd55710092",
+    "prompt_version": "v3",
+    "revision": "3b84ae2bc94725f84b31daa78a20f7c3aaef2032",
+    "engine_sha256": "c0c3958901247f8ca68124904cd4fcb2b7efbd6c60c6ca91f9552a6660396fe2",
+    "prompts": {
+      "analyst.v3.md": "2b05b50a9322bf7103570991789f5ae7b1f939b076ca9d59aaa65da12c6d7ed1",
+      "planner.v3.md": "44faf21f15ec519ad040b4791c10c37e916cd58afe187678ccb6fd76b3cad8ae",
+      "reviewer.v3.md": "62e9f88456fca69db7048dc5f766a09e3be61a0764cc43932eb0f89ed9c75a0b",
+      "visualization.v3.md": "0eb1b250ef040733ca381eb4b514c10b85cdf9c2201da4583d7935f136b2e44c"
+    },
+    "status": "rendered",
+    "finished": "2026-12-17T16:04:37+00:00",
+    "calls": 5,
+    "tokens": 26515,
+    "reservations": 6,
+    "elapsed_s": 134.735,
+    "repairs": [
+      {
+        "stage": "visual",
+        "error": "Design mismatch: annual needs circle, got line · 900×560 encoding · Design mismatch: annual needs circle, got line · 390×844 encoding · Design mismatch: annual needs circle, got line · 1440×900 encoding"
+      }
+    ]
+  },
+  {
+    "mode": "live",
+    "started": "2026-12-17T16:06:19+00:00",
+    "run_id": "65335d7315f043b1",
+    "turn": 2,
+    "attempt": 1,
+    "model": "gpt-6.2-sol",
+    "snapshot": "82afdee63308041cdf5919004b4da8ef63f073fae42002e83d3461fd55710092",
+    "prompt_version": "v3",
+    "revision": "3b84ae2bc94725f84b31daa78a20f7c3aaef2032",
+    "engine_sha256": "c0c3958901247f8ca68124904cd4fcb2b7efbd6c60c6ca91f9552a6660396fe2",
+    "prompts": {
+      "analyst.v3.md": "2b05b50a9322bf7103570991789f5ae7b1f939b076ca9d59aaa65da12c6d7ed1",
+      "planner.v3.md": "44faf21f15ec519ad040b4791c10c37e916cd58afe187678ccb6fd76b3cad8ae",
+      "reviewer.v3.md": "62e9f88456fca69db7048dc5f766a09e3be61a0764cc43932eb0f89ed9c75a0b",
+      "visualization.v3.md": "0eb1b250ef040733ca381eb4b514c10b85cdf9c2201da4583d7935f136b2e44c"
+    },
+    "status": "failed",
+    "reason": "Verification failed. Use a plain row index on line 96",
+    "failure": "ValueError",
+    "finished": "2026-12-17T16:10:21+00:00",
+    "calls": 5,
+    "tokens": 37245,
+    "reservations": 11,
+    "elapsed_s": 242.176,
+    "repairs": [
+      {
+        "stage": "visual",
+        "error": "Use a plain row index on line 132"
+      },
+      {
+        "stage": "visual",
+        "error": "Use a plain row index on line 136"
+      },
+      {
+        "stage": "visual",
+        "error": "Use a plain row index on line 96"
+      }
+    ]
+  },
+  {
+    "mode": "live",
+    "started": "2026-12-17T16:13:09+00:00",
+    "run_id": "e1cbc545831c4f30",
+    "turn": 2,
+    "attempt": 2,
+    "model": "gpt-6.2-sol",
+    "snapshot": "82afdee63308041cdf5919004b4da8ef63f073fae42002e83d3461fd55710092",
+    "prompt_version": "v3",
+    "revision": "ad8e4347809af43d18a85bd7afab2240a7b9eb3c",
+    "engine_sha256": "c0c3958901247f8ca68124904cd4fcb2b7efbd6c60c6ca91f9552a6660396fe2",
+    "prompts": {
+      "analyst.v3.md": "2b05b50a9322bf7103570991789f5ae7b1f939b076ca9d59aaa65da12c6d7ed1",
+      "planner.v3.md": "44faf21f15ec519ad040b4791c10c37e916cd58afe187678ccb6fd76b3cad8ae",
+      "reviewer.v3.md": "62e9f88456fca69db7048dc5f766a09e3be61a0764cc43932eb0f89ed9c75a0b",
+      "visualization.v3.md": "a1664c4a73d73ce6ca57e24fddc8684e92254f13ccdb3b397534decb6d685b34"
+    },
+    "status": "failed",
+    "reason": "Planner provider returned HTTP 500. Check model, quota and configuration.",
+    "failure": "Stopped",
+    "finished": "2026-12-17T16:13:14+00:00",
+    "calls": 1,
+    "tokens": 0,
+    "reservations": 12,
+    "elapsed_s": 4.988,
+    "repairs": []
+  },
+  {
+    "mode": "live",
+    "started": "2026-12-17T16:14:02+00:00",
+    "run_id": "a80d7a4005584c1c",
+    "turn": 2,
+    "attempt": 3,
+    "model": "gpt-6.2-sol",
+    "snapshot": "82afdee63308041cdf5919004b4da8ef63f073fae42002e83d3461fd55710092",
+    "prompt_version": "v3",
+    "revision": "ad8e4347809af43d18a85bd7afab2240a7b9eb3c",
+    "engine_sha256": "c0c3958901247f8ca68124904cd4fcb2b7efbd6c60c6ca91f9552a6660396fe2",
+    "prompts": {
+      "analyst.v3.md": "2b05b50a9322bf7103570991789f5ae7b1f939b076ca9d59aaa65da12c6d7ed1",
+      "planner.v3.md": "44faf21f15ec519ad040b4791c10c37e916cd58afe187678ccb6fd76b3cad8ae",
+      "reviewer.v3.md": "62e9f88456fca69db7048dc5f766a09e3be61a0764cc43932eb0f89ed9c75a0b",
+      "visualization.v3.md": "a1664c4a73d73ce6ca57e24fddc8684e92254f13ccdb3b397534decb6d685b34"
+    },
+    "status": "failed",
+    "reason": "Model budget reached",
+    "failure": "Stopped",
+    "finished": "2026-12-17T16:17:54+00:00",
+    "calls": 7,
+    "tokens": 47954,
+    "reservations": 19,
+    "elapsed_s": 232.008,
+    "repairs": [
+      {
+        "stage": "sql",
+        "error": "两条 SQL 都用 COUNT(*) 计数，但现有证据未确认 credits 中每个 (author_id, paper_id) 唯一。请先对所选年份的作者—论文记录去重，再计算前 40 名和合著边权，并用去重后的记录生成论文编号列表。"
+      }
+    ]
+  },
+  {
+    "mode": "live",
+    "continuation": true,
+    "started": "2026-12-17T16:22:17+00:00",
+    "run_id": "843f7597dc5341ea",
+    "turn": 2,
+    "attempt": 4,
+    "model": "gpt-6.2-sol",
+    "snapshot": "82afdee63308041cdf5919004b4da8ef63f073fae42002e83d3461fd55710092",
+    "prompt_version": "v3",
+    "revision": "e848e1edfe8349381973dad3085b54a775fa57e3",
+    "engine_sha256": "a26fd47f1422dad621939cef880cb3dc5bb8265e1a5432a4ee569dfd04867ca0",
+    "prompts": {
+      "analyst.v3.md": "2b05b50a9322bf7103570991789f5ae7b1f939b076ca9d59aaa65da12c6d7ed1",
+      "planner.v3.md": "44faf21f15ec519ad040b4791c10c37e916cd58afe187678ccb6fd76b3cad8ae",
+      "reviewer.v3.md": "62e9f88456fca69db7048dc5f766a09e3be61a0764cc43932eb0f89ed9c75a0b",
+      "visualization.v3.md": "a1664c4a73d73ce6ca57e24fddc8684e92254f13ccdb3b397534decb6d685b34"
+    },
+    "status": "failed",
+    "reason": "Choose a unique simple output table name: authors",
+    "failure": "ValueError",
+    "finished": "2026-12-17T16:22:40+00:00",
+    "calls": 1,
+    "tokens": 5547,
+    "reservations": 20,
+    "elapsed_s": 22.695,
+    "repairs": []
+  },
+  {
+    "mode": "live",
+    "continuation": true,
+    "started": "2026-12-17T16:25:27+00:00",
+    "run_id": "cdf88c0d370840c6",
+    "turn": 2,
+    "attempt": 5,
+    "model": "gpt-6.2-sol",
+    "snapshot": "82afdee63308041cdf5919004b4da8ef63f073fae42002e83d3461fd55710092",
+    "prompt_version": "v3",
+    "revision": "d5d7f57f9283b42e1319632ad81e769f88d86be6",
+    "engine_sha256": "1a0f41849cfc9e84f9ab104850867818ac879f1a4166870f4c3ce0f685860058",
+    "prompts": {
+      "analyst.v3.md": "2b05b50a9322bf7103570991789f5ae7b1f939b076ca9d59aaa65da12c6d7ed1",
+      "planner.v3.md": "c75b53997faa5558fd569c5d550857a854120b3ee293debef09d9bdec1933a70",
+      "reviewer.v3.md": "62e9f88456fca69db7048dc5f766a09e3be61a0764cc43932eb0f89ed9c75a0b",
+      "visualization.v3.md": "a1664c4a73d73ce6ca57e24fddc8684e92254f13ccdb3b397534decb6d685b34"
+    },
+    "status": "rendered",
+    "finished": "2026-12-17T16:27:35+00:00",
+    "calls": 4,
+    "tokens": 28928,
+    "reservations": 24,
+    "elapsed_s": 127.885,
+    "repairs": []
+  },
+  {
+    "mode": "live",
+    "continuation": true,
+    "started": "2026-12-17T16:29:16+00:00",
+    "run_id": "cd50f572fc0f444b",
+    "turn": 3,
+    "attempt": 1,
+    "model": "gpt-6.2-sol",
+    "snapshot": "82afdee63308041cdf5919004b4da8ef63f073fae42002e83d3461fd55710092",
+    "prompt_version": "v3",
+    "revision": "d5d7f57f9283b42e1319632ad81e769f88d86be6",
+    "engine_sha256": "1a0f41849cfc9e84f9ab104850867818ac879f1a4166870f4c3ce0f685860058",
+    "prompts": {
+      "analyst.v3.md": "2b05b50a9322bf7103570991789f5ae7b1f939b076ca9d59aaa65da12c6d7ed1",
+      "planner.v3.md": "c75b53997faa5558fd569c5d550857a854120b3ee293debef09d9bdec1933a70",
+      "reviewer.v3.md": "62e9f88456fca69db7048dc5f766a09e3be61a0764cc43932eb0f89ed9c75a0b",
+      "visualization.v3.md": "a1664c4a73d73ce6ca57e24fddc8684e92254f13ccdb3b397534decb6d685b34"
+    },
+    "status": "rendered",
+    "finished": "2026-12-17T16:30:56+00:00",
+    "calls": 3,
+    "tokens": 23753,
+    "reservations": 27,
+    "elapsed_s": 100.289,
+    "repairs": []
+  }
+]

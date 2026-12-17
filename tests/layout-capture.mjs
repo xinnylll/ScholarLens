@@ -11,15 +11,15 @@ const env = Object.fromEntries(Object.entries(process.env).filter(([k]) =>
   !/auth|key|cookie|pass(word)?|token|endpoint|secret|provider|trace|debug/i.test(k)))
 
 function primitives() {
-  const svg = document.querySelector('#chart svg')
+  const chart = document.getElementById('chart')
   const bounds = (e) => {
     const r = e.getBoundingClientRect()
     return [r.left, r.top, r.right, r.bottom]
   }
   const visible = (e) => e.checkVisibility({opacityProperty: true, visibilityProperty: true})
-  const labels = Array.from(svg.querySelectorAll('text'))
+  const labels = Array.from(chart.querySelectorAll('svg text, [data-label], [data-axis-note]'))
     .filter(e => visible(e) && e.textContent.trim()).map(bounds)
-  const marks = Array.from(svg.querySelectorAll('[data-mark]')).filter(visible).map(el => {
+  const marks = Array.from(chart.querySelectorAll('[data-mark]')).filter(visible).map(el => {
     const key = el.getAttribute('data-mark')
     if (el.localName === 'circle') return {key, bounds: bounds(el)}
     if (!['path','line'].includes(el.localName)) throw Error('Unexpected SVG primitive')

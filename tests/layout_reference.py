@@ -2,7 +2,7 @@
 
 The browser supplies the same arc-length samples mandated by the protocol.
 All measurements below are independent of the production JavaScript metrics.
-This reference is limited to the three scripted examples.
+This reference covers the scripted exercise and the released SVG conversation.
 """
 
 from collections import defaultdict
@@ -113,15 +113,16 @@ def labels(scene):
     return dict(labels=len(boxes), clipped=clipped, label_overlap=overlap)
 
 
-def network(scene, tables):
+def network(scene, tables, mapping=None):
     coords, cells, paths, detour = {}, defaultdict(list), [], []
-    pairs = [(row["source"], row["target"]) for row in tables["ties"]]
+    roles = mapping or dict(table="people", key="id", edges="ties", source="source", target="target")
+    pairs = [(row[roles["source"]], row[roles["target"]]) for row in tables[roles["edges"]]]
     for mark in scene["marks"]:
         key, row = mark["key"].split(":")
         i = int(row)
-        if key == "people":
+        if key == roles["table"]:
             x, y, r, b = mark["bounds"]
-            coords[tables[key][i]["id"]] = (complex(x + r, y + b) / 2, min(r-x, b-y) / 2)
+            coords[tables[key][i][roles["key"]]] = (complex(x + r, y + b) / 2, min(r-x, b-y) / 2)
             continue
         samples = [complex(x, y) for x, y in mark["points"]]
         segments = [Section(i, frozenset(pairs[i]), p, q-p, abs(q-p), mark["width"])
@@ -174,8 +175,8 @@ def verify(study, scratch):
     base, receipt = {}, []
     for q in (1, 2, 3):
         doc = read(study / f"q{q}.json")
-        bindings = {f"{t}:{i}" for t in (["annual"] if q == 1 else ["people", "ties"])
-                    for i in range(len(doc["tables"][t]))}
+        names = [mark["table"] for mark in doc["design"]["marks"]]
+        bindings = {f"{t}:{i}" for t in names for i in range(len(doc["tables"][t]))}
         for view in doc["checks"]["views"]:
             width, height = view["width"], view["height"]
             frame = read(scratch / f"{q}-{width}.json")
@@ -186,7 +187,7 @@ def verify(study, scratch):
             compare(view["layout"], layout)
             record = dict(q=q, width=width, height=height, marks=len(bindings), **layout)
             if q > 1:
-                values = network(frame, doc["tables"])
+                values = network(frame, doc["tables"], doc.get("network"))
                 if q == 2:
                     base[width] = values
                 else:

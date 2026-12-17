@@ -1,0 +1,75 @@
+{
+  "passed": true,
+  "turn": 2,
+  "attempt": 5,
+  "study_sha256": "692e34d7ffabf77c3d11ea27deda9adce390fdd87bdb040a4499bd7a74a5797f",
+  "snapshot": "82afdee63308041cdf5919004b4da8ef63f073fae42002e83d3461fd55710092",
+  "display_sha256": "93c3d817ddbac85a5fca6291beaacd0e3600460c271851168e1818b2a79f0c08",
+  "selection": {},
+  "marks": 128,
+  "viewports": 3,
+  "summary": {
+    "selected_years": [
+      2022,
+      2023,
+      2024
+    ],
+    "authors": 50,
+    "pairs": 78,
+    "communities": 19,
+    "components": 14,
+    "cutoff": 8,
+    "tied_excluded": 18,
+    "direct_bridges": 21,
+    "seed": 42,
+    "modularity": 0.5713060138980239,
+    "cross_group_pairs": 28,
+    "leaders": [
+      {
+        "name": "Zhutian Chen",
+        "id": "A5082790087",
+        "betweenness": 0.07663165915716937,
+        "community": 5,
+        "other_groups": 4,
+        "outside_collaborators": 5
+      },
+      {
+        "name": "Huamin Qu",
+        "id": "A5091466289",
+        "betweenness": 0.08902693111876786,
+        "community": 1,
+        "other_groups": 3,
+        "outside_collaborators": 8
+      },
+      {
+        "name": "Yingcai Wu",
+        "id": "A5073986937",
+        "betweenness": 0.07937096916688753,
+        "community": 6,
+        "other_groups": 3,
+        "outside_collaborators": 6
+      },
+      {
+        "name": "Hanspeter Pfister",
+        "id": "A5043151044",
+        "betweenness": 0.05330905630650529,
+        "community": 5,
+        "other_groups": 3,
+        "outside_collaborators": 5
+      },
+      {
+        "name": "Benjamin Bach",
+        "id": "A5048194226",
+        "betweenness": 0.05024092970521542,
+        "community": 2,
+        "other_groups": 3,
+        "outside_collaborators": 3
+      }
+    ],
+    "caption_pair": {
+      "first": "Yingcai Wu",
+      "second": "Huamin Qu",
+      "shared_papers": 4
+    }
+  }
+}

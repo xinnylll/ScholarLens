@@ -121,13 +121,23 @@ def legacy():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--live-archive", type=Path, help="Independently audit a public recorded study offline")
     parser.add_argument("--intent", nargs="?", const="latest", help="Audit a mock study folder")
     parser.add_argument("--geometry", action="store_true",
-                        help="Reopen mock frames and independently recompute visible layout metrics")
+                        help="Reopen the archived frames and independently recompute visible layout metrics")
     options = parser.parse_args()
-    if options.geometry and options.intent is None:
-        parser.error("--geometry requires --intent")
-    if options.intent is None:
+    if options.geometry and options.intent is None and options.live_archive is None:
+        parser.error("--geometry requires an archive or mock study")
+    if options.live_archive is not None:
+        if options.intent is not None:
+            parser.error("Choose a single study to audit")
+        from tests.live_audit import public_audit
+
+        public_audit(options.live_archive)
+        if options.geometry:
+            from tests.live_audit import rendered_geometry
+            rendered_geometry(options.live_archive)
+    elif options.intent is None:
         legacy()
     else:
         from tests.intent_audit import audit
