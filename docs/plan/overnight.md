@@ -35,3 +35,11 @@ For the author cohort use the first 40 positions and include every tie at the cu
 Group the activity by design choice, computation, measurement and repair while retaining access to the original timeline. A comparison shows each study's measured values at a common viewport. Only subtract values with matching provenance and measurement definitions. Show unrecorded values explicitly, including for older versions.
 
 Use a local history isolated from the user's own database when testing the generated studies. Cover all three sizes, same and different rows, old records, collapsed and expanded comparisons, keyboard controls and mobile layout. Keep the figure's selection and data-evidence controls intact.
+
+## 8. Operating environment
+
+Document the authorized package and documentation sources, the offline runtime boundary, the exact vendoring sequence, the distinction between core and optional packages, and how to verify a fully cached setup. Keep the remaining contributor rules intact.
+
+## 9. Run report
+
+Reconcile stage hashes, test logs, fixture and screenshot evidence, actual provider calls and costs, outstanding limitations and follow-up commands. Check the original gallery, evidence and video bytes against the baseline. Keep generated local artifacts outside Git.

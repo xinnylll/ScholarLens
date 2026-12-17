@@ -1,0 +1,4 @@
+
+# Optional. Static TrueType embedding for the publication figure.
+fonttools==4.61.1
+brotli==1.2.0

@@ -2,7 +2,7 @@
 
 **Explore research through conversation and interactive figures.** A local, single-user research workbench built for WHALES Lab Project 1. Ask a question, inspect the SQL and generated figure, select a mark, then use that exact selection in the next question.
 
-[Watch the 3:34 narrated demo](docs/ScholarLens-Demo.mp4) · [Read the test report](docs/evaluation.md) · [Architecture PDF](docs/architecture.pdf) · [Chinese walkthrough](docs/interview-zh.md)
+[Watch the 3:34 narrated demo](docs/ScholarLens-Demo.mp4) · [Read the test report](docs/evaluation.md) · [Architecture PDF](docs/figures/scholarlens-option-a.pdf) · [Chinese walkthrough](docs/interview-zh.md)
 
 ![A coauthor network and a hierarchical layout linked by a shared selection](evidence/screens/compare.png)
 
@@ -81,7 +81,9 @@ Questions, sampled public rows, selected values, generated code and diagnostics 
 
 ## How it works
 
-![Architecture of the four roles and their shared tools](docs/architecture.svg)
+![Five stages of selection, computation, verification and follow-up](docs/figures/scholarlens-option-a.svg)
+
+[Caption and source map](docs/figures/scholarlens-option-a.md) · [Vector PDF](docs/figures/scholarlens-option-a.pdf) · [300 dpi PNG](docs/figures/scholarlens-option-a.png) · [Original diagram](docs/architecture.svg)
 
 The Python harness keeps four model roles and uses a deterministic verifier. The [versioned prompts](engine/prompts/) describe interfaces. Saved studies never enter candidate retrieval or become fallback answers.
 
