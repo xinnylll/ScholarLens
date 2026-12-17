@@ -54,6 +54,8 @@ Two [audited relational projections](engine/compute/relations.yaml) retain isola
 
 Run `npm run study:intent` after the build. Each run writes three interactive HTML files, screenshots, event traces and a machine-readable [audit](docs/results/intent-audit.json) under a fresh `.local/intent/mock-…` directory. The latest successful directory is in `.local/intent/latest-mock.json`. Rerun `python -m tests.audit --intent` and `python -m tests.intent_mutations` to check it. The [live checklist](docs/intent-live.md) is informational only.
 
+Run `npm run preview:intent` to examine the last audited mock at [127.0.0.1:18771](http://127.0.0.1:18771). Its temporary history is separate from the workspace. Fresh model calls are disabled in the preview. Open the last study, select **Compare**, then **Metrics** to inspect changes. The size menu chooses the saved test viewport. It does not resize the current drawing.
+
 ## Enable fresh questions
 
 Set credentials in the server process environment before startup. Use a private terminal. The following PowerShell example prompts for a DashScope key without putting its value in the command history.
@@ -90,7 +92,7 @@ The Python harness keeps four model roles and uses a deterministic verifier. The
 | Visualization | Implement the chosen contract. A new arrangement can use a previous computed partition as a hierarchy without changing the rows. |
 | Reviewer | Read the SQL, measured results, code and browser evidence. Accept or request a repair within the original budget. |
 
-**Activity** shows choices and runtime evidence. **Evidence** traces computed fields to source rows. **Code** shows operator declarations. In the [three-turn rehearsal](docs/evaluation.md#three-turn-rehearsal), the browser selects actual year marks and the next query reads those rows. A final reuse turn reads the same ordered tables and the computed grouping. All agent responses in that test are scripted. Seed 42 applies to Louvain. Betweenness uses unweighted shortest paths. See [decisions](docs/decisions.md) for interpretation and limits. Old recordings predate these fields.
+**Activity** groups design decisions, computation, verification and repair, and retains the chronological event log. **Compare** shows previous and current values and checks whether a difference is meaningful. Missing values read “未记录” (unrecorded). **Evidence** traces computed fields to source rows. **Code** shows operator declarations. In the [three-turn rehearsal](docs/evaluation.md#three-turn-rehearsal), the browser selects actual year marks and the next query reads those rows. A final reuse turn reads the same ordered tables and the computed grouping. All agent responses in that test are scripted. Seed 42 applies to Louvain. Betweenness uses unweighted shortest paths. See [decisions](docs/decisions.md) for interpretation and limits. Old recordings predate these fields.
 
 A [typed design record](engine/vis/ir.py) stores the chosen technique, alternatives, row counts, channels, provenance, dependencies and quality objectives. [Search](engine/vis/retrieval.py) uses deterministic task and data matches plus sparse term similarity. A justified proposal stays local to that run. A new reviewed card needs only a YAML file in the JSON-compatible subset. See [the schema](engine/vis/schema.json). Subsequent agents implement and inspect the selected design within the existing budget.
 

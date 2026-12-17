@@ -50,7 +50,7 @@ text(48, 104, "From a research question to an executable figure", 43, ink, 400, 
 box(48, 152, 1264, 88, ink, ink)
 text(76, 204, "Research workspace", 23, "white", 650)
 text(392, 204, "Question + selection", 20, "#9fe2d9")
-text(764, 204, "Interactive view", 20, "#9fe2d9")
+text(764, 204, "Inspect and compare", 20, "#9fe2d9")
 text(986, 204, "History, comparison & export", 20, "white")
 arrow("M180 240 V336")
 arrow("M1180 336 V240", True)

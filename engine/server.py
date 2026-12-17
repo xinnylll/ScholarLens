@@ -48,11 +48,15 @@ def read(key):
 def summary():
     with closing(sqlite3.connect(STORE)) as c, c:
         rows = c.execute(
-            "select id,json_extract(doc,'$.title'),json_extract(doc,'$.parent'),json_extract(doc,'$.created'),json_extract(doc,'$.example'),json_extract(doc,'$.fingerprint'),json_extract(doc,'$.archived') from runs order by 4 desc"
+            """SELECT id, json_extract(doc,'$.title'), json_extract(doc,'$.parent'),
+                      json_extract(doc,'$.created'), json_extract(doc,'$.example'),
+                      json_extract(doc,'$.fingerprint'), json_extract(doc,'$.archived'),
+                      json_extract(doc,'$.mock')
+               FROM runs ORDER BY 4 DESC"""
         ).fetchall()
     return [
-        dict(id=i, title=t, parent=p, created=x, example=bool(e), fingerprint=f, archived=bool(a))
-        for i, t, p, x, e, f, a in rows
+        dict(id=i, title=t, parent=p, created=x, example=bool(e), fingerprint=f, archived=bool(a), mock=bool(m))
+        for i, t, p, x, e, f, a, m in rows
     ]
 
 

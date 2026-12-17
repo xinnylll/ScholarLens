@@ -1,3 +1,5 @@
+import type { Checks } from './metrics'
+
 export type Row = Record<string, string | number | null>
 export type Tables = Record<string, Row[]>
 export type Selection = Record<string, number[]>
@@ -15,15 +17,17 @@ export type Step = {
   detail: string
   seconds: number
   design?: Design
-  measurement?: { seed?: number; groups?: number; warning?: string; rows: number }
-  checks?: {
-    design?: {
-      coverage: { table: string; rows: number; tag: string }[]
-      calls: string[]
-      groups?: number
-      leaves?: number
-    }
+  measurement?: {
+    seed?: number
+    groups?: number
+    count?: number
+    modularity?: number
+    elapsed_ms?: number
+    warning?: string
+    rows: number
   }
+  stage?: string
+  checks?: Checks
 }
 export type Lineage = {
   op: string
@@ -38,12 +42,16 @@ export type Brief = {
   id: string
   title: string
   example: boolean
+  mock?: boolean
   archived?: boolean
   created: number
   parent?: string
   fingerprint: string
 }
 export type Study = Brief & {
+  scripted_calls?: number
+  network?: Record<string, unknown> | null
+  snapshot?: string
   operators?: Record<string, string>[]
   design?: Design
   lineage?: Lineage[]
@@ -56,7 +64,7 @@ export type Study = Brief & {
   algorithm: string
   code: string
   caption: string
-  checks: Record<string, any>
+  checks: Checks & { byTable?: Record<string, number> }
   tables: Tables
   history: Step[]
   queries: Record<string, string>

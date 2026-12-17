@@ -4,7 +4,7 @@ import { delimiter,join,resolve } from 'node:path'
 import { existsSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 const [name,...args]=process.argv.slice(2)
-if(!['intent','scale'].includes(name))throw Error('Unknown study')
+if(!['intent','scale','preview'].includes(name))throw Error('Unknown study')
 const dir=resolve('.venv',process.platform==='win32'?'Scripts':'bin')
 const python=join(dir,process.platform==='win32'?'python.exe':'python')
 const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>

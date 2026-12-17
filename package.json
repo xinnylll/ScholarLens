@@ -8,6 +8,8 @@
     "vendor:add": "node scripts/vendor-add.mjs",
     "start": "python -X utf8 -m engine.server",
     "study:intent": "node scripts/study.mjs intent",
+    "preview:intent": "node scripts/study.mjs preview --port 18771",
+    "test:review": "node tests/review-ui.mjs",
     "study:scale": "node scripts/study.mjs scale && node tests/benchmark-scale.mjs",
     "metrics": "node tests/metric-math.mjs && node tests/metric-fixtures.mjs && node tests/measure-legacy.mjs",
     "test": "python -X utf8 -m unittest discover -s tests && node tests/browser.mjs",

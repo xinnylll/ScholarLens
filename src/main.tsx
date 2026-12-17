@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Activity,
@@ -37,7 +37,10 @@ import { get, count, entries, label, saveFile } from './types'
 import type { Study, Step, Info, Selection } from './types'
 import '@fontsource-variable/manrope'
 import '@fontsource-variable/source-sans-3'
+import { Comparison } from './Review'
+import { sameRows } from './metrics'
 import './style.css'
+import './review.css'
 function Lens() {
   return (
     <svg viewBox="0 0 40 40" aria-hidden="true" className="lens">
@@ -55,6 +58,7 @@ function App() {
   const [info, setInfo] = useState<Info>(),
     [v, setV] = useState<Study>(),
     [prior, setPrior] = useState<Study>()
+  const same = useMemo(() => sameRows(v, prior), [v, prior])
   const [sel, setSel] = useState<Selection>({}),
     [other, setOther] = useState<Selection>({})
   const [busy, setBusy] = useState(''),
@@ -198,8 +202,7 @@ function App() {
       </div>
     )
   const d = info.dataset,
-    last = steps[steps.length - 1],
-    same = v?.fingerprint === prior?.fingerprint
+    last = steps[steps.length - 1]
   const n = count(sel),
     examples = info.runs
       .filter((x) => x.example && !x.archived)
@@ -301,7 +304,7 @@ function App() {
             {v && (
               <>
                 <div className="you">
-                  <div className="who">{v.example ? 'Recorded question' : 'You'}</div>
+                  <div className="who">{v.mock ? 'Mock question' : v.example ? 'Recorded question' : 'You'}</div>
                   <div className={expanded || v.question.length <= 190 ? '' : 'short'}>
                     {v.question}
                   </div>
@@ -449,11 +452,15 @@ function App() {
             )}
             <span className="scope">
               {v
-                ? v.example
-                  ? 'Recorded study'
-                  : v.calls
-                    ? 'Live analysis'
-                    : 'Linked update'
+                ? v.linkedFrom
+                  ? 'Linked update'
+                  : v.mock
+                    ? 'Mock study'
+                    : v.example
+                      ? 'Recorded study'
+                      : v.calls
+                        ? 'Live analysis'
+                        : 'Linked update'
                 : 'Collection overview'}
             </span>
             <span className="slice">{d.records.toLocaleString()} papers · 2019–2024</span>
@@ -463,6 +470,8 @@ function App() {
                 <button
                   className={'icontext ' + (compare ? 'on' : '')}
                   title="Compare with previous view"
+                  aria-label="Compare"
+                  aria-pressed={compare}
                   disabled={!prior || !!busy}
                   onClick={toggleCompare}
                 >
@@ -569,6 +578,9 @@ function App() {
                   <Figure v={v} selection={sel} onSelect={setSel} revision={rev} />
                 </div>
               </div>
+              {compare && prior && (
+                <Comparison key={v.id} before={prior} after={v} same={same} />
+              )}
               <div className="footbar">
                 {n ? (
                   <button className="choice" onClick={() => setDrawer('Evidence')}>

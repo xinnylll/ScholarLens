@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Clipboard, Download, X, ExternalLink, Database, ArrowRight, History } from 'lucide-react'
 import { entries, get, label, saveFile } from './types'
+import { EvidenceMetrics, Missing } from './Review'
 import type { Row, Step, Study, Info, Selection, Design } from './types'
 function Decision({ design }: { design: Design }) {
   return (
@@ -21,7 +22,7 @@ function Decision({ design }: { design: Design }) {
   )
 }
 
-export function Activity({ steps }: { steps: Step[] }) {
+function Timeline({ steps }: { steps: Step[] }) {
   return (
     <div className="timeline">
       {steps.map((e, i) => (
@@ -36,9 +37,13 @@ export function Activity({ steps }: { steps: Step[] }) {
               {e.measurement.rows} rows
               {e.measurement.seed != null && <> · Seed {e.measurement.seed}</>}
               {e.measurement.groups != null && <> · {e.measurement.groups} groups</>}
+              {e.measurement.count != null && <> · Count {e.measurement.count}</>}
+              {e.measurement.modularity != null && <> · Modularity {e.measurement.modularity.toFixed(4)}</>}
+              {e.measurement.elapsed_ms != null && <> · {e.measurement.elapsed_ms} ms</>}
               {e.measurement.warning && <p>{e.measurement.warning}</p>}
             </small>
           )}
+          {e.stage && <small>Target · {e.stage}</small>}
           {e.checks?.design && (
             <div className="observations">
               {e.checks.design.coverage.map((c) => (
@@ -55,6 +60,61 @@ export function Activity({ steps }: { steps: Step[] }) {
     </div>
   )
 }
+function Stage({ name, title, count, children, expanded = false }: {
+  name: string
+  title: string
+  count: React.ReactNode
+  children: React.ReactNode
+  expanded?: boolean
+}) {
+  return (
+    <details className="activity-stage" open={expanded}>
+      <summary>
+        <strong>{title}</strong>
+        <span lang="zh">{name}</span>
+        <small>{count}</small>
+      </summary>
+      <div>{children}</div>
+    </details>
+  )
+}
+
+export function Activity({ steps, study }: { steps: Step[]; study?: Study }) {
+  const design = study?.design ?? [...steps].reverse().find((e) => e.design)?.design
+  const analysis = steps.filter((e) => e.role === 'Analyst')
+  const checks = study?.checks ?? [...steps].reverse().find((e) => e.checks)?.checks
+  const repairs = steps.filter((e) => e.stage != null)
+  const hasRecord = !!study && !!checks?.metric_version && !!design
+  const outputs = analysis.filter((e) => e.measurement)
+  return (
+    <>
+      <div className="activity-sections">
+        <Stage title="Design choice" name="设计选择" count={design ? design.options.length + ' options' : <Missing />}
+          expanded={!!design}>
+          {design ? <Decision design={design} /> : <Missing />}
+        </Stage>
+        <Stage title="Computation" name="计算" count={outputs.length ? outputs.length + ' operations' :
+          analysis.length ? analysis.length + ' events' : <Missing />}>
+          {analysis.length ? <Timeline steps={analysis} /> : <Missing />}
+        </Stage>
+        <Stage title="Verification" name="验证指标"
+          count={checks?.views?.length ? checks.views.length + ' sizes' : <Missing />}>
+          <EvidenceMetrics checks={checks} />
+        </Stage>
+        <Stage title="Repairs" name="修复"
+          count={repairs.length || (hasRecord ? 'None' : <Missing />)}>
+          {repairs.length ? <Timeline steps={repairs} /> :
+           hasRecord ? 'No repairs requested.' : <Missing />}
+        </Stage>
+      </div>
+      <details className="activity-log" open={!study}>
+        <summary>Event log · {steps.length} steps</summary>
+        <Timeline steps={steps} />
+      </details>
+    </>
+  )
+}
+
 function Table({
   rows,
   onPick,
@@ -282,8 +342,8 @@ export function Inspect({
           {type === 'History' && (
             <>
               <p>
-                Return to an earlier analysis to start a new branch. Recorded runs are saved results
-                from model calls.
+                Return to an earlier analysis to start a new branch. Recorded studies contain saved model outputs.
+                Mock studies use scripted responses.
               </p>
               {info.runs.map((r) => (
                 <button
@@ -295,7 +355,7 @@ export function Inspect({
                   <span>
                     {r.title}
                     <small>
-                      {r.example ? 'Recorded study' : 'Local analysis'} ·{' '}
+                      {r.mock ? 'Mock study' : r.example ? 'Recorded study' : 'Local analysis'} ·{' '}
                       {new Date(r.created * 1000).toLocaleString()}
                     </small>
                     {r.parent && (
@@ -311,10 +371,12 @@ export function Inspect({
             <>
               {stud && !steps.length && (
                 <p>
-                  {stud.model} · {stud.calls} calls · {stud.tokens.toLocaleString()} tokens
+                  {stud.mock && !stud.linkedFrom
+                    ? 'Mock study · ' + stud.scripted_calls + ' scripted responses'
+                    : stud.model} · {stud.calls} calls · {stud.tokens.toLocaleString()} tokens
                 </p>
               )}
-              <Activity steps={steps.length ? steps : stud?.history || []} />
+              <Activity steps={steps.length ? steps : stud?.history || []} study={steps.length ? undefined : stud} />
               {stud && !steps.length && !!stud.trace?.length && (
                 <details className="lineage">
                   <summary>Execution trace</summary>
