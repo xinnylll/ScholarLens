@@ -93,7 +93,7 @@ Open the extracted `index.html` or the Windows package's `Examples/index.html`. 
 
 The same provider-free launcher is available from source through `sh run.sh review` on macOS/Linux and `.\run.cmd review` on Windows. Both support a second argument `--check`. These source commands need a supported Python, Node, npm and a local Chrome installation. Initial dependency setup uses PyPI and npm.
 
-The desktop comparison test also checks screenshots while the source table is open and after it closes. For each two-point synthetic line, it samples 101 positions between the endpoints and requires the expected teal stroke near at least 98 of them. This detects an empty painted frame even when the points already exist in the DOM. It is specific to the two controls.
+The offline check exercises both figures and their data points. A screenshot captured while the source table opens or closes can miss the lines in the nested frames. An optional repeated full-page capture check failed on the fifth Edge expansion after four successful cycles. It was rolled back. This leaves transient painting during layout changes unverified. Open each figure separately using its **Open figure** link to inspect it outside the comparison layout.
 
 ## Input boundaries
 

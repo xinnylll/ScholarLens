@@ -184,3 +184,13 @@ The work stays on `codex/scholarlens-p0`. Every numbered step is a separate comm
 **Decision and reason.** Make the HTTP module prepare the snapshot before it starts a server, as the other modules do. Keep the real startup response. Verify both visible comparison lines on the desktop capture after the frame layout has settled. The visible lines supplement the per-mark, source and interaction checks.
 
 **Rollback.** Remove the extra test preparation and screenshot assertions. This only affects the test harness.
+
+## Rollback of the optional full-page pixel assertion
+
+**Question.** The first screenshot of both expanded frames sometimes contained zero line samples. A clean Windows installation passed its dependency checks, 32 file tests, 82 tests in discovery and all six question revisions, then encountered that capture failure. Could a bounded stabilization check make this reliable?
+
+**Options.** Keep the single capture, require two consecutive visible captures in a deadline, or restore the earlier interaction test and disclose the limitation.
+
+**Decision and reason.** Restore the comparison test from 7d98426. An initial consecutive-capture probe encountered a temporarily detached endpoint. A second probe treated that frame as empty. Chrome then passed six expand/collapse cycles and rejected a deliberately hidden figure. Edge passed four cycles. During the fifth expansion it returned alternating complete and empty captures with no two consecutive full pairs in three seconds. This supplemental test failed. The captures alone cannot distinguish a transient browser display issue from screenshot composition. We do not claim every frame is painted. The normal offline test still checks inputs, calculations, actual point interactions, keyboard selection and browser errors. Manual inspection and the per-control stills supplement those checks.
+
+**Rollback.** The single-sample assertion can be inspected in cce731b. Do not reinstate it as a release requirement without isolating browser composition. The standalone server test preparation from that commit remains in place. Application code and distributed example HTML are unchanged.

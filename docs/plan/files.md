@@ -43,3 +43,7 @@ Generate one 50,000 × 5 test table directly in the browser driver. Independentl
 ## Fresh checkout and redraw checks
 
 Run the file HTTP tests before any article tests in a new source extraction. Initialize the shared read-only snapshot before the first request. Verify the full suite afterwards. On the comparison page, inspect actual image pixels along each expected segment after expanding and collapsing the table. Require both endpoints to be visible in the render frames, matching the signed changes. Verify offline files and the two standard regression suites. No change to calculations, released figures, server routes or application state.
+
+## Disposition of the screenshot experiment
+
+Restore the pre-experiment comparison test from 7d98426. Keep the independent snapshot preparation in the file HTTP tests. Record what failed and the limits of first-frame screenshots. Run the application regressions, standalone file tests, interactive gallery and numerical checks on the restored version.
