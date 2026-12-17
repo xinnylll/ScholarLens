@@ -322,6 +322,7 @@ class Run:
                     {
                         "request": self.question,
                         "scope": plan,
+                        "dictionary": base["dictionary"],
                         "method": method,
                         "queries": queries,
                         "tables": summarize(tables, 3),

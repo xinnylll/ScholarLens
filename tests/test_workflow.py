@@ -82,6 +82,13 @@ class WorkflowTests(unittest.TestCase):
         self.assertNotIn("unit-only", json.dumps(result))
         return result, http, browser
 
+    def test_reviewer_receives_the_same_source_constraints_as_the_analyst(self):
+        _, http, _ = self.invoke([ANNUAL, ANALYSIS, CODE, REVIEW])
+        payloads = [json.loads(c.kwargs["json"]["messages"][1]["content"]) for c in http.call_args_list]
+        self.assertEqual(payloads[-1]["dictionary"], payloads[1]["dictionary"])
+        self.assertIn("credits unique (paper_id,author_id)", payloads[-1]["dictionary"])
+        self.assertIn("multiple records per byline", payloads[-1]["dictionary"])
+
     def test_three_turns_and_linked_recomputation(self):
         a, _, _ = self.invoke([ANNUAL, ANALYSIS, CODE, REVIEW])
         self.assertEqual(len(a["tables"]["counts"]), 6)

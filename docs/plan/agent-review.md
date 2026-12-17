@@ -12,3 +12,7 @@ At c1bea65 the article workflow is question → data profile and card retrieval 
 ## Renderer feedback amendment
 
 An authorized run generated invalid subscripts on three consecutive render attempts. Keep the accepted grammar unchanged. Report multiple line numbers in one bounded error and clarify the existing array-access and binding rules in the general rendering prompt. Verify rejection, valid indexing and old playback. Record the source commit and the prompt hashes for each attempt. Keep failed attempts in the published accounting.
+
+## Review context amendment
+
+Pass the existing database dictionary to the Reviewer. A real review requested a distinct key the database already guarantees, because only the earlier roles received the source constraints. Test for the same dictionary and join caveats in both messages. Keep the review decision, public samples, call limits and independent validation unchanged.
