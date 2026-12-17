@@ -102,6 +102,22 @@ class Meter:
         raise Stopped("Study budget reached")
 
 
+def error_kind(response):
+    """Map error diagnostics to a small vocabulary without exporting the message."""
+    text = response.content[:8192].decode("utf8", "ignore").lower()
+    for label, tokens in (
+        ("model routing", ("no available channel", "model_not_found", "unsupported model", "无可用渠道")),
+        ("limit", ("insufficient_quota", "rate_limit", "quota exceeded", "balance", "额度不足")),
+        ("input size", ("context_length", "context window", "too many tokens")),
+        ("parameters", ("unsupported_parameter", "response_format", "temperature", "max_tokens")),
+        ("timeout", ("timeout", "timed out", "deadline exceeded", "超时")),
+        ("upstream", ("upstream", "up_stream", "bad gateway", "上游")),
+    ):
+        if any(t in text for t in tokens):
+            return label
+    return "unclassified"
+
+
 class MeteredRun(Run):
     def __init__(self, meter, turn, attempt, parent, selection):
         super().__init__(QUESTIONS[turn-1], parent, selection)
@@ -117,6 +133,7 @@ class MeteredRun(Run):
         if role not in ROLES:
             raise Stopped("Unknown role")
         path = self.meter.reserve(dict(turn=self.turn, attempt=self.attempt, run_id=self.id, role=role,
+            transport="stream" if payload.get("stream") else "json",
             requested_model=self.config["model"], sent_at=now(), prompt_version=PROMPT_VERSION,
             prompt_sha256=digest(payload["messages"][0]["content"]),
             body_sha256=digest(dump(payload)), temperature=payload.get("temperature")))
@@ -126,7 +143,12 @@ class MeteredRun(Run):
         try:
             response = super().send(role, payload)
             row.update(status="returned", http=response.status_code)
-            if response.status_code == 200:
+            if response.status_code != 200:
+                try:
+                    row["error_class"] = error_kind(response)
+                finally:
+                    response.close()
+            else:
                 reply = response.json()
                 # Save billing counters and irreversible identifiers only. No raw
                 # gateway response, hidden model text, request headers or HTTP logs.
@@ -154,7 +176,7 @@ class MeteredRun(Run):
             write(path, row)
             print("Response", row.get("http", row["status"]), row.get("returned_model") or "unreported",
                   "tokens", row.get("usage", {}).get("total_tokens", "unreported"),
-                  row.get("finish_reason") or "", flush=True)
+                  row.get("finish_reason") or row.get("error_class") or "", flush=True)
 
 
 def revision():

@@ -8,7 +8,7 @@ if(!['intent','scale','preview'].includes(name))throw Error('Unknown study')
 const dir=resolve('.venv',process.platform==='win32'?'Scripts':'bin')
 const python=join(dir,process.platform==='win32'?'python.exe':'python')
 const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>
-  !/^(GIT_CONFIG_)|auth|token|secret|pass(word)?|key|endpoint|provider|trace|debug|cookie/i.test(key)))
+  !/^(?:GIT_CONFIG_|SL_CHAT_TRANSPORT$)|auth|token|secret|pass(word)?|key|endpoint|provider|trace|debug|cookie/i.test(key)))
 const pathKey=Object.keys(env).find(k=>k.toLowerCase()==='path')||'PATH'
 if(existsSync(python))env[pathKey]=dir+delimiter+env[pathKey]
 const paid=name==='intent' && args.includes('--live') && args.includes('--execute')
@@ -17,6 +17,7 @@ if(paid) {
     if(!process.env[key])throw Error('Missing setting: '+key)
     env[key]=process.env[key]
   }
+  if(process.env.SL_CHAT_TRANSPORT==='stream')env.SL_CHAT_TRANSPORT='stream'
   env.SL_PROVIDER='openai'
 }
 const driver=paid?'scripts.intent_live':'tests.'+name

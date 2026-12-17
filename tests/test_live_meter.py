@@ -59,6 +59,57 @@ class StudyMeterTests(unittest.TestCase):
                 job.ask("Planner", "test", {})
             transport.assert_not_called()
 
+    def test_stream_collects_one_visible_answer_and_usage_without_replay(self):
+        response = requests.Response()
+        response.status_code = 200
+        response.headers["Content-Type"] = "text/event-stream; charset=utf-8"
+        parts = [
+            dict(id="stream-id", model="reported", choices=[dict(delta=dict(reasoning_content="private"))]),
+            dict(choices=[dict(delta=dict(content='{"answer":'))]),
+            dict(choices=[dict(delta=dict(content='42}'), finish_reason="stop")]),
+            dict(usage=dict(total_tokens=7), choices=[]),
+        ]
+        response._content = ("\n\n".join("data: " + json.dumps(p) for p in parts) + "\n\ndata: [DONE]\n").encode()
+        response._content_consumed = True
+        job = MeteredRun(self.meter, 1, 1, None, {})
+        with patch.dict(os.environ, {"SL_CHAT_TRANSPORT":"stream"}), \
+                patch("engine.agents.requests.post", return_value=response) as send:
+            self.assertEqual(job.ask("Planner", "test", {}), {"answer":42})
+            send.assert_called_once()
+            self.assertTrue(send.call_args.kwargs["stream"])
+            self.assertTrue(send.call_args.kwargs["json"]["stream_options"]["include_usage"])
+        receipt = read(self.meter.receipts / "01.json")
+        self.assertEqual((receipt["transport"], receipt["usage"]["total_tokens"]), ("stream", 7))
+        self.assertNotIn("private", json.dumps(receipt))
+
+    def test_interrupted_stream_is_counted_and_not_replayed(self):
+        response = requests.Response()
+        response.status_code = 200
+        response.headers["Content-Type"] = "text/event-stream"
+        response._content = b'data: {"choices":[{"delta":{"content":"{}"}}]}\n'
+        response._content_consumed = True
+        job = MeteredRun(self.meter, 1, 1, None, {})
+        with patch.dict(os.environ, {"SL_CHAT_TRANSPORT":"stream"}), \
+                patch("engine.agents.requests.post", return_value=response) as send:
+            with self.assertRaisesRegex(Stopped, "incomplete"):
+                job.ask("Planner", "test", {})
+            send.assert_called_once()
+        self.assertEqual(self.meter.count(), 1)
+
+    def test_failed_request_records_a_category_without_a_body(self):
+        response = requests.Response()
+        response.status_code = 500
+        response._content = b'{"error":{"message":"private-placeholder upstream timeout"}}'
+        response._content_consumed = True
+        job = MeteredRun(self.meter, 1, 1, None, {})
+        with patch("engine.agents.requests.post", return_value=response) as send:
+            with self.assertRaisesRegex(Stopped, "HTTP 500"):
+                job.ask("Planner", "test", {})
+            send.assert_called_once()
+        receipt = read(self.meter.receipts / "01.json")
+        self.assertEqual(receipt["error_class"], "timeout")
+        self.assertNotIn("private-placeholder", json.dumps(receipt))
+
     def test_response_receipt_has_only_public_metadata(self):
         response = requests.Response()
         response.status_code = 200

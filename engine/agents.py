@@ -4,6 +4,7 @@ import json, os, time, uuid, hashlib, subprocess, threading, re
 import requests
 from .data import ROOT, STATE, META, profile, query, checked_rows, summarize, NOTES
 from .frame import frame, validate
+from .chat import collect
 from .serialization import dump, fingerprint
 from .compute import catalog, execute, hierarchy
 from .design import validate_plan, validate_inputs
@@ -81,13 +82,20 @@ class Run:
 
     def send(self, role, payload):
         """Single HTTP boundary, also used by the opt-in metered study."""
-        return requests.post(
+        response = requests.post(
             self.endpoint.rstrip("/") + "/chat/completions",
             headers={"Authorization": "Bearer " + self.key},
             json=payload,
             timeout=(10, 105),
             allow_redirects=False,
+            **({"stream": True} if payload.get("stream") else {}),
         )
+        if not payload.get("stream"):
+            return response
+        try:
+            return collect(response, self.check)
+        except (ValueError, TypeError, AttributeError) as exc:
+            raise Stopped("Invalid or incomplete provider stream") from exc
 
     def ask(self, role, prompt, data, code=False):
         self.check()
@@ -114,6 +122,8 @@ class Run:
             payload["response_format"] = {"type": "json_object"}
         if self.config["provider"] == "dashscope":
             payload["enable_thinking"] = False
+        elif os.getenv("SL_CHAT_TRANSPORT") == "stream":
+            payload.update(stream=True, stream_options={"include_usage": True})
         try:
             r = self.send(role, payload)
             if r.status_code != 200:
