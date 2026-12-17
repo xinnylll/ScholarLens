@@ -34,3 +34,13 @@ The work stays on `codex/scholarlens-p0`. Every numbered step is a separate comm
 | 9 · How much of the report can be independently checked? | Check reported ratios alone / reconstruct geometry on demand | Reopen the three local frames in Chrome and implement a second measurement in Python. Use the same browser path API to ensure comparable samples. Also replay an edited selection from the interface. Keep intensive checks outside the application. | Omit the extended audit flags. No analysis data or runtime dependency changes. |
 | 9 · Preserve numbers for a linked audit | Normalize types on read / store the original loopback response | Keep the exact response bytes. Converting 0.0 into 0 through a JavaScript round trip left numerical values intact but changed the ordered fingerprint. The new check requires both the fingerprint and independent row-level agreement. | Disable the optional linked replay test without changing history data or the original fingerprint scheme. |
 | Files 0 · Which evidence determines the rehearsal conclusion? | Keep a fixed caption / derive each response from that run | Supply the scripted reviewer with actual interval endpoints, network totals and matched viewport diagnostics, then check the claims independently. Show an unavailable statistic for a constant outcome. | Keep the original archived studies. Revert the rehearsal and its independent assertions together without changing live prompts. |
+
+## Review-time files · input boundary
+
+**Question.** How should a reviewer bring a dataset without sharing an API key or changing the fixed article snapshot?
+
+**Options.** Convert externally to the article schema, decode in the browser with an extra spreadsheet dependency, or use a bounded reader in a short-lived Python process.
+
+**Decision and reason.** Use the Python reader and pin openpyxl, et-xmlfile, defusedxml and xlrd. Use an allowlist of environment variables, pass bytes on stdin, never resolve a submitted filename as a path, and return scalar values only. Preserve row addresses and original cells. Reject duplicate headers and mixed scales instead of choosing a value arbitrarily. Ask for a visible sheet when more than one is available. A timeout limits hangs. Process separation is not an OS sandbox.
+
+**Rollback.** Disable the file entry point and remove the reader and its four pins. Article SQL, its cache and existing studies have no dependency on file values.

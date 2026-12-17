@@ -81,6 +81,8 @@ Questions, sampled public rows, selected values, generated code and diagnostics 
 
 ## How it works
 
+The article diagram below covers the original research workflow. The local [file reader](engine/files/reader.py) accepts CSV, TSV, JSON, XLSX and XLS independently of the article snapshot. It keeps the input digest, visible sheet, original row positions and scalar values separate from the [inferred field types](engine/files/profile.py). Spreadsheet formulas are never executed. Recalculate and save in Excel first for updated formula results.
+
 ![Five stages of selection, computation, verification and follow-up](docs/figures/scholarlens-option-a.svg)
 
 [Caption and source map](docs/figures/scholarlens-option-a.md) · [Vector PDF](docs/figures/scholarlens-option-a.pdf) · [300 dpi PNG](docs/figures/scholarlens-option-a.png) · [Original diagram](docs/architecture.svg)

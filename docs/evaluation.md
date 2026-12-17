@@ -134,3 +134,7 @@ During the environment check, a local parity run requested two extra simulated r
 ## New data and the rehearsal caption
 
 The scripted review reads the executed contrast, the actual number of entities and relationships, and the initial matched viewport of the two layouts. The reference audit rejects disagreement in sign, interval endpoints, counts and comparison values. A zero-variance trend is reported as undefined. A nonzero p-value below the display threshold is shown as a bound. Regenerate the local rehearsal with `npm run study:intent` before running the updated `--intent` audit. Older local rehearsals have unverified text and are left intact.
+
+## Review-time files
+
+Run `python -m unittest tests.test_file_input` to exercise CSV / TSV decoding and quoted records, nested and column-oriented JSON, visible sheets, types, missing data, formulas, row positions and rejection cases. The tiny `tests/fixtures/files/readings.xls` workbook is synthetic. It was written once using xlwt 1.3.0 to test the legacy reader without introducing a runtime writer dependency. Its five readings are 18, 21, 17, 24 and 28 on January 1–5, 2024, with a separate hidden sheet. The tests generate the modern workbook in memory.

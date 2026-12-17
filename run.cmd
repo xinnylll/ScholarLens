@@ -7,12 +7,12 @@ if not exist ".venv\Scripts\python.exe" (
     python -m venv .venv || goto :failed
 )
 call ".venv\Scripts\activate.bat"
-python -c "import requests,networkx,pydantic; assert pydantic.__version__ == '2.12.5' and networkx.__version__ == '3.5'" >nul 2>&1
+python -c "from importlib.metadata import version; assert all(version(n)==v for n,v in (l.strip().split('==') for l in open('requirements.txt') if l.strip()))" >nul 2>&1
 if errorlevel 1 (
-    python -m pip install --disable-pip-version-check -r requirements.txt || goto :failed
+    python -m pip --isolated install --index-url https://pypi.org/simple --disable-pip-version-check --only-binary=:all: -r requirements.txt || goto :failed
 )
 if not exist "node_modules\.bin\vite.cmd" (
-    call npm ci --ignore-scripts --include=dev --no-fund --no-audit || goto :failed
+    call npm ci --ignore-scripts --include=dev --no-fund --no-audit --registry=https://registry.npmjs.org || goto :failed
 )
 call npm run build || goto :failed
 if /i "%~1"=="test" (
