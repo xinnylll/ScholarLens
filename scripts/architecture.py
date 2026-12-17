@@ -1,4 +1,8 @@
-"""Editable source for Option A. The legacy docs/architecture.* files are never written."""
+"""Editable source for Option A. The legacy docs/architecture.* files are never written.
+
+Regeneration uses requirements-figure.txt and the installed npm lockfile offline.
+The application itself does not import either optional font dependency.
+"""
 
 from base64 import b64encode
 from hashlib import sha256

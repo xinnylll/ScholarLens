@@ -42,7 +42,7 @@ npm run vendor:add sigma
 node tests/libraries.mjs --required
 ```
 
-The [registry](engine/vis/libraries/registry.yaml) pins package versions, SRI, licenses, dependencies, byte caps and compiled SHA-256 digests. An isolated, script-disabled npm install checks the [separate lockfile](engine/vis/libraries/package-lock.json). The installer verifies each source archive, license metadata and license text before emitting a self-contained browser bundle. Source archive links and licenses travel in the optional bundles. A rejected or missing bundle stays unavailable. Sigma also installs Graphology. No model response can run the installer. Rebuild the base libraries with `npm run build`.
+The [registry](engine/vis/libraries/registry.yaml) pins package versions, SRI, licenses, dependencies, byte caps and compiled SHA-256 digests. An isolated, script-disabled npm install checks the [separate lockfile](engine/vis/libraries/package-lock.json). The installer verifies each source archive, license metadata and license text before emitting a self-contained browser bundle. Source archive links and licenses travel in the optional bundles. A rejected or missing bundle stays unavailable. The [environment notes](AGENTS.md#运行环境codex) cover allowed sources, offline reconstruction and dependency review. Sigma also installs Graphology. No model response can run the installer. Rebuild the base libraries with `npm run build`.
 
 ## Full-population benchmark
 
@@ -85,7 +85,7 @@ Questions, sampled public rows, selected values, generated code and diagnostics 
 
 [Caption and source map](docs/figures/scholarlens-option-a.md) · [Vector PDF](docs/figures/scholarlens-option-a.pdf) · [300 dpi PNG](docs/figures/scholarlens-option-a.png) · [Original diagram](docs/architecture.svg)
 
-The Python harness keeps four model roles and uses a deterministic verifier. The [versioned prompts](engine/prompts/) describe interfaces. Saved studies never enter candidate retrieval or become fallback answers.
+The Python harness keeps four model roles and uses a deterministic verifier. It checks local bundle sizes and hashes before exposing available libraries to the Planner. The [versioned prompts](engine/prompts/) describe interfaces. Saved studies never enter candidate retrieval or become fallback answers.
 
 | Role | Responsibility |
 | --- | --- |

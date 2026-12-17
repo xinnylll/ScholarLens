@@ -20,18 +20,32 @@ const assets = {
 const browser=await chromium.launch({channel:process.env.SL_BROWSER||'chrome',chromiumSandbox:true,
   args:['--disable-background-networking']})
 try {
-  const page=await browser.newPage({serviceWorkers:'block',offline:true})
-  const asked=[], unexpected=[]
+  // Playwright's global service-worker init script probes navigator.serviceWorker
+  // in opaque sandbox frames and raises SecurityError. Use an empty offline context
+  // with an explicit request allowlist and assert that no service worker starts.
+  const page=await browser.newPage({offline:true})
+  const asked=[], unexpected=[], pageErrors=[], repairs=[]
+  page.on('pageerror', error => pageErrors.push(error.name))
+  page.context().on('serviceworker', () => unexpected.push('service worker'))
   const origin='http://127.0.0.1'
   await page.context().route('**/*',async route=>{
     const request=route.request(), url=new URL(request.url())
     const path=url.origin===origin?url.pathname:''
+    if (request.headers()['service-worker'] === 'script') {
+      unexpected.push('service worker registration')
+      return route.abort()
+    }
     if (Object.hasOwn(assets,path)) {
       const [contentType,body]=assets[path]
       return route.fulfill({contentType,body})
     }
     if (path==='/api/generate') {
       const {role,data}=request.postDataJSON()
+      if (data.repair) {
+        const type=/geometry/.test(data.repair)?'binding or geometry':
+          /seconds/.test(data.repair)?'render timeout':'script or fixture error'
+        repairs.push([role,type])
+      }
       asked.push([role,data.question??data.request])
       const answer=responses[role]
       return route.fulfill({json:{output:typeof answer==='string'?answer:JSON.stringify(answer),
@@ -50,6 +64,8 @@ try {
     return {question,queries,tables,calls,checks}
   },local.question)
   assert.deepEqual(local.tables.counts,[{year:2020,n:2},{year:2021,n:3},{year:2022,n:1}])
+  assert.deepEqual(pageErrors,[])
+  assert.deepEqual(repairs,[])
   assert.deepEqual(asked,Object.keys(responses).map(k=>[k,local.question]))
   assert.deepEqual(worker,local)
   assert.deepEqual(unexpected,[])
