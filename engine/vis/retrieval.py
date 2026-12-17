@@ -33,6 +33,8 @@ def retrieve(question, profile, available, k=5, directory=None):
     question_terms = terms(question)
     ranked = []
     for card in catalog(directory).values():
+        if profile.get("required") and profile["required"] not in card.abstractions:
+            continue
         matches = [kind for kind in kinds if kind in card.abstractions]
         if not matches or not card.size.fits(profile["items"], profile["edges"]):
             continue

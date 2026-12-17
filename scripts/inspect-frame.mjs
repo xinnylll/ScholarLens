@@ -51,7 +51,7 @@ async function interaction(page,frame,targets) {
     e.kind==='selection' && e.payload?.[k]?.includes(i)),[key,index],{timeout:650}).then(()=>true,()=>false)
   const focused=await frame.evaluate(([key,i])=>{
     const el=[...document.querySelectorAll('[data-mark]')].find(el=>el.dataset.mark===key+':'+i)
-    if(!el)return false
+    if(!el)return document.activeElement?.getAttribute('role')==='group'
     el.focus()
     return document.activeElement===el
   },[key,index])
@@ -78,7 +78,22 @@ export async function inspectViewport(browser,input,viewport,{auditOnly=false}={
     if(errors.length)throw Error(errors.join(', '))
     const scene=await frame.evaluate(captureGeometry,{network})
     const observed=design?await frame.evaluate(measureMarks,design.marks):[]
+    if(design?.marks.some(m=>m.tag==='canvas')) {
+      const layers=JSON.parse(await frame.evaluate(()=>JSON.stringify(
+        document.getElementById('chart').__slSurfaces?.()||[])))
+      for(const layer of layers) {
+        scene.targets.push(...layer.targets)
+        scene.marks+=layer.marks.length
+        for(const mark of layer.marks) {
+          observed.push(mark)
+          scene.byTable[mark.table]=(scene.byTable[mark.table]||0)+1
+          if(mark.visible){scene.visible++;if(layer.keyboard)scene.keyboard++}
+        }
+      }
+      scene.raster=true
+    }
     const view=metrics(scene,observed,input)
+    if(scene.raster)view.readback='Host surface registrations and sampled hits. No per-pixel channel verification.'
     const test=await interaction(page,frame,scene.targets)
     Object.assign(view,test,{render_ms})
     if(!test.select||!test.tooltip||!test.keyboard_select)view.issues.push('interaction')

@@ -7,7 +7,7 @@ from .compute import catalog, require_outputs
 from .data import identifier
 from .vis.dependencies import required
 
-TAGS = {"circle", "rect", "line", "path", "ellipse", "text", "polygon", "polyline", "g", "div", "button"}
+TAGS = {"circle", "rect", "line", "path", "ellipse", "text", "polygon", "polyline", "g", "div", "button", "canvas"}
 CHANNELS = {"fill", "stroke", "strokeWidth", "opacity", "r", "x", "y", "width", "height"}
 
 

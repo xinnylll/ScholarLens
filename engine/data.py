@@ -167,7 +167,24 @@ def authorize(op, x, y, db, src):
     return sql.SQLITE_DENY
 
 
-def query(queries, previous=None, selection=None, stop=lambda: False):
+# Audited, immutable relational inputs for this dataset. Only server-side
+# statements may use these higher bounds. Renderer type plays no role here.
+RELATIONS = json.loads(Path(__file__).with_name("compute").joinpath("relations.yaml").read_text("utf8"))
+
+
+def projections():
+    return {k: {p: v[p] for p in ("description", "graph", "fields")} for k, v in RELATIONS.items()}
+
+
+def query(queries, previous=None, selection=None, stop=lambda: False, *, projection=None):
+    max_rows, max_size = 3000, 1000000
+    if projection is not None:
+        if (not isinstance(projection, str) or projection not in RELATIONS or queries
+                or any((selection or {}).values())):
+            raise ValueError("Use one registered full population without SQL or a row selection")
+        queries = RELATIONS[projection]["queries"]
+        max_rows, max_size = 50000, 12000000
+        previous = None
     if not isinstance(queries, dict) or not 1 <= len(queries) <= 5:
         raise ValueError("Provide 1–5 named SQL statements")
     previous = previous or {}
@@ -207,7 +224,7 @@ def query(queries, previous=None, selection=None, stop=lambda: False):
             for r in cur:
                 row = dict(r)
                 size += len(json.dumps(row, allow_nan=False))
-                if size > 1000000 or len(rows) >= 3000:
+                if size > max_size or len(rows) >= max_rows:
                     raise ValueError(
                         "Too many results. Aggregate or narrow the sample, and disclose the scope."
                     )

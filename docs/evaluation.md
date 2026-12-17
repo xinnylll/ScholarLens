@@ -81,3 +81,18 @@ The archived yearly chart triggered discrete smoothing, a truncated axis without
 The equal-width ink ratio is 2.608 and the weighted ratio is 2.256. Fewer paths intersect nodes and labels, at a cost in crossings, detours and shared corridors. The first dense edge probe also missed on the small and wide bundled views. The representative entity was selectable. No old drawing was modified.
 
 [Geometry code](../engine/verify/metrics/) samples transformed paths at most every 2 CSS px. Pixel centers count once within a 1.5 px stroke or the measured stroke. A crossing counts once per disjoint endpoint pair, excluding parallel segments. Ambiguity counts the share of eligible segment length with a nonincident neighbor in the same 8 px cell at a direction difference of at most 15° modulo 180°, omitting 8 px at each end. The sampled ratio is a proxy for tracing risk. Labels overlap above 15% of the smaller box area. Shortest-path stress ignores unreachable pairs and treats links as undirected. Node/edge occlusion checks use glyph radii and stroke widths. CSS, fonts, fitting and browser versions can affect these numbers.
+
+## Full-population check
+
+`python -m unittest tests.test_population` independently enumerates work sets, pair weights, directed internal references and external-reference counts from the gzip. All 6,493 authors appear, including 12 isolates. The 23,080 distinct unordered author pairs account for 27,669 pair–paper incidences. Every one of the 2,601 papers appears in the second input, including 435 without internal ties. Of 143,054 distinct citing–cited pairs, 6,800 stay within the snapshot and 136,254 point outward. External references are counted per citing paper.
+
+`npm run study:scale` uses scripted model responses, real SQL, real library injection and a headless browser. It initially shows every entity and edge. Population size filters the cards before the scripted choice. The external fixture packs groups, adds links in three batches, reveals labels as the camera zooms, emphasizes neighbors on hover and offers selectable group aggregates. Author groups come from seeded Louvain. Citation groups are publication years, and arrows point toward referenced papers. At 390×844, 900×560 and 1440×900 the host registered 29,573 and 9,401 original rows respectively. Registration is distinct from visual separability. The harness also samples actual GPU pixels, checks hover, keyboard, group selection, and clicks an independently reconstructed node coordinate after zoom.
+
+[One measured run](results/scale-benchmark.json) at 1,200×800, Chrome 159 headless on Windows x64 with ANGLE and an NVIDIA RTX 4070 Laptop GPU. First frame covers insertion of the figure, loading and drawing, and two browser frame callbacks after readiness. It excludes SQL, provider simulation, launching the browser and acquiring the outer page. Interaction FPS is the count of changed animation-frame intervals divided by elapsed time between the first and last observed changes during scripted pan and zoom.
+
+| Population | First frame | Changed frames | Elapsed | FPS | p95 interval |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Authors | 559.92 ms | 111 | 894.8 ms | 122.93 | 8.3 ms |
+| Papers | 248.21 ms | 111 | 889.7 ms | 123.64 | 8.2 ms |
+
+This short hardware-specific trace does not predict performance on another browser or GPU. Dense positions overlap. Raster coverage uses registered shapes and sample hits. SVG-only path metrics and pixel-by-pixel encoding audits remain unavailable for these surfaces. The selected population has a fixed snapshot scope. Ordinary generated SQL still tops out at 3,000 rows per table. Full directed analytics and full-population betweenness are outside this benchmark.

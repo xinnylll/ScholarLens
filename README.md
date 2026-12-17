@@ -44,6 +44,12 @@ node tests/libraries.mjs --required
 
 The [registry](engine/vis/libraries/registry.yaml) pins package versions, SRI, licenses, dependencies, byte caps and compiled SHA-256 digests. An isolated, script-disabled npm install checks the [separate lockfile](engine/vis/libraries/package-lock.json). The installer verifies each source archive, license metadata and license text before emitting a self-contained browser bundle. Source archive links and licenses travel in the optional bundles. A rejected or missing bundle stays unavailable. Sigma also installs Graphology. No model response can run the installer. Rebuild the base libraries with `npm run build`.
 
+## Full-population benchmark
+
+With the environment active and the optional libraries installed, run `npm run study:scale`. It creates standalone interactive mock studies in `.local/scale/shared_works.html` and `.local/scale/internal_references.html`. These use the real snapshot. The provider responses, including the external [renderer fixture](tests/renderers/population.js), are scripted test inputs. The app never retrieves them for new questions.
+
+Two [audited relational projections](engine/compute/relations.yaml) retain isolates and original work IDs. They have separate, bounded output limits and cannot accept extra SQL, row selections or scope filters. Geometry for a Canvas or WebGL element can be registered through [surface](engine/surface.js) and the same `mark` / `pick` interface. A screen-space index supports keyboard traversal, hit testing and shared selection across camera changes. [Measured results](docs/results/scale-benchmark.json) include the local browser, GPU and raw frame intervals.
+
 ## Enable fresh questions
 
 Set credentials in the server process environment before startup. Use a private terminal. The following PowerShell example prompts for a DashScope key without putting its value in the command history.

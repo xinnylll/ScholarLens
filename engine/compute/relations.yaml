@@ -1,0 +1,62 @@
+{
+  "shared_works": {
+    "description": "Entire author population and undirected pairs sharing at least one work. Include isolates. Edge weight counts unique shared papers. Unfiltered full snapshot only.",
+    "graph": {
+      "table": "entities",
+      "key": "id",
+      "edges": "relations",
+      "source": "source",
+      "target": "target",
+      "weight": "weight",
+      "directed": false
+    },
+    "fields": {
+      "entities": [
+        "id",
+        "name",
+        "works",
+        "paper_ids"
+      ],
+      "relations": [
+        "source",
+        "target",
+        "weight",
+        "paper_ids"
+      ]
+    },
+    "queries": {
+      "entities": "SELECT a.author_id AS id, a.name, a.works,\n       group_concat(c.paper_id, ',') AS paper_ids\nFROM authors a LEFT JOIN (SELECT author_id, paper_id FROM credits ORDER BY author_id, paper_id) c\nON c.author_id = a.author_id\nGROUP BY a.author_id, a.name, a.works ORDER BY a.author_id",
+      "relations": "WITH pairs AS (\n SELECT a.author_id AS source, b.author_id AS target, a.paper_id\n FROM credits a JOIN credits b ON a.paper_id = b.paper_id AND a.author_id < b.author_id\n ORDER BY source, target, a.paper_id\n)\nSELECT source, target, count(*) AS weight, group_concat(paper_id, ',') AS paper_ids\nFROM pairs GROUP BY source, target ORDER BY source, target"
+    }
+  },
+  "internal_references": {
+    "description": "Entire paper population, including isolated papers. Directed links from citing paper to referenced paper within this snapshot. external_refs counts outgoing references outside the snapshot, not incoming citations.",
+    "graph": {
+      "table": "entities",
+      "key": "id",
+      "edges": "relations",
+      "source": "source",
+      "target": "target",
+      "directed": true
+    },
+    "fields": {
+      "entities": [
+        "id",
+        "name",
+        "year",
+        "internal_refs",
+        "external_refs",
+        "paper_ids"
+      ],
+      "relations": [
+        "source",
+        "target",
+        "paper_ids"
+      ]
+    },
+    "queries": {
+      "entities": "SELECT p.paper_id AS id, p.title AS name, p.year,\n       count(other.paper_id) AS internal_refs,\n       count(r.cited_id) - count(other.paper_id) AS external_refs,\n       p.paper_id AS paper_ids\nFROM papers p LEFT JOIN refs r ON r.paper_id = p.paper_id\nLEFT JOIN papers other ON other.paper_id = r.cited_id\nGROUP BY p.paper_id, p.title, p.year ORDER BY p.paper_id",
+      "relations": "SELECT p.paper_id AS source, q.paper_id AS target,\n       p.paper_id || ',' || q.paper_id AS paper_ids\nFROM refs r JOIN papers p ON p.paper_id = r.paper_id\nJOIN papers q ON q.paper_id = r.cited_id\nORDER BY p.paper_id, q.paper_id"
+    }
+  }
+}

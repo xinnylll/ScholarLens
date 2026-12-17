@@ -92,6 +92,7 @@ class DataProfiler:
         scope = matches(text, SIGNALS["scope"])
         size = dict(nodes=None, edges=None, items=None, scale_source="unknown query output")
         reasons = []
+        required = None
         if prior.get("tables") and ("reuse" in scope or not kinds):
             observed = DataProfiler.observe(prior["tables"], prior.get("operators", []),
                                             network=prior.get("network"))
@@ -110,6 +111,7 @@ class DataProfiler:
             entities = "papers" if "directed" in scope else "authors"
             if entities in catalog:
                 count = catalog[entities]["count"]
+                required = "network"
                 size.update(nodes=count, items=count, scale_source="catalog population estimate")
                 reasons.append("total row count of " + entities)
         if "temporal" in kinds and ("uncertainty" in tasks or "table" in kinds):
@@ -122,7 +124,7 @@ class DataProfiler:
             bound = re.search(r"\btop\s+([1-9]\d{0,5})\b|前\s*([1-9]\d{0,5})", text)
             if bound:
                 size.update(items=int(bound.group(1) or bound.group(2)), scale_source="requested cutoff")
-        return dict(abstractions=list(dict.fromkeys(kinds)), tasks=tasks, scope=scope,
+        return dict(abstractions=list(dict.fromkeys(kinds)), tasks=tasks, scope=scope, required=required,
                     inputs={name: row["count"] for name, row in catalog.items()},
                     selection={k: len(rows) for k, rows in (selected or {}).items()},
                     reasons=reasons, **size)

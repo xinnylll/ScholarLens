@@ -23,3 +23,9 @@ Freeze analysis at 2 CSS px arc-length samples, pixel-center raster occupancy at
 Author pairs come from distinct works in shared credits. Directed internal citations join refs to the selected paper population and count external references separately. Expose these as bounded, deterministic dataset projections with explicit graph field roles. Keep ordinary SQL output caps. Query, scale and provenance checks remain independent of the renderer.
 
 A host hit index maps drawn points or segments to original rows using screen coordinates, with keyboard, shift-selection and redraw support. Size-compatible cards choose rendering backends. Preserve every node and edge, including isolates, in the unaggregated data. Benchmark complete views with camera interaction and report hardware/backend, first frame, frame count, elapsed time and limitations. Test row recovery, bounds and geometry on Canvas and WebGL.
+
+## 5. Intent study and independent audit
+
+Use the three questions in p0.md verbatim. Mock responses are outside the runtime. Prove the first selection comes from actual browser interactions, preserve full rows through the third turn and save failed attempts separately. Report usage for mock and actual provider calls separately. No reviewer-site access, live calls, old gallery reads as answers, or new public gallery.
+
+For the author cohort use the first 40 positions and include every tie at the cutoff. The second question must produce an entity-link view and exact per-edge paper IDs, components, Louvain groups and betweenness. The third question reuses the exact same ordered data with a computed partition. Recompute annual numerators, denominators, missingness, statistical measures, ranks, ties, every pair, groups, bridges and displayed claims from the original gzip. Check rendered text and bound tooltips against independently generated values. A missing measure, wrong binding or numerical discrepancy fails the study.

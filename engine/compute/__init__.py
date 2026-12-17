@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from time import monotonic
 from typing import Callable
 
-from ..data import identifier
+from ..data import RELATIONS, identifier
 from . import graph, stats
 
 
@@ -125,7 +125,7 @@ def _graph_step(tables, spec, op, check):
     return additions, refs, details
 
 
-def execute(tables, operators, *, check=lambda: None, seconds=10):
+def execute(tables, operators, *, check=lambda: None, seconds=10, projection=None):
     """Append columns without sorting or mutating SQL rows. Store references separately.
 
     rows[j] identifies inputs for output j. Graph measurements also depend on
@@ -133,6 +133,16 @@ def execute(tables, operators, *, check=lambda: None, seconds=10):
     """
     if not isinstance(operators, list) or len(operators) > 12:
         raise ValueError("Expected at most 12 operator declarations")
+    limit = 3000
+    if projection is not None:
+        graph_role = RELATIONS[projection]["graph"]
+        if operators and graph_role["directed"]:
+            raise ValueError("Undirected analysis operators require an undirected population")
+        for step in operators:
+            if (not isinstance(step, dict) or step.get("op") not in ("graph.components", "graph.louvain")
+                    or any(step.get(k) != v for k, v in graph_role.items() if k != "directed")):
+                raise ValueError("Only components or Louvain on the declared full graph are supported")
+        limit = 50000
     deadline = monotonic() + seconds
 
     def guard():
@@ -161,7 +171,7 @@ def execute(tables, operators, *, check=lambda: None, seconds=10):
             identifier(target)
             if target.lower() in {k.lower() for k in result.tables}:
                 raise ValueError(f"Cannot overwrite table {target}")
-        if source not in tables or not 0 < len(tables[source]) <= 3000:
+        if source not in tables or not 0 < len(tables[source]) <= limit:
             raise ValueError(f"Missing or invalid SQL input table {source}")
         rows = tables[source]
         if not op.summary:
@@ -174,7 +184,7 @@ def execute(tables, operators, *, check=lambda: None, seconds=10):
                 identity = tuple(spec[k] for k in GRAPH)
                 if used_graphs.setdefault(source, identity) != identity:
                     raise ValueError("Measurements on one node table must use the same graph")
-                if len(tables[spec["edges"]]) > 3000:
+                if len(tables[spec["edges"]]) > limit:
                     raise ValueError("Too many edges")
                 additions, refs, info = _graph_step(tables, spec, op, guard)
                 lineage.update(edges=spec["edges"], key=spec["key"], context="whole graph")

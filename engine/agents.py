@@ -7,6 +7,7 @@ from .frame import frame, validate
 from .compute import catalog, execute, hierarchy
 from .design import validate_plan, validate_inputs
 from .vis.dependencies import available, required
+from .data import RELATIONS, projections
 from .vis.profile import DataProfiler
 from .vis.retrieval import retrieve, shortlist
 from .vis.ir import choose, compile_ir
@@ -164,6 +165,7 @@ class Run:
             "data_profile": inferred,
             "techniques": candidates,
             "operator_catalog": catalog(),
+            "population_catalog": projections(),
             "libraries": libraries,
             "prior_measurements": prev.get("operators", []),
             "prior_design": prev.get("design", {}).get("selected") if prev.get("design") else None,
@@ -192,6 +194,7 @@ class Run:
         if reuse and not self.previous:
             raise ValueError("Cannot reuse rows without a parent analysis")
         tables = self.previous if reuse else None
+        projection = prev.get("projection") if reuse else None
         operators = prev.get("operators", []) if reuse else []
         lineage = prev.get("lineage", []) if reuse else []
         measurements = prev.get("measurements", []) if reuse else []
@@ -236,11 +239,19 @@ class Run:
                             "previousOperators": operators,
                         },
                     )
-                    queries = a["queries"]
+                    projection = a.get("projection")
+                    queries = a.get("queries", {})
                     method = a["method"]
                     operators = a.get("operators", [])
-                    raw = query(queries, self.previous, self.selection, self.cancel.is_set)
-                    analysis = execute(raw, operators, check=self.check)
+                    raw = query(queries, self.previous, self.selection, self.cancel.is_set,
+                                projection=projection)
+                    if projection:
+                        queries = RELATIONS[projection]["queries"]
+                        self.trace.append(dict(run_id=self.id, node="Projection", name=projection,
+                                               roles=RELATIONS[projection]["graph"],
+                                               query_hash=fingerprint(queries),
+                                               counts={k: len(r) for k, r in raw.items()}))
+                    analysis = execute(raw, operators, check=self.check, projection=projection)
                     tables, lineage = analysis.tables, analysis.lineage
                     measurements = analysis.trace
                     validate_inputs(plan, tables, lineage)
@@ -253,7 +264,8 @@ class Run:
                     for item in measurements:
                         self.trace.append(dict(run_id=self.id, node="Operator", **item))
                         self.event("Analyst", item["op"], item["method"], measurement=item)
-                ir = compile_ir(plan, candidates, card, tables, operators, prev.get("id"))
+                network = RELATIONS[projection]["graph"] if projection else None
+                ir = compile_ir(plan, candidates, card, tables, operators, prev.get("id"), network)
                 stage = "visual"
                 self.event("Visualization", "Implement selected design", design["selected"])
                 data = {
@@ -321,6 +333,8 @@ class Run:
                     id=self.id,
                     design=design,
                     profile=inferred,
+                    projection=projection,
+                    network=ir["data_abstraction"].get("network"),
                     candidates=candidates,
                     card=card,
                     vis_ir=ir,
@@ -410,7 +424,7 @@ def baseline_for(tables, reference, network):
 def preflight(tables, code, *, design=None, tree=None, network=None, reference=None):
     import shutil
 
-    doc = {"tables": tables, "code": code, "design": design, "hierarchy": tree}
+    doc = {"tables": tables, "code": code, "design": design, "hierarchy": tree, "network": network}
     html = frame(doc, probe=bool(design))
     baseline = baseline_for(tables, reference, network)
     payload = dump(dict(html=html, tables=tables, design=design, hierarchy=tree,

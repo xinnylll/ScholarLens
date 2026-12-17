@@ -140,6 +140,8 @@ export function networkMetrics(scene,tables,spec,baseline) {
     ink_ratio:null,weighted_ink_ratio:null,ambiguity:null,edge_crossings:null,node_overlap:null,
     baseline_id:null,
   }
+  if(scene.raster) return {...basics,edge_coverage:null,
+    unavailable:'Raster frame. Registered row coverage is available under bindings. SVG path diagnostics do not apply.'}
   if(!paths.length) return {...basics,edge_coverage:null,unavailable:'No visible path marks'}
   if(scene.capped || paths.some(p=>p.stroke>32) || paths.length>2000 || nodes.length>1000)
     return {...basics,unavailable:'Geometry budget exceeded'}
