@@ -25,12 +25,13 @@ export function measureMarks(contracts) {
       else if (channel === 'fill' || channel === 'stroke') values[channel] = css[channel]
       else values[channel] = Number.parseFloat(css[channel])
     }
-    measured.push({table, index:Number(index), tag:el.localName, visible:!!visible, values})
+    measured.push({table, index:Number(index), tag:el.localName, visible:!!visible, values,
+      center:[box.x+box.width/2,box.y+box.height/2]})
   }
   return measured
 }
 
-function verifyChannel(marks, rows, channel, field) {
+function verifyChannel(marks, rows, channel, field, scale) {
   const categories = channel === 'fill' || channel === 'stroke'
   const byValue = new Map()
   for (const mark of marks) {
@@ -55,7 +56,8 @@ function verifyChannel(marks, rows, channel, field) {
     const ordered = [...byValue].sort(([a], [b]) => a - b)
     for (let i = 1; i < ordered.length; i++) {
       const diff = ordered[i][1] - ordered[i-1][1]
-      requireEvidence(channel === 'y' ? diff < 0 : diff > 0, field + ' → ' + channel + ' order')
+      const down=scale?.range?(scale.range[1]-scale.range[0])*(scale.domain[1]-scale.domain[0])<0:channel==='y'
+      requireEvidence(down ? diff < 0 : diff > 0, field + ' → ' + channel + ' order')
     }
   }
   return {channel, field, distinct:byValue.size, test:categories ? 'category' : 'rank'}
@@ -77,9 +79,12 @@ export function verifyDesign({design, tables, hierarchy}, audit, observed) {
       requireEvidence(Number.isInteger(m.index) && rows[m.index], table + ' has an unbound row')
     }
     const covered = new Set(marks.filter((m) => m.visible).map((m) => m.index))
-    requireEvidence(covered.size === rows.length, table + ': ' + covered.size + '/' + rows.length + ' visible rows')
+    const exceptions=new Set((contract.excluded||[]).filter(e=>!covered.has(e.index) && rows[e.index] &&
+      e.reason?.trim() && ['aggregate','filter'].includes(e.kind)).map(e=>e.index))
+    requireEvidence(covered.size>0 && covered.size+exceptions.size===rows.length,
+      table + ': ' + covered.size + '/' + rows.length + ' visible rows')
     coverage.push({table, tag, rows:covered.size, channels:Object.entries(channels).map(
-      ([ch, field]) => verifyChannel(marks, rows, ch, field)
+      ([ch, field]) => verifyChannel(marks, rows, ch, field, contract.scales?.[ch])
     )})
   }
   if (design.hierarchy) {

@@ -287,7 +287,9 @@ class Run:
                     "Compile and test figure",
                     code.splitlines()[0].lstrip("/ ")[:220],
                 )
-                diagnostics = preflight(tables, code, design=design, tree=tree)
+                diagnostics = preflight(tables, code, design=design, tree=tree,
+                                        network=ir["data_abstraction"].get("network"),
+                                        reference=prev if reuse else None)
                 self.trace.append(dict(run_id=self.id, node="Verifier", checks=diagnostics))
                 self.event(
                     "Verifier",
@@ -362,6 +364,9 @@ class Run:
                 __import__("sqlite3").Error,
             ) as error:
                 feedback = str(error)[:450]
+                if isinstance(error, VerificationError):
+                    self.trace.append(dict(run_id=self.id, node="Verifier", checks=error.checks))
+                    self.event("Verifier", "Checks require a repair", feedback, checks=error.checks)
                 self.trace.append(dict(run_id=self.id, node="Repair", stage=stage, error=feedback))
                 self.event(
                     "Reviewer",
@@ -382,12 +387,34 @@ class Run:
         raise ValueError("No verified result")
 
 
-def preflight(tables, code, *, design=None, tree=None):
+class VerificationError(RuntimeError):
+    """Keep measured failures so the repair evidence can be reviewed later."""
+
+    def __init__(self, checks):
+        super().__init__(checks["error"])
+        self.checks = checks
+
+
+def baseline_for(tables, reference, network):
+    if not reference or not network or not reference.get("checks", {}).get("views"):
+        return None
+    prior = (reference.get("vis_ir") or {}).get("data_abstraction", {}).get("network")
+    fields = ("table", "key", "edges", "source", "target", "weight", "directed")
+    if (not prior or any(prior.get(k) != network.get(k) for k in fields)
+            or reference.get("fingerprint") != fingerprint(tables)
+            or dump(reference.get("tables")) != dump(tables)):
+        return None
+    return dict(id=reference["id"], views=reference["checks"]["views"])
+
+
+def preflight(tables, code, *, design=None, tree=None, network=None, reference=None):
     import shutil
 
     doc = {"tables": tables, "code": code, "design": design, "hierarchy": tree}
     html = frame(doc, probe=bool(design))
-    payload = dump(dict(html=html, tables=tables, design=design, hierarchy=tree)) if design else html
+    baseline = baseline_for(tables, reference, network)
+    payload = dump(dict(html=html, tables=tables, design=design, hierarchy=tree,
+                        network=network, baseline=baseline)) if design else html
     # No model credentials are passed to the renderer.
     clean = {
         k: v
@@ -440,7 +467,7 @@ def preflight(tables, code, *, design=None, tree=None):
     if "error" in d:
         if "browserType.launch" in d["error"]:
             raise Stopped("Browser could not start. Install Chrome or set SL_BROWSER=msedge.")
-        raise RuntimeError(d["error"])
+        raise VerificationError(d)
     if design and not d.get("design"):
         raise RuntimeError("Preflight did not verify the declared design")
     return d

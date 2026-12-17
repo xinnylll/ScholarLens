@@ -1,5 +1,6 @@
 """Machine-checkable plan contracts; technique names remain open vocabulary."""
 
+import math
 import re
 
 from .compute import catalog, require_outputs
@@ -71,6 +72,16 @@ def validate_plan(plan):
             k not in CHANNELS or not _text(field) for k, field in channels.items()
         ):
             raise ValueError("Invalid mark channel or field")
+        _check_scales(mark)
+    axis = design.get("axis")
+    if axis is not None:
+        if (not isinstance(axis, dict) or any(type(axis[k]) is not bool for k in
+                ("discrete", "magnitude", "compare") if k in axis)
+                or "domain" in axis and not _pair(axis["domain"])):
+            raise ValueError("Invalid axis contract")
+        if axis.get("compare") and (not isinstance(axis.get("interval"), list)
+                                   or len(axis["interval"]) != 2 or not all(map(_text, axis["interval"]))):
+            raise ValueError("Comparison requires named interval endpoints")
     tree = design.get("hierarchy")
     if tree is not None and (
         not isinstance(tree, dict) or plan["mode"] != "reuse"
@@ -78,6 +89,36 @@ def validate_plan(plan):
         or tree["table"] not in keys or not _text(tree["field"])
     ):
         raise ValueError("A hierarchy needs a marked, reused table and a computed grouping field")
+
+
+def _pair(values):
+    return (isinstance(values, list) and len(values) == 2 and values[0] != values[1]
+            and all(type(v) in (float, int) and math.isfinite(v) for v in values))
+
+
+def _check_scales(mark):
+    excluded = mark.get("excluded", [])
+    if not isinstance(excluded, list) or not all(
+        isinstance(e, dict) and e.get("kind") in ("aggregate", "filter")
+        and type(e.get("index")) is int and e["index"] >= 0 and _text(e.get("reason"))
+        for e in excluded
+    ):
+        raise ValueError("Excluded rows require explicit index, kind and reason")
+    scales = mark.get("scales", {})
+    if not isinstance(scales, dict) or not scales.keys() <= mark.get("channels", {}).keys():
+        raise ValueError("Each readback scale must reference a declared channel")
+    for channel, scale in scales.items():
+        if not isinstance(scale, dict):
+            raise ValueError("Invalid scale")
+        if channel in ("fill", "stroke"):
+            if not isinstance(scale.get("palette"), dict):
+                raise ValueError("Expected category palette")
+            continue
+        if (scale.get("type") not in ("linear", "sqrt") or not _pair(scale.get("domain"))
+                or not _pair(scale.get("range")) or scale["type"] == "sqrt" and min(scale["domain"]) < 0
+                or type(scale.get("tolerance", 0)) not in (float, int)
+                or not 0 <= scale.get("tolerance", 0) <= abs(scale["domain"][1]-scale["domain"][0])*0.01):
+            raise ValueError("Invalid scale domain, range or readback tolerance")
 
 
 def validate_inputs(plan, tables, lineage):
@@ -89,6 +130,8 @@ def validate_inputs(plan, tables, lineage):
         table = mark["table"]
         if not tables.get(table):
             raise ValueError(f"Missing planned table {table}")
+        if any(e["index"] >= len(tables[table]) for e in mark.get("excluded", [])):
+            raise ValueError("Excluded row outside result")
         for column in mark.get("channels", {}).values():
             if column not in tables[table][0]:
                 raise ValueError(f"Missing planned field {table}.{column}")

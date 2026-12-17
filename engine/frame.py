@@ -107,6 +107,9 @@ const send=(kind,payload)=>{if(window!==parent)parent.postMessage({token,kind,pa
 window.onerror=(m)=>{send('error',String(m).slice(0,220));};
 const chart=document.getElementById('chart'),tip=document.getElementById('tip');
 let chosen={},rows=new WeakMap(),cleanup,version=0,generation=0;
+if(required)Object.defineProperty(chart,'__slBound',{value:(el,key,i)=>{
+ const record=rows.get(el);return !!record&&record[0]===key&&record[1]===i;
+}});
 const names=new Map();
 for(const table of Object.values(source))for(const row of table){
  const name=Object.entries(row).find(([k])=>/(^|_)name$/i.test(k))?.[1];

@@ -1,0 +1,503 @@
+{
+  "tpr": 1,
+  "fpr": 0,
+  "browser": "159.0.8154.59",
+  "n": 20,
+  "results": [
+    {
+      "id": "missing",
+      "expected": "coverage",
+      "byWidth": {
+        "390": {
+          "clean": [],
+          "fault": [
+            "coverage"
+          ]
+        },
+        "900": {
+          "clean": [],
+          "fault": [
+            "coverage"
+          ]
+        },
+        "1440": {
+          "clean": [],
+          "fault": [
+            "coverage"
+          ]
+        }
+      }
+    },
+    {
+      "id": "reverse",
+      "expected": "encoding",
+      "byWidth": {
+        "390": {
+          "clean": [],
+          "fault": [
+            "encoding"
+          ]
+        },
+        "900": {
+          "clean": [],
+          "fault": [
+            "encoding"
+          ]
+        },
+        "1440": {
+          "clean": [],
+          "fault": [
+            "encoding"
+          ]
+        }
+      }
+    },
+    {
+      "id": "magnitude",
+      "expected": "encoding",
+      "byWidth": {
+        "390": {
+          "clean": [],
+          "fault": [
+            "encoding"
+          ]
+        },
+        "900": {
+          "clean": [],
+          "fault": [
+            "encoding"
+          ]
+        },
+        "1440": {
+          "clean": [],
+          "fault": [
+            "encoding"
+          ]
+        }
+      }
+    },
+    {
+      "id": "radius",
+      "expected": "encoding",
+      "byWidth": {
+        "390": {
+          "clean": [],
+          "fault": [
+            "encoding"
+          ]
+        },
+        "900": {
+          "clean": [],
+          "fault": [
+            "encoding"
+          ]
+        },
+        "1440": {
+          "clean": [],
+          "fault": [
+            "encoding"
+          ]
+        }
+      }
+    },
+    {
+      "id": "collapsed",
+      "expected": "encoding",
+      "byWidth": {
+        "390": {
+          "clean": [],
+          "fault": [
+            "encoding"
+          ]
+        },
+        "900": {
+          "clean": [],
+          "fault": [
+            "encoding"
+          ]
+        },
+        "1440": {
+          "clean": [],
+          "fault": [
+            "encoding"
+          ]
+        }
+      }
+    },
+    {
+      "id": "palette",
+      "expected": "encoding",
+      "byWidth": {
+        "390": {
+          "clean": [],
+          "fault": [
+            "encoding"
+          ]
+        },
+        "900": {
+          "clean": [],
+          "fault": [
+            "encoding"
+          ]
+        },
+        "1440": {
+          "clean": [],
+          "fault": [
+            "encoding"
+          ]
+        }
+      }
+    },
+    {
+      "id": "palette_size",
+      "expected": "category_overload",
+      "byWidth": {
+        "390": {
+          "clean": [],
+          "fault": [
+            "category_overload",
+            "color_collision"
+          ]
+        },
+        "900": {
+          "clean": [],
+          "fault": [
+            "category_overload",
+            "color_collision"
+          ]
+        },
+        "1440": {
+          "clean": [],
+          "fault": [
+            "category_overload",
+            "color_collision"
+          ]
+        }
+      }
+    },
+    {
+      "id": "truncation",
+      "expected": "truncated_axis",
+      "byWidth": {
+        "390": {
+          "clean": [],
+          "fault": [
+            "truncated_axis"
+          ]
+        },
+        "900": {
+          "clean": [],
+          "fault": [
+            "truncated_axis"
+          ]
+        },
+        "1440": {
+          "clean": [],
+          "fault": [
+            "truncated_axis"
+          ]
+        }
+      }
+    },
+    {
+      "id": "zero",
+      "expected": "zero_baseline",
+      "byWidth": {
+        "390": {
+          "clean": [],
+          "fault": [
+            "truncated_axis",
+            "zero_baseline"
+          ]
+        },
+        "900": {
+          "clean": [],
+          "fault": [
+            "truncated_axis",
+            "zero_baseline"
+          ]
+        },
+        "1440": {
+          "clean": [],
+          "fault": [
+            "truncated_axis",
+            "zero_baseline"
+          ]
+        }
+      }
+    },
+    {
+      "id": "smooth",
+      "expected": "discrete_smoothing",
+      "byWidth": {
+        "390": {
+          "clean": [],
+          "fault": [
+            "discrete_smoothing"
+          ]
+        },
+        "900": {
+          "clean": [],
+          "fault": [
+            "discrete_smoothing"
+          ]
+        },
+        "1440": {
+          "clean": [],
+          "fault": [
+            "discrete_smoothing"
+          ]
+        }
+      }
+    },
+    {
+      "id": "interval",
+      "expected": "missing_interval",
+      "byWidth": {
+        "390": {
+          "clean": [],
+          "fault": [
+            "missing_interval"
+          ]
+        },
+        "900": {
+          "clean": [],
+          "fault": [
+            "missing_interval"
+          ]
+        },
+        "1440": {
+          "clean": [],
+          "fault": [
+            "missing_interval"
+          ]
+        }
+      }
+    },
+    {
+      "id": "labels",
+      "expected": "label_overlap",
+      "byWidth": {
+        "390": {
+          "clean": [],
+          "fault": [
+            "label_overlap"
+          ]
+        },
+        "900": {
+          "clean": [],
+          "fault": [
+            "label_overlap"
+          ]
+        },
+        "1440": {
+          "clean": [],
+          "fault": [
+            "label_overlap"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outside",
+      "expected": "overflow",
+      "byWidth": {
+        "390": {
+          "clean": [],
+          "fault": [
+            "overflow"
+          ]
+        },
+        "900": {
+          "clean": [],
+          "fault": [
+            "overflow"
+          ]
+        },
+        "1440": {
+          "clean": [],
+          "fault": [
+            "overflow"
+          ]
+        }
+      }
+    },
+    {
+      "id": "contrast",
+      "expected": "contrast",
+      "byWidth": {
+        "390": {
+          "clean": [],
+          "fault": [
+            "contrast"
+          ]
+        },
+        "900": {
+          "clean": [],
+          "fault": [
+            "contrast"
+          ]
+        },
+        "1440": {
+          "clean": [],
+          "fault": [
+            "contrast"
+          ]
+        }
+      }
+    },
+    {
+      "id": "keyboard",
+      "expected": "keyboard",
+      "byWidth": {
+        "390": {
+          "clean": [],
+          "fault": [
+            "keyboard"
+          ]
+        },
+        "900": {
+          "clean": [],
+          "fault": [
+            "keyboard"
+          ]
+        },
+        "1440": {
+          "clean": [],
+          "fault": [
+            "keyboard"
+          ]
+        }
+      }
+    },
+    {
+      "id": "overlap",
+      "expected": "node_overlap",
+      "byWidth": {
+        "390": {
+          "clean": [],
+          "fault": [
+            "node_edge_occlusion",
+            "node_overlap"
+          ]
+        },
+        "900": {
+          "clean": [],
+          "fault": [
+            "node_edge_occlusion",
+            "node_overlap"
+          ]
+        },
+        "1440": {
+          "clean": [],
+          "fault": [
+            "node_edge_occlusion",
+            "node_overlap"
+          ]
+        }
+      }
+    },
+    {
+      "id": "occlusion",
+      "expected": "node_edge_occlusion",
+      "byWidth": {
+        "390": {
+          "clean": [],
+          "fault": [
+            "node_edge_occlusion"
+          ]
+        },
+        "900": {
+          "clean": [],
+          "fault": [
+            "node_edge_occlusion"
+          ]
+        },
+        "1440": {
+          "clean": [],
+          "fault": [
+            "node_edge_occlusion"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cross",
+      "expected": "edge_crossings",
+      "byWidth": {
+        "390": {
+          "clean": [],
+          "fault": [
+            "edge_crossings",
+            "overdraw"
+          ]
+        },
+        "900": {
+          "clean": [],
+          "fault": [
+            "edge_crossings",
+            "overdraw"
+          ]
+        },
+        "1440": {
+          "clean": [],
+          "fault": [
+            "edge_crossings",
+            "overdraw"
+          ]
+        }
+      }
+    },
+    {
+      "id": "shared",
+      "expected": "ambiguity",
+      "byWidth": {
+        "390": {
+          "clean": [],
+          "fault": [
+            "ambiguity",
+            "edge_crossings"
+          ]
+        },
+        "900": {
+          "clean": [],
+          "fault": [
+            "ambiguity",
+            "edge_crossings"
+          ]
+        },
+        "1440": {
+          "clean": [],
+          "fault": [
+            "ambiguity",
+            "edge_crossings"
+          ]
+        }
+      }
+    },
+    {
+      "id": "link_label",
+      "expected": "label_edge_occlusion",
+      "byWidth": {
+        "390": {
+          "clean": [],
+          "fault": [
+            "label_edge_occlusion"
+          ]
+        },
+        "900": {
+          "clean": [],
+          "fault": [
+            "label_edge_occlusion"
+          ]
+        },
+        "1440": {
+          "clean": [],
+          "fault": [
+            "label_edge_occlusion"
+          ]
+        }
+      }
+    }
+  ]
+}

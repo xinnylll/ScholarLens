@@ -57,3 +57,27 @@ The historical evaluation used a curated D3 and Plot library environment and one
 The 33 cards are data. Configure the optional libraries in the README, then run `python -m tests.test_retrieval`. With all six libraries present, 10/10 [intent probes](../tests/retrieval_cases.json) returned an eligible candidate. Query 3 and query 9 had one candidate each. The other eight had five. The first-ranked methods in order were point and interval, force-directed placement, GPU point and link overview, alluvial, parallel coordinates, circle packing, choropleth, histogram, projection view and layered directed layout. This is a **retrieval coverage** check. It says nothing about a real model's success rate or the availability of projections or geographic boundaries in a particular dataset.
 
 `python -m unittest tests.test_retrieval` checks ID independence, profile and size inference, schema, replayability and library rejection. `node tests/libraries.mjs --required` loads all four new bundles in sandboxed, offline frames and checks a weighted layout, an asynchronous layered layout, an undirected graph and a working WebGL context. A temporary data-only card is retrieved, chosen by a scripted Planner, passed to a scripted Visualization role and checked on six real annual rows. The fixture is never copied into the catalog. Standard browser tests can run with only the base build, and explicitly report absent optional libraries.
+
+## Screen-space verification
+
+Run `npm run metrics` after building. Inspect the [paired results](results/metric-fixtures.json) and [unchanged recording measurements](results/legacy-metrics.json). Each view is rendered at 390×844, 900×560 and 1440×900 CSS pixels. The measurements include render time through fonts and two display callbacks, bound and visible primary rows, explicitly excluded rows with reasons, pointer and keyboard probes, tied-rank correlations and optional inverse-scale errors. Readback checks order when a physical range is unavailable. Color checks use declared palettes or category consistency. A red/green channel collapse is only a warning heuristic. Contrast assumes white.
+
+The first development pass detected 19/20 planted targets, with an alert on one control. A label outside a nested SVG was still within the outer viewport. The color control mistakenly contained the overload it was supposed to avoid. The revised clip check includes the SVG boundary and the control uses three repeated colors for the same 13 observations. With those corrections 20/20 planted faults triggered their intended flag at **all three sizes**, and 0/20 paired controls raised a flag at any size. These fixtures were used during development. They are neither a held-out estimate nor evidence of perceived quality.
+
+The archived yearly chart triggered discrete smoothing, a truncated axis without a notice and missing intervals. The archived network and bundle use the same 42 entities, 104 relationships and ordered row fingerprint. The 900×560 comparison uses the actual initial layouts.
+
+| Measurement | Original placement | Bundled paths |
+| --- | ---: | ---: |
+| Visible paths | 104/104 | 104/104 |
+| Intersecting nonincident pairs | 212 | 1,368 |
+| Node overlaps | 0 | 1 |
+| Node and nonincident edge overlaps | 36 | 0 |
+| Label and path overlaps | 49 | 0 |
+| Equal-width union, pixels | 11,628 | 30,326 |
+| Weighted union, pixels | 15,220 | 34,336 |
+| Ambiguous eligible length | 2.74% | 35.96% |
+| Mean path length / chord | 1.00 | 2.58 |
+
+The equal-width ink ratio is 2.608 and the weighted ratio is 2.256. Fewer paths intersect nodes and labels, at a cost in crossings, detours and shared corridors. The first dense edge probe also missed on the small and wide bundled views. The representative entity was selectable. No old drawing was modified.
+
+[Geometry code](../engine/verify/metrics/) samples transformed paths at most every 2 CSS px. Pixel centers count once within a 1.5 px stroke or the measured stroke. A crossing counts once per disjoint endpoint pair, excluding parallel segments. Ambiguity counts the share of eligible segment length with a nonincident neighbor in the same 8 px cell at a direction difference of at most 15° modulo 180°, omitting 8 px at each end. The sampled ratio is a proxy for tracing risk. Labels overlap above 15% of the smaller box area. Shortest-path stress ignores unreachable pairs and treats links as undirected. Node/edge occlusion checks use glyph radii and stroke widths. CSS, fonts, fitting and browser versions can affect these numbers.

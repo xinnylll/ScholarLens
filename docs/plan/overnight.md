@@ -17,3 +17,9 @@ Question, selection, schema and prior rows → deterministic data profile and ra
 Plan → typed encodings and field roles → generated marks → isolated 390×844, 900×560 and 1440×900 viewports → DOM and geometry measurements → diagnostics in the verifier trace → bounded repair and review. No image model. Binding, hidden rows and wrong encodings are contract failures. Quantitative layout tradeoffs are reported without claiming a perceptual result.
 
 Freeze analysis at 2 CSS px arc-length samples, pixel-center raster occupancy at width 1.5 CSS px and actual stroke width, 8 px ambiguity cells, 15° undirected angle tolerance and 8 px endpoint exclusions. Count distinct intersecting nonincident edge pairs. Compare identical rows at identical viewports, keeping missing data as null. Check at least 20 planted faults with clean controls and run the new measurements against saved examples without overwriting any evidence.
+
+## 4. Full-population relationships
+
+Author pairs come from distinct works in shared credits. Directed internal citations join refs to the selected paper population and count external references separately. Expose these as bounded, deterministic dataset projections with explicit graph field roles. Keep ordinary SQL output caps. Query, scale and provenance checks remain independent of the renderer.
+
+A host hit index maps drawn points or segments to original rows using screen coordinates, with keyboard, shift-selection and redraw support. Size-compatible cards choose rendering backends. Preserve every node and edge, including isolates, in the unaggregated data. Benchmark complete views with camera interaction and report hardware/backend, first frame, frame count, elapsed time and limitations. Test row recovery, bounds and geometry on Canvas and WebGL.

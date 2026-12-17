@@ -65,7 +65,7 @@ for x, w, num, name, rows in [
     (48, 264, "01", "Planner", ["Evaluate design options", "Set scope and contracts"]),
     (360, 296, "02", "Analyst", ["Declare SQL and operators", "Retain row provenance"]),
     (704, 296, "03", "Visualization", ["Implement the chosen design", "Bind marks to original rows"]),
-    (1048, 264, "04", "Reviewer", ["Check design and SQL", "Read AST + browser checks"]),
+    (1048, 264, "04", "Reviewer", ["Check design and SQL", "Read three viewport checks"]),
 ]:
     box(x, 336, w, 140)
     mono(x + 20, 374, num)

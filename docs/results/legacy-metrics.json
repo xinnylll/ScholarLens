@@ -1,0 +1,851 @@
+{
+  "version": 1,
+  "browser": "159.0.8154.59",
+  "fingerprint": "8a3331f3bbca24b6",
+  "years": [
+    {
+      "width": 900,
+      "height": 560,
+      "marks": 6,
+      "visible": 6,
+      "bindings": [
+        {
+          "table": "collab_share",
+          "total": 6,
+          "covered": 6,
+          "excluded": 0,
+          "coverage": 1,
+          "accounted": 1
+        }
+      ],
+      "encodings": [
+        {
+          "table": "collab_share",
+          "channel": "y",
+          "field": "share_pct",
+          "distinct": 6,
+          "marks": 6,
+          "mode": "rank",
+          "rank": 1,
+          "ok": true
+        }
+      ],
+      "layout": {
+        "labels": 16,
+        "clipped": 0,
+        "low_contrast_on_white": 0,
+        "label_overlap": 0,
+        "overlapping_label_fraction": 0,
+        "domain": [
+          66,
+          72
+        ],
+        "domain_source": "visible ticks",
+        "truncated_axis": true,
+        "axis_annotation": false,
+        "zero_baseline": null,
+        "discrete_smoothing": true,
+        "overflow": 0,
+        "scroll": false,
+        "keyboard": 6,
+        "color_collision": 0,
+        "overdraw": 0,
+        "aspect_ratio": null,
+        "mean_slope_deg": 29.075645387022046
+      },
+      "network": null,
+      "issues": [
+        "discrete_smoothing",
+        "missing_interval",
+        "truncated_axis"
+      ],
+      "select": true,
+      "tooltip": true,
+      "keyboard_select": true,
+      "hit": {
+        "table": "collab_share",
+        "index": 1
+      },
+      "render_ms": 268.06
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "marks": 6,
+      "visible": 6,
+      "bindings": [
+        {
+          "table": "collab_share",
+          "total": 6,
+          "covered": 6,
+          "excluded": 0,
+          "coverage": 1,
+          "accounted": 1
+        }
+      ],
+      "encodings": [
+        {
+          "table": "collab_share",
+          "channel": "y",
+          "field": "share_pct",
+          "distinct": 6,
+          "marks": 6,
+          "mode": "rank",
+          "rank": 1,
+          "ok": true
+        }
+      ],
+      "layout": {
+        "labels": 16,
+        "clipped": 0,
+        "low_contrast_on_white": 0,
+        "label_overlap": 0,
+        "overlapping_label_fraction": 0,
+        "domain": [
+          66,
+          72
+        ],
+        "domain_source": "visible ticks",
+        "truncated_axis": true,
+        "axis_annotation": false,
+        "zero_baseline": null,
+        "discrete_smoothing": true,
+        "overflow": 0,
+        "scroll": false,
+        "keyboard": 6,
+        "color_collision": 0,
+        "overdraw": 0,
+        "aspect_ratio": null,
+        "mean_slope_deg": 66.9923007292185
+      },
+      "network": null,
+      "issues": [
+        "discrete_smoothing",
+        "missing_interval",
+        "truncated_axis"
+      ],
+      "select": true,
+      "tooltip": true,
+      "keyboard_select": true,
+      "hit": {
+        "table": "collab_share",
+        "index": 0
+      },
+      "render_ms": 85.15
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "marks": 6,
+      "visible": 6,
+      "bindings": [
+        {
+          "table": "collab_share",
+          "total": 6,
+          "covered": 6,
+          "excluded": 0,
+          "coverage": 1,
+          "accounted": 1
+        }
+      ],
+      "encodings": [
+        {
+          "table": "collab_share",
+          "channel": "y",
+          "field": "share_pct",
+          "distinct": 6,
+          "marks": 6,
+          "mode": "rank",
+          "rank": 1,
+          "ok": true
+        }
+      ],
+      "layout": {
+        "labels": 16,
+        "clipped": 0,
+        "low_contrast_on_white": 0,
+        "label_overlap": 0,
+        "overlapping_label_fraction": 0,
+        "domain": [
+          66,
+          72
+        ],
+        "domain_source": "visible ticks",
+        "truncated_axis": true,
+        "axis_annotation": false,
+        "zero_baseline": null,
+        "discrete_smoothing": true,
+        "overflow": 0,
+        "scroll": false,
+        "keyboard": 6,
+        "color_collision": 0,
+        "overdraw": 0,
+        "aspect_ratio": null,
+        "mean_slope_deg": 28.518023710787986
+      },
+      "network": null,
+      "issues": [
+        "discrete_smoothing",
+        "missing_interval",
+        "truncated_axis"
+      ],
+      "select": true,
+      "tooltip": true,
+      "keyboard_select": true,
+      "hit": {
+        "table": "collab_share",
+        "index": 0
+      },
+      "render_ms": 78.27
+    }
+  ],
+  "network": [
+    {
+      "width": 900,
+      "height": 560,
+      "marks": 146,
+      "visible": 146,
+      "bindings": [
+        {
+          "table": "top_authors",
+          "total": 42,
+          "covered": 42,
+          "excluded": 0,
+          "coverage": 1,
+          "accounted": 1
+        },
+        {
+          "table": "coauthor_links",
+          "total": 104,
+          "covered": 104,
+          "excluded": 0,
+          "coverage": 1,
+          "accounted": 1
+        }
+      ],
+      "encodings": [
+        {
+          "table": "coauthor_links",
+          "channel": "strokeWidth",
+          "field": "weight",
+          "distinct": 12,
+          "marks": 104,
+          "mode": "rank",
+          "rank": 1,
+          "ok": true
+        }
+      ],
+      "layout": {
+        "labels": 8,
+        "clipped": 0,
+        "low_contrast_on_white": 0,
+        "label_overlap": 0,
+        "overlapping_label_fraction": 0,
+        "domain": null,
+        "domain_source": null,
+        "truncated_axis": null,
+        "axis_annotation": false,
+        "zero_baseline": null,
+        "discrete_smoothing": null,
+        "overflow": 0,
+        "scroll": false,
+        "keyboard": 146,
+        "color_collision": 0,
+        "overdraw": 0,
+        "aspect_ratio": null,
+        "mean_slope_deg": null
+      },
+      "network": {
+        "limits": {
+          "sample_px": 2,
+          "grid_px": 8,
+          "angle_deg": 15,
+          "endpoint_px": 8,
+          "stroke_px": 1.5
+        },
+        "edge_coverage": 1,
+        "ink_ratio": null,
+        "weighted_ink_ratio": null,
+        "ambiguity": 0.0273626226084462,
+        "edge_crossings": 212,
+        "node_overlap": 0,
+        "baseline_id": null,
+        "ambiguous_length": 193.7795999557418,
+        "eligible_length": 7081.908877255303,
+        "ink_pixels": 11628,
+        "weighted_pixels": 15220,
+        "stress": 0.32726969832274244,
+        "minimum_angle_deg": 0.6686392965543426,
+        "node_edge_occlusion": 36,
+        "label_edge_occlusion": 49,
+        "label_node_occlusion": 13,
+        "possible_crossings": 4697,
+        "crossing_rate": 0.045135192676176286,
+        "edge_length_cv": 0.36626091279871115,
+        "detour": 1.000000000030123
+      },
+      "issues": [
+        "label_edge_occlusion",
+        "node_edge_occlusion"
+      ],
+      "select": true,
+      "tooltip": true,
+      "keyboard_select": true,
+      "hit": {
+        "table": "top_authors",
+        "index": 0
+      },
+      "render_ms": 117.71,
+      "edge_probe": {
+        "select": true,
+        "tooltip": true,
+        "keyboard_select": true,
+        "hit": {
+          "table": "coauthor_links",
+          "index": 0
+        }
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "marks": 146,
+      "visible": 146,
+      "bindings": [
+        {
+          "table": "top_authors",
+          "total": 42,
+          "covered": 42,
+          "excluded": 0,
+          "coverage": 1,
+          "accounted": 1
+        },
+        {
+          "table": "coauthor_links",
+          "total": 104,
+          "covered": 104,
+          "excluded": 0,
+          "coverage": 1,
+          "accounted": 1
+        }
+      ],
+      "encodings": [
+        {
+          "table": "coauthor_links",
+          "channel": "strokeWidth",
+          "field": "weight",
+          "distinct": 12,
+          "marks": 104,
+          "mode": "rank",
+          "rank": 1,
+          "ok": true
+        }
+      ],
+      "layout": {
+        "labels": 8,
+        "clipped": 0,
+        "low_contrast_on_white": 0,
+        "label_overlap": 1,
+        "overlapping_label_fraction": 0.25,
+        "domain": null,
+        "domain_source": null,
+        "truncated_axis": null,
+        "axis_annotation": false,
+        "zero_baseline": null,
+        "discrete_smoothing": null,
+        "overflow": 0,
+        "scroll": false,
+        "keyboard": 146,
+        "color_collision": 0,
+        "overdraw": 0,
+        "aspect_ratio": null,
+        "mean_slope_deg": null
+      },
+      "network": {
+        "limits": {
+          "sample_px": 2,
+          "grid_px": 8,
+          "angle_deg": 15,
+          "endpoint_px": 8,
+          "stroke_px": 1.5
+        },
+        "edge_coverage": 1,
+        "ink_ratio": null,
+        "weighted_ink_ratio": null,
+        "ambiguity": 0.036535062943190255,
+        "edge_crossings": 212,
+        "node_overlap": 16,
+        "baseline_id": null,
+        "ambiguous_length": 121.68299859950665,
+        "eligible_length": 3330.5813319308118,
+        "ink_pixels": 6139,
+        "weighted_pixels": 7850,
+        "stress": 0.3272696914164003,
+        "minimum_angle_deg": 0.6685170314597418,
+        "node_edge_occlusion": 60,
+        "label_edge_occlusion": 94,
+        "label_node_occlusion": 35,
+        "possible_crossings": 4697,
+        "crossing_rate": 0.045135192676176286,
+        "edge_length_cv": 0.3662609216144966,
+        "detour": 1.0000000000173928
+      },
+      "issues": [
+        "label_edge_occlusion",
+        "label_overlap",
+        "node_edge_occlusion",
+        "node_overlap"
+      ],
+      "select": true,
+      "tooltip": true,
+      "keyboard_select": true,
+      "hit": {
+        "table": "top_authors",
+        "index": 0
+      },
+      "render_ms": 111.01,
+      "edge_probe": {
+        "select": true,
+        "tooltip": true,
+        "keyboard_select": true,
+        "hit": {
+          "table": "coauthor_links",
+          "index": 3
+        }
+      }
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "marks": 146,
+      "visible": 146,
+      "bindings": [
+        {
+          "table": "top_authors",
+          "total": 42,
+          "covered": 42,
+          "excluded": 0,
+          "coverage": 1,
+          "accounted": 1
+        },
+        {
+          "table": "coauthor_links",
+          "total": 104,
+          "covered": 104,
+          "excluded": 0,
+          "coverage": 1,
+          "accounted": 1
+        }
+      ],
+      "encodings": [
+        {
+          "table": "coauthor_links",
+          "channel": "strokeWidth",
+          "field": "weight",
+          "distinct": 12,
+          "marks": 104,
+          "mode": "rank",
+          "rank": 1,
+          "ok": true
+        }
+      ],
+      "layout": {
+        "labels": 8,
+        "clipped": 0,
+        "low_contrast_on_white": 0,
+        "label_overlap": 0,
+        "overlapping_label_fraction": 0,
+        "domain": null,
+        "domain_source": null,
+        "truncated_axis": null,
+        "axis_annotation": false,
+        "zero_baseline": null,
+        "discrete_smoothing": null,
+        "overflow": 0,
+        "scroll": false,
+        "keyboard": 146,
+        "color_collision": 0,
+        "overdraw": 0,
+        "aspect_ratio": null,
+        "mean_slope_deg": null
+      },
+      "network": {
+        "limits": {
+          "sample_px": 2,
+          "grid_px": 8,
+          "angle_deg": 15,
+          "endpoint_px": 8,
+          "stroke_px": 1.5
+        },
+        "edge_coverage": 1,
+        "ink_ratio": null,
+        "weighted_ink_ratio": null,
+        "ambiguity": 0.014719723079115728,
+        "edge_crossings": 212,
+        "node_overlap": 0,
+        "baseline_id": null,
+        "ambiguous_length": 195.074591514172,
+        "eligible_length": 13252.5992823155,
+        "ink_pixels": 20869,
+        "weighted_pixels": 27681,
+        "stress": 0.3272696917991682,
+        "minimum_angle_deg": 0.6681905211100327,
+        "node_edge_occlusion": 22,
+        "label_edge_occlusion": 30,
+        "label_node_occlusion": 8,
+        "possible_crossings": 4697,
+        "crossing_rate": 0.045135192676176286,
+        "edge_length_cv": 0.3662609069879585,
+        "detour": 1.0000000000677118
+      },
+      "issues": [
+        "label_edge_occlusion",
+        "node_edge_occlusion"
+      ],
+      "select": true,
+      "tooltip": true,
+      "keyboard_select": true,
+      "hit": {
+        "table": "top_authors",
+        "index": 0
+      },
+      "render_ms": 109.44,
+      "edge_probe": {
+        "select": true,
+        "tooltip": true,
+        "keyboard_select": true,
+        "hit": {
+          "table": "coauthor_links",
+          "index": 0
+        }
+      }
+    }
+  ],
+  "bundle": [
+    {
+      "width": 900,
+      "height": 560,
+      "marks": 146,
+      "visible": 146,
+      "bindings": [
+        {
+          "table": "top_authors",
+          "total": 42,
+          "covered": 42,
+          "excluded": 0,
+          "coverage": 1,
+          "accounted": 1
+        },
+        {
+          "table": "coauthor_links",
+          "total": 104,
+          "covered": 104,
+          "excluded": 0,
+          "coverage": 1,
+          "accounted": 1
+        }
+      ],
+      "encodings": [
+        {
+          "table": "coauthor_links",
+          "channel": "strokeWidth",
+          "field": "weight",
+          "distinct": 12,
+          "marks": 104,
+          "mode": "rank",
+          "rank": 1,
+          "ok": true
+        }
+      ],
+      "layout": {
+        "labels": 42,
+        "clipped": 0,
+        "low_contrast_on_white": 0,
+        "label_overlap": 19,
+        "overlapping_label_fraction": 0.6904761904761905,
+        "domain": null,
+        "domain_source": null,
+        "truncated_axis": null,
+        "axis_annotation": false,
+        "zero_baseline": null,
+        "discrete_smoothing": null,
+        "overflow": 0,
+        "scroll": false,
+        "keyboard": 146,
+        "color_collision": 0,
+        "overdraw": 0.0136986301369863,
+        "aspect_ratio": null,
+        "mean_slope_deg": null
+      },
+      "network": {
+        "limits": {
+          "sample_px": 2,
+          "grid_px": 8,
+          "angle_deg": 15,
+          "endpoint_px": 8,
+          "stroke_px": 1.5
+        },
+        "edge_coverage": 1,
+        "ink_ratio": 2.608015135878913,
+        "weighted_ink_ratio": 2.2559789750328516,
+        "ambiguity": 0.3595964528565028,
+        "edge_crossings": 1368,
+        "node_overlap": 1,
+        "baseline_id": "network",
+        "ambiguous_length": 11934.616470699088,
+        "eligible_length": 33188.91600819434,
+        "ink_pixels": 30326,
+        "weighted_pixels": 34336,
+        "stress": 0.5079144592169754,
+        "minimum_angle_deg": 0.006176478511213648,
+        "node_edge_occlusion": 0,
+        "label_edge_occlusion": 0,
+        "label_node_occlusion": 32,
+        "possible_crossings": 4697,
+        "crossing_rate": 0.2912497338726847,
+        "edge_length_cv": 0.18367814230206256,
+        "detour": 2.583484630142297
+      },
+      "issues": [
+        "ambiguity",
+        "label_overlap",
+        "node_overlap",
+        "overdraw"
+      ],
+      "select": true,
+      "tooltip": true,
+      "keyboard_select": true,
+      "hit": {
+        "table": "top_authors",
+        "index": 0
+      },
+      "render_ms": 95.55,
+      "edge_probe": {
+        "select": true,
+        "tooltip": true,
+        "keyboard_select": true,
+        "hit": {
+          "table": "coauthor_links",
+          "index": 12
+        }
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "marks": 146,
+      "visible": 146,
+      "bindings": [
+        {
+          "table": "top_authors",
+          "total": 42,
+          "covered": 42,
+          "excluded": 0,
+          "coverage": 1,
+          "accounted": 1
+        },
+        {
+          "table": "coauthor_links",
+          "total": 104,
+          "covered": 104,
+          "excluded": 0,
+          "coverage": 1,
+          "accounted": 1
+        }
+      ],
+      "encodings": [
+        {
+          "table": "coauthor_links",
+          "channel": "strokeWidth",
+          "field": "weight",
+          "distinct": 12,
+          "marks": 104,
+          "mode": "rank",
+          "rank": 1,
+          "ok": true
+        }
+      ],
+      "layout": {
+        "labels": 42,
+        "clipped": 0,
+        "low_contrast_on_white": 0,
+        "label_overlap": 37,
+        "overlapping_label_fraction": 0.8809523809523809,
+        "domain": null,
+        "domain_source": null,
+        "truncated_axis": null,
+        "axis_annotation": false,
+        "zero_baseline": null,
+        "discrete_smoothing": null,
+        "overflow": 0,
+        "scroll": false,
+        "keyboard": 146,
+        "color_collision": 0,
+        "overdraw": 0.02054794520547945,
+        "aspect_ratio": null,
+        "mean_slope_deg": null
+      },
+      "network": {
+        "limits": {
+          "sample_px": 2,
+          "grid_px": 8,
+          "angle_deg": 15,
+          "endpoint_px": 8,
+          "stroke_px": 1.5
+        },
+        "edge_coverage": 1,
+        "ink_ratio": 2.245968398762013,
+        "weighted_ink_ratio": 1.9397452229299363,
+        "ambiguity": 0.5310151459466524,
+        "edge_crossings": 1368,
+        "node_overlap": 10,
+        "baseline_id": "network",
+        "ambiguous_length": 9759.622047057626,
+        "eligible_length": 18379.178299441784,
+        "ink_pixels": 13788,
+        "weighted_pixels": 15227,
+        "stress": 0.5079144597666968,
+        "minimum_angle_deg": 0.003952567188243349,
+        "node_edge_occlusion": 2,
+        "label_edge_occlusion": 0,
+        "label_node_occlusion": 36,
+        "possible_crossings": 4697,
+        "crossing_rate": 0.2912497338726847,
+        "edge_length_cv": 0.1841854877915289,
+        "detour": 2.579984896589232
+      },
+      "issues": [
+        "ambiguity",
+        "label_overlap",
+        "node_edge_occlusion",
+        "node_overlap",
+        "overdraw",
+        "edge_hit_miss"
+      ],
+      "select": true,
+      "tooltip": true,
+      "keyboard_select": true,
+      "hit": {
+        "table": "top_authors",
+        "index": 0
+      },
+      "render_ms": 95.46,
+      "edge_probe": {
+        "select": false,
+        "tooltip": true,
+        "keyboard_select": false,
+        "hit": {
+          "table": "coauthor_links",
+          "index": 9
+        }
+      }
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "marks": 146,
+      "visible": 146,
+      "bindings": [
+        {
+          "table": "top_authors",
+          "total": 42,
+          "covered": 42,
+          "excluded": 0,
+          "coverage": 1,
+          "accounted": 1
+        },
+        {
+          "table": "coauthor_links",
+          "total": 104,
+          "covered": 104,
+          "excluded": 0,
+          "coverage": 1,
+          "accounted": 1
+        }
+      ],
+      "encodings": [
+        {
+          "table": "coauthor_links",
+          "channel": "strokeWidth",
+          "field": "weight",
+          "distinct": 12,
+          "marks": 104,
+          "mode": "rank",
+          "rank": 1,
+          "ok": true
+        }
+      ],
+      "layout": {
+        "labels": 42,
+        "clipped": 0,
+        "low_contrast_on_white": 0,
+        "label_overlap": 3,
+        "overlapping_label_fraction": 0.14285714285714285,
+        "domain": null,
+        "domain_source": null,
+        "truncated_axis": null,
+        "axis_annotation": false,
+        "zero_baseline": null,
+        "discrete_smoothing": null,
+        "overflow": 0,
+        "scroll": false,
+        "keyboard": 146,
+        "color_collision": 0,
+        "overdraw": 0.0136986301369863,
+        "aspect_ratio": null,
+        "mean_slope_deg": null
+      },
+      "network": {
+        "limits": {
+          "sample_px": 2,
+          "grid_px": 8,
+          "angle_deg": 15,
+          "endpoint_px": 8,
+          "stroke_px": 1.5
+        },
+        "edge_coverage": 1,
+        "ink_ratio": 3.275336623700225,
+        "weighted_ink_ratio": 2.9349373216285537,
+        "ambiguity": 0.2315917280857422,
+        "edge_crossings": 1369,
+        "node_overlap": 0,
+        "baseline_id": "network",
+        "ambiguous_length": 14693.34425369576,
+        "eligible_length": 63445.03050754837,
+        "ink_pixels": 68353,
+        "weighted_pixels": 81242,
+        "stress": 0.5079144561652817,
+        "minimum_angle_deg": 0.0034859669310787476,
+        "node_edge_occlusion": 0,
+        "label_edge_occlusion": 0,
+        "label_node_occlusion": 31,
+        "possible_crossings": 4697,
+        "crossing_rate": 0.2914626357249308,
+        "edge_length_cv": 0.18322566462778073,
+        "detour": 2.5862854400846738
+      },
+      "issues": [
+        "label_overlap",
+        "overdraw",
+        "edge_hit_miss"
+      ],
+      "select": true,
+      "tooltip": true,
+      "keyboard_select": true,
+      "hit": {
+        "table": "top_authors",
+        "index": 0
+      },
+      "render_ms": 99.45,
+      "edge_probe": {
+        "select": false,
+        "tooltip": false,
+        "keyboard_select": false,
+        "hit": {
+          "table": "coauthor_links",
+          "index": 12
+        }
+      }
+    }
+  ]
+}

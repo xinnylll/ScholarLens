@@ -90,6 +90,8 @@ A [typed design record](engine/vis/ir.py) stores the chosen technique, alternati
 
 `prev_` tables hold the prior result. `picked_` tables hold selected rows. Identical content fingerprints enable shared highlighting. When a generated query references the selected table, changing the parent selection re-executes that SQL and checks the figure again. Other views cannot assume a valid mapping. New results are append-only in a local snapshot-specific SQLite history. The UI streams action summaries, keeps the last successful version on error and supports cancellation. Already-issued network calls can finish after cancellation.
 
+The [verifier](engine/verify/metrics/) reads browser marks, geometry and interaction at three viewports. It records critical faults and advisory diagnostics in the run. Use `npm run metrics` to reproduce the paired fault checks and archived path comparison. See [definitions and limitations](docs/evaluation.md#screen-space-verification).
+
 The browser isolation, SQL checks and timeouts reduce risk. This research prototype has no user authentication or OS-level isolation for arbitrary hostile code. Do not expose the server on a network. Automated checks do not establish scientific accuracy.
 
 ## Data and limits

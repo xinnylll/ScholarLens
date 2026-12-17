@@ -58,7 +58,7 @@ def reply(content, tokens=32):
     })
 
 
-def fake_browser(tables, code, *, design, tree=None):
+def fake_browser(tables, code, *, design, tree=None, network=None, reference=None):
     return {"visible": 1, "clipped": 0, "design": {"selected": design["selected"]}}
 
 

@@ -95,7 +95,8 @@ def rerun(child, base, selection, stop, notify):
     if child.get("vis_ir"):
         ir = compile_ir(child, child["candidates"], child.get("card"), rows,
                         child.get("operators", []), base["id"])
-    checks = preflight(rows, child["code"], design=design)
+    checks = preflight(rows, child["code"], design=design,
+                       network=ir["data_abstraction"].get("network") if ir else None)
     trace.append(dict(run_id=run_id, node="Verifier", checks=checks))
     event("Verifier", "Recomputed with selected records", child["title"], checks=checks)
     return dict(
