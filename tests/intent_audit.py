@@ -77,6 +77,8 @@ def yearly_reference(works):
     rate = Fraction(sum(r["success"] for r in rows), trials)
     residual = sum((r["year"]-average)*r["success"] for r in rows)
     variance = rate*(1-rate)*sum(r["total"]*(r["year"]-average)**2 for r in rows)
+    if not variance:
+        return rows, difference, dict(z=None, p_two_sided=None)
     z = float(residual)/math.sqrt(float(variance))
     return rows, difference, dict(z=z, p_two_sided=1-math.erf(abs(z)/math.sqrt(2)))
 
@@ -89,6 +91,19 @@ def read_labels(capture, expected_text, expected_marks):
     check(labels == expected_marks, "bound tooltip number or identity")
     check(capture["offline_keyboard"], "offline keyboard")
     return dict(labels=len(expected_text), tooltips=len(expected_marks))
+
+
+def check_review(text, diff, trend):
+    # Derive the expected relation independently from the original count intervals.
+    delta = diff["difference"]
+    a, b = diff["low95"], diff["high95"]
+    possible = ("区间整体低于零，首尾占比下降", "区间包含零，尚无法确定首尾变化的方向",
+                "区间整体高于零，首尾占比上升")
+    direction = int(a > 0) - int(b < 0)
+    check([s for s in possible if s in text] == [possible[direction + 1]], "endpoint conclusion")
+    check(f"{diff['last']} 年减 {diff['first']} 年为 {100*delta:+.2f} 个百分点" in text and
+          f"[{a*100:+.2f}, {b*100:+.2f}]" in text, "endpoint caption values")
+    check(("趋势检验不可计算" in text) == (trend["z"] is None), "undefined trend warning")
 
 
 def annual_audit(works, doc, capture):
@@ -136,11 +151,19 @@ def annual_audit(works, doc, capture):
     for table, expected in (("contrast", diff), ("trend", test)):
         check(len(tables[table]) == 1 and tables[table][0].keys() == expected.keys(), table + " schema")
         for column, value in expected.items():
-            near(tables[table][0][column], value, column)
-    check(diff["low95"] <= 0 <= diff["high95"], "claim that difference interval spans zero")
+            if value is None:
+                check(tables[table][0][column] is None, "undefined " + column)
+            else:
+                near(tables[table][0][column], value, column)
+    check_review(doc["caption"], diff, test)
     labels["difference"] = (f"首尾差 {signed(diff['difference'])} 个百分点  ·  95% 区间 "
                             f"[{signed(diff['low95'])}, {signed(diff['high95'])}]")
-    labels["trend"] = f"趋势检验  z = {test['z']:.3f}    双侧 p = {test['p_two_sided']:.4f}"
+    if test["z"] is None:
+        labels["trend"] = "趋势检验不可计算，观测结果无变异"
+    else:
+        p = test["p_two_sided"]
+        probability = "< 0.0001" if p < 0.0001 else f"= {p:.4f}"
+        labels["trend"] = f"趋势检验  z = {test['z']:.3f}    双侧 p {probability}"
     counts = read_labels(capture, labels, tips)
     series = capture["sequence"]
     check(len(series) == len(rows) and series[-1] == capture["selection"], "complete browser selection")
@@ -370,11 +393,18 @@ def audit(folder):
     graph = graph_reference(works, years)
     pairs = graph_audit(graph, first, displays[1], False)
     routed = graph_audit(graph, last, displays[2], True)
+    summary = f"{pairs['people']} 位作者，{pairs['pairs']} 对合作，{pairs['communities']} 个社区。"
+    check(first["caption"].startswith(summary) and last["caption"].startswith(summary), "network captions")
     layout = []
     for a,b in zip(first["checks"]["views"], last["checks"]["views"], strict=True):
         check((a["width"],a["height"]) == (b["width"],b["height"]), "comparable viewport")
         x,y=a["network"],b["network"]
         check(y["baseline_id"] == first["id"] and x["limits"] == y["limits"], "baseline provenance")
+        if not layout:
+            check(f"{a['width']} × {a['height']} 视口" in last["caption"] and
+                  f"交叉边对从 {x['edge_crossings']} 变为 {y['edge_crossings']}" in last["caption"] and
+                  f"节点与边遮挡从 {x['node_edge_occlusion']} 变为 {y['node_edge_occlusion']}" in last["caption"],
+                  "layout comparison caption")
         near(y["ink_ratio"],y["ink_pixels"]/x["ink_pixels"],"ink ratio")
         near(y["weighted_ink_ratio"],y["weighted_pixels"]/x["weighted_pixels"],"weighted ratio")
         for r in (x,y):

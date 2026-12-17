@@ -111,16 +111,44 @@ def planner(i):
 
 def scripted(i):
     code = (HERE / "renderers" / (RENDERERS[i] + ".js")).read_text("utf8")
-    review = dict(decision="pass", note="脚本化验收响应。几何和数值另由程序独立检查。",
-                  caption=[
-                      "首尾差的区间包含零。模型假定论文独立，机构信息缺失仍会影响结果。",
-                      "点选作者或关系查看原始论文。中介中心性描述网络位置，无法证明因果影响。",
-                      "沿用上一问的社区，滑动强度控件可比较路径。共享路径会增加逐边追踪的歧义。",
-                  ][i])
+    # The last response is resolved only when the Reviewer receives verified results.
+    review = dict(decision="pass", note="脚本化验收响应。几何和数值另由程序独立检查。")
     answers = [planner(i)]
     if i < 2:
         answers.append((ANNUAL, COHORT)[i])
     return [*answers, code, review]
+
+
+def contrast_caption(contrast, trend):
+    lo, hi = contrast["low95"], contrast["high95"]
+    conclusion = ("区间整体高于零，首尾占比上升" if lo > 0 else
+                  "区间整体低于零，首尾占比下降" if hi < 0 else
+                  "区间包含零，尚无法确定首尾变化的方向")
+    statistic = "趋势检验不可计算，观测结果无变异。" if trend["z"] is None else ""
+    return (f"{contrast['last']} 年减 {contrast['first']} 年为 "
+            f"{contrast['difference']*100:+.2f} 个百分点，95% 区间 "
+            f"[{lo*100:+.2f}, {hi*100:+.2f}]。{conclusion}。{statistic}"
+            "模型假定论文独立，机构信息缺失仍会影响结果。")
+
+
+def measured_caption(inputs, parent):
+    tables = inputs["tables"]
+    if "contrast" in tables:
+        return contrast_caption(tables["contrast"]["sample"][0], tables["trend"]["sample"][0])
+    counts = inputs["checks"]["byTable"]
+    groups = next(m["groups"] for m in inputs["measurements"] if m["op"] == "graph.louvain")
+    caption = f"{counts['people']} 位作者，{counts['ties']} 对合作，{groups} 个社区。"
+    if inputs["queries"]:
+        return caption + "中介中心性描述网络位置，无法证明因果影响。"
+    current = inputs["checks"]["views"][0]
+    before = next(v for v in parent["checks"]["views"]
+                  if (v["width"], v["height"]) == (current["width"], current["height"]))
+    a, b = before["network"], current["network"]
+    if b.get("baseline_id") != parent["id"] or any(v.get("edge_crossings") is None for v in (a, b)):
+        return caption + "两图缺少可直接比较的路径测量。"
+    return (caption + f"在 {current['width']} × {current['height']} 视口，"
+            f"交叉边对从 {a['edge_crossings']} 变为 {b['edge_crossings']}，"
+            f"节点与边遮挡从 {a['node_edge_occlusion']} 变为 {b['node_edge_occlusion']}。")
 
 
 def browser(folder, i):
@@ -143,6 +171,10 @@ def run_one(folder, i, parent, selection):
         if message is None:
             detail = next((e["detail"] for e in reversed(job.events) if e.get("stage")), "end of script")
             raise AssertionError("Unexpected repair in this mock fixture: " + detail)
+        if message is responses[-1]:
+            inputs = json.loads(kwargs["json"]["messages"][-1]["content"])
+            message["caption"] = measured_caption(inputs, parent)
+            (folder / f"q{i+1}.mock.json").write_text(dump(responses), "utf8")
         return reply(message, tokens=0)
 
     with patch("engine.agents.configuration", return_value=(

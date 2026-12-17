@@ -43,6 +43,8 @@ function render({container,tables,width,height,mark,d3}) {
  const summary='首尾差 '+signed(delta.difference)+' 个百分点  ·  95% 区间 ['+
    signed(delta.low95)+', '+signed(delta.high95)+']';
  text('difference',16,height-(compact?25:39),summary,small?12:14,ink,'start',650);
- text('trend',16,height-(compact?7:15),'趋势检验  z = '+trend.z.toFixed(3)+
-   '    双侧 p = '+trend.p_two_sided.toFixed(4),small?12:13,muted);
+ const result=trend.z==null?'趋势检验不可计算，观测结果无变异':
+   '趋势检验  z = '+trend.z.toFixed(3)+'    双侧 p '+
+   (trend.p_two_sided<0.0001?'< 0.0001':'= '+trend.p_two_sided.toFixed(4));
+ text('trend',16,height-(compact?7:15),result,small?12:13,muted);
 }

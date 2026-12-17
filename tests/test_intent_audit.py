@@ -1,7 +1,7 @@
 import unittest
 
-from tests.intent import QUESTIONS, planner, scripted
-from tests.intent_audit import read_labels, score_bounds, shortest_path_reference
+from tests.intent import QUESTIONS, contrast_caption, planner, scripted
+from tests.intent_audit import check_review, read_labels, score_bounds, shortest_path_reference, yearly_reference
 from engine.design import validate_plan
 
 
@@ -16,6 +16,24 @@ class IndependentAuditTests(unittest.TestCase):
         self.assertIn("picked_annual", scripted(1)[1]["queries"]["people"])
         self.assertNotIn("2019", scripted(1)[1]["queries"]["people"])
         self.assertEqual(len(scripted(2)), 3)
+
+    def test_incompatible_conclusions_cannot_pass(self):
+        previous = None
+        for start, end, expectation in ((40, 41, "包含零"), (11, 68, "占比上升"),
+                                        (68, 11, "占比下降"), (0, 0, "不可计算")):
+            works = []
+            for year, count in [(2019, start), (2024, end)]:
+                for i in range(80):
+                    orgs = [["I1"]] + ([["I2"]] if i < count else [])
+                    works.append([str(i), "", year, None, 0, "", [["A", "A", orgs]], []])
+            _, contrast, trend = yearly_reference(works)
+            text = contrast_caption(contrast, trend)
+            self.assertIn(expectation, text)
+            check_review(text, contrast, trend)
+            if previous is not None:
+                with self.assertRaisesRegex(ValueError, "endpoint"):
+                    check_review(previous, contrast, trend)
+            previous = text
 
     def test_midpoint_and_endpoints(self):
         lo, hi = score_bounds(5, 10)
