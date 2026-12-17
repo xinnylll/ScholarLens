@@ -19,3 +19,9 @@ The local API bounds compressed, expanded and parsed inputs. Keep the source row
 ## Precision follow-up
 
 A graph with zero-padded identifiers revealed a browser contract failure when floating-point summation produced an insignificant difference for two otherwise tied scores. Keep the unrounded analytical output. Add a derived display field at four decimal places, declare the transformation in lineage, and bind the mark channel to that field. Cover both identifier orders in the full browser check. Keep the strict verifier unchanged. Verify separate per-input presentation and numeric receipts even when a different file fails.
+
+## Local distribution
+
+Keep the verified figures in a separate offline index. Derive captions, counts, warnings and links from actual downloads, verify each input and output digest, and include only the declared samples, screenshots and source notes. The page may select an example, open the actual HTML and link to raw inputs and study records. It cannot analyze another file. Check every embedded figure and keyboard selection in a browser without connectivity.
+
+A separate loopback launcher opens the upload dialog with no provider enabled. Ship the audited data examples, the built client, the server and its pinned dependencies in a Windows x64 archive with an explicit file manifest. Isolate the interpreter, sanitize inherited provider settings, use an installed Chrome or Edge, and require a writable extraction directory. Abort packaging if hashes, license files or required runtime files are missing. Never package credentials, user history, previous test failures or a development environment. Verify the extracted app, including non-ASCII paths, with a clean PATH and a real browser on the host. Keep the existing source launchers available on all supported platforms.

@@ -14,7 +14,7 @@ Start the local app below. Open [Upload data](http://127.0.0.1:8765/?upload=1) o
 * **Source rows** shows original records. Select a mark, a legend group or drag from blank space. Use **Inspect** to see the contributing rows, or choose **Edit analysis** to recompute on that selection. Click an excluded count to inspect missing values directly.
 * **Compare** and **History** keep earlier versions in the browser session. **Export** offers a self-contained figure and an analysis record. **Upload data** lists temporary files and allows removal.
 
-Use `npm run check:uploads` to rerun the [cross-dataset checks](docs/file-verification.md) with the local Chrome installation. The generated input files, browser screenshots, interactive HTML, downloaded study records and numeric audit are in `.local/file-review/`. They are test outputs and never enter application retrieval.
+Use `npm run check:uploads` to rerun the [cross-dataset checks](docs/file-verification.md) with the local Chrome installation. The generated input files, browser screenshots, interactive HTML, downloaded study records and numeric audit are in `.local/file-review/`. They are test outputs and never enter application retrieval. After `npm run test:files` and `npm run check:uploads`, create an offline index in a new folder with `python -m scripts.file_gallery .local/examples --zip .local/examples.zip`. Extract the whole archive and open `index.html` to switch between the verified figures. Uploads of additional files require the local application.
 
 ## Run on Windows
 

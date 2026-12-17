@@ -149,3 +149,5 @@ Run `npm run test:files` after building. Playwright chooses actual CSV files, fo
 ### Cross-dataset verification
 
 Run `npm run check:uploads` after building. The command uses ports 18840–18848, separate server processes and fresh Chrome profiles. It writes to `.local/file-review` and invokes `python -m tests.file_audit`. The [verification note](file-verification.md) identifies public versus synthetic examples and the limits of numerical and browser checks. To diagnose one fixture, use `npm run check:uploads -- club`. A partial run is not a complete audit. Regenerate the full set before packaging.
+
+`python -m scripts.file_gallery .local/examples` checks the ten pairs of downloads and their input hashes and copies only listed fixtures, captures, notices and reports to a fresh folder. Run `node tests/file_gallery.mjs .local/examples` to test the file URL with network access disabled. It checks all ten source links and mark counts, all twenty desktop and mobile selections, the file download and the absence of application errors and external requests.

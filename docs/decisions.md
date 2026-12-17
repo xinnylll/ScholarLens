@@ -104,3 +104,13 @@ The work stays on `codex/scholarlens-p0`. Every numbered step is a separate comm
 **Decision and reason.** Isolate each dataset in a fresh loopback server, history and browser profile. Only an explicit follow-up shares the first profile. Record each failure separately and refuse to certify an incomplete run. Open each downloaded HTML offline and exercise keyboard selection. Recompute the downloaded JSON from original input files in a module with no engine imports. For the small graph, enumerate shortest paths for betweenness. Community reproducibility uses the same pinned NetworkX implementation on an independently reconstructed graph. Check negative controls by deliberately corrupting the result text and row references in memory.
 
 **Rollback.** Remove the standalone dataset generator, receipts test and independent checker. The application does not depend on their output.
+
+## Review-time files · offline examples
+
+**Question.** How can a reviewer examine the exact checked figures without access to the running server?
+
+**Options.** Export screenshots alone, build a separate static analysis application, or index the HTML downloads and attach their original inputs and numeric evidence.
+
+**Decision and reason.** Use a separate offline index. Point each item at the downloaded figure, retain its row counts and warnings, and verify the three digests against the audit before copying. Keep public examples and synthetic controls distinct. The index contains no computation engine or uploads. It cannot answer new questions.
+
+**Rollback.** Omit the index and share any individual self-contained HTML and the matching record. The upload application reads none of these files.

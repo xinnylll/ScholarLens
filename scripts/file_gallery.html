@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ScholarLens · File studies</title>
+<style>
+:root{font:15px/1.42 system-ui,-apple-system,sans-serif;color:#143450;background:#fff;--teal:#006e65;--line:#d7e4e9}
+*{box-sizing:border-box}body{margin:0;display:grid;grid-template-columns:284px 1fr;grid-template-rows:64px minmax(0,1fr);height:100dvh;min-height:610px}
+header{display:flex;align-items:center;gap:16px;grid-column:1/-1;border-bottom:1px solid var(--line);padding:0 26px}
+.logo{display:flex;gap:10px;align-items:center;font-size:21px;font-weight:730;letter-spacing:-.7px}
+h1{font-size:15px;font-weight:520;padding-left:16px;border-left:1px solid #cadbe2}
+#summary{margin-left:auto;color:#496478;font-size:13px}
+aside{background:#f4f8fa;border-right:1px solid var(--line);padding:10px 12px 20px;overflow:auto}
+h2{font-weight:680;font-size:11px;letter-spacing:1.4px;color:#4c687b;margin:17px 12px 10px;text-transform:uppercase}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button{display:flex;width:100%;align-items:baseline;gap:12px;background:none;border:1px solid transparent;text-align:left;border-radius:9px;padding:9px 10px;margin:2px 0}
+button:hover{background:#eaf2f5}
+button[aria-current=true]{color:#005e58;background:#dbf2ed;border-color:#bfdfd9}
+.num{font-size:12px;color:#526c80;font-variant-numeric:tabular-nums}
+button b{display:block;font-size:14px;font-weight:620}
+button small{color:#496478;font-size:12px;display:block;margin-top:2px}
+button[aria-current=true] small,button[aria-current=true] .num{color:#13675f}
+a{color:var(--teal);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #00766f;outline-offset:2px}
+.credits{margin:18px 12px 0;font-size:13px;display:flex;gap:18px}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.top,.bottom{padding:14px clamp(16px,4%,50px);display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px}
+.top{border-bottom:1px solid var(--line);min-height:74px}
+.into{flex:1;min-width:240px}
+#source{display:block;font-weight:670;font-size:16px;letter-spacing:-.2px}
+#meta,#note{font-size:13px;color:#466277;margin-top:3px}
+#expand{display:inline-flex;align-items:center;gap:10px;background:#007971;color:white;padding:9px 14px;text-decoration:none;border-radius:7px;font-size:14px;font-weight:600}
+#expand:hover{background:var(--teal)}
+iframe{flex:1;width:100%;min-height:320px;display:block;border:0}
+.bottom{border-top:1px solid var(--line);font-size:14px;padding-block:13px}
+#count{margin-right:auto;font-size:13px;color:#506778}
+#note{margin:0 clamp(16px,4%,50px) 12px;line-height:1.5}
+label,select{display:none}
+@media (max-width:850px){
+ body{display:flex;flex-direction:column;height:max(100dvh,685px)}
+ header{padding:0 14px;gap:10px;min-height:52px}
+ .logo{font-size:18px;gap:6px}.logo svg{width:26px}h1{font-size:14px;padding-left:10px}
+ aside{border-right:0;border-bottom:1px solid var(--line);padding:10px 14px;overflow:visible}
+ nav,.credits,#summary{display:none}
+ select{display:block;font-size:15px;font-weight:600;width:100%;border:1px solid #bdcfd8;background:#fff;border-radius:6px;padding:9px 7px}
+ main{flex:1}.top,.bottom{padding:10px 14px;gap:10px}.top{min-height:0}
+ .into{min-width:150px}
+ #source{font-size:14px}
+ #meta,#note,#count{font-size:12px}
+ #expand{padding:8px 10px;font-size:13px;gap:5px}
+ #note{margin:0 14px 10px}
+ #count{width:100%;margin:0}.bottom{gap:5px 14px}
+}
+</style>
+<header>
+  <div class="logo"><svg viewBox="0 0 34 34" width="33" height="33" aria-hidden="true">
+    <g fill="none" stroke-width="2.3"><ellipse cx="17" cy="17" rx="17" ry="8" transform="rotate(-45 17 17)" stroke="#008b7f"/>
+      <ellipse cx="17" cy="17" rx="17" ry="8" transform="rotate(45 17 17)" stroke="#163853"/></g>
+    <circle cx="17" cy="17" r="3.6" fill="#00a897"/><circle cx="29" cy="6" r="3.5" fill="#00a897" stroke="white"/>
+  </svg>ScholarLens</div>
+  <h1>File studies</h1>
+  <div id="summary"></div>
+</header>
+<aside>
+  <nav aria-label="File studies"></nav>
+  <select aria-label="Switch file study" id="picker"></select>
+  <div class="credits"><a href="sources.md" target="_blank" rel="noopener">Sources</a>
+  <a href="audit.json" target="_blank" rel="noopener">Audit log</a></div>
+</aside>
+<main>
+  <div class="top">
+    <div class="into" aria-live="polite"><span id="source"></span><div id="meta"></div></div>
+    <a id="expand" target="_blank" rel="noopener">Open figure <span aria-hidden="true">↗</span></a>
+  </div>
+  <iframe title="Offline figure" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+  <div id="note"></div>
+  <div class="bottom">
+    <span id="count"></span>
+    <a id="raw" download>Input file</a>
+    <a id="record" target="_blank" rel="noopener">Study JSON</a>
+    <a id="screen" target="_blank" rel="noopener">Screenshot</a>
+  </div>
+</main>
+<script>
+const receipts = /*RECEIPTS*/[]
+const $ = selector => document.querySelector(selector)
+const put = (id,text) => { $(id).textContent = text }
+const num = x => x.toLocaleString('en-US')
+const calls = receipts.reduce((n,e)=>n+e.calls,0)
+put('#summary', [new Set(receipts.map(e => e.input)).size+' datasets', receipts.length+' analyses', calls+' model calls'].join('   ·   '))
+const buttons = new Map()
+function select() {
+  const item = receipts.find(e => e.key === location.hash.slice(1)) || receipts[0]
+  for (const [key,b] of buttons) b.setAttribute('aria-current', String(item.key === key))
+  $('#picker').value = item.key
+  put('#source',item.source)
+  put('#meta',[item.how,item.input,item.sheet].filter(Boolean).join('  ·  '))
+  put('#note',[item.question ? 'Follow-up · '+item.question : '',item.warning,
+      'Hover or focus to inspect. Click or press Enter to select.'].filter(Boolean).join('  '))
+  put('#count',num(item.facts.used)+' of '+num(item.facts.scope)+' rows used  ·  '+num(item.marks)+' marks')
+  $('#expand').href=item.html
+  $('#raw').href='inputs/'+item.input
+  $('#record').href=item.data
+  $('#screen').href='screens/'+item.key+'.png'
+  $('iframe').title=item.label
+  $('iframe').src=item.html
+  document.title=item.label+' · ScholarLens'
+}
+let group=''
+for (const [i,entry] of receipts.entries()) {
+  const label = entry.kind === 'Synthetic' ? 'Synthetic controls' : 'Public datasets'
+  if (label !== group) {
+    group=label
+    const h=document.createElement('h2')
+    h.textContent=group
+    $('nav').append(h)
+    const opt=document.createElement('optgroup')
+    opt.label=group
+    $('#picker').append(opt)
+  }
+  const b=document.createElement('button')
+  b.innerHTML='<span class="num"></span><span><b></b><small></small></span>'
+  const n=String(i+1).padStart(2,'0')
+  b.querySelector('.num').textContent=n
+  b.querySelector('b').textContent=entry.label
+  const extension=entry.input.split('.').pop().toUpperCase()
+  b.querySelector('small').textContent=extension+'  ·  '+(entry.question ? 'Follow-up' : entry.how)
+  b.addEventListener('click',()=>location.hash=entry.key)
+  buttons.set(entry.key,b)
+  $('nav').append(b)
+  $('#picker').lastElementChild.append(new Option(n+'  '+entry.label+'  ·  '+extension,entry.key))
+}
+$('#picker').onchange=e=>location.hash=e.target.value
+window.addEventListener('hashchange',select)
+select()
+</script>
+</html>
