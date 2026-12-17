@@ -3,7 +3,7 @@ import { readFileSync, mkdirSync, copyFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
 import * as d3 from 'd3'
-const proof = 'evidence/screens'
+const proof = '.local/browser-proof'
 mkdirSync(proof, { recursive: true })
 async function save(p, n) {
   await shot(p, n)
@@ -211,3 +211,4 @@ await session(async (p) => {
   )
 })
 
+await import('./design_checks.mjs')

@@ -1,7 +1,39 @@
 export type Row = Record<string, string | number | null>
 export type Tables = Record<string, Row[]>
 export type Selection = Record<string, number[]>
-export type Step = { role: string; action: string; detail: string; seconds: number }
+export type Design = {
+  selected: string
+  rationale: string
+  options: { name: string; basis: string; rejection?: string }[]
+  primitives: string[]
+  marks: { table: string; tag: string; channels?: Record<string, string> }[]
+  hierarchy?: { table: string; field: string }
+}
+export type Step = {
+  role: string
+  action: string
+  detail: string
+  seconds: number
+  design?: Design
+  measurement?: { seed?: number; groups?: number; warning?: string; rows: number }
+  checks?: {
+    design?: {
+      coverage: { table: string; rows: number; tag: string }[]
+      calls: string[]
+      groups?: number
+      leaves?: number
+    }
+  }
+}
+export type Lineage = {
+  op: string
+  table: string
+  fields: string[]
+  source: string
+  edges?: string
+  context?: string
+  rows: { indexes: number[]; incident?: number[]; id?: number | string }[]
+}
 export type Brief = {
   id: string
   title: string
@@ -12,6 +44,10 @@ export type Brief = {
   fingerprint: string
 }
 export type Study = Brief & {
+  operators?: Record<string, string>[]
+  design?: Design
+  lineage?: Lineage[]
+  trace?: Record<string, unknown>[]
   displayRevision?: { id: string }
   question: string
   scope: string

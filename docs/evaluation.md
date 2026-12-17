@@ -2,6 +2,12 @@
 
 The saved outputs are a small, deliberately inspected case study. These are functional checks and independent reference calculations. They do not measure general model accuracy or human task speed.
 
+## Deterministic analysis checks
+
+Run `python -m unittest discover -s tests` and `node tests/browser.mjs` after building. The [operator tests](../tests/test_compute.py) check the Wilson and Newcombe endpoints, trend score and undefined outcomes. They enumerate simple paths on a small graph and check the 42-author fixture against independently computed all-pairs path counts. Group labels use sorted identifiers, NetworkX 3.5 and seed 42. Outcomes describe this graph only. Community assignments are algorithmic estimates.
+
+[Orchestration tests](../tests/test_workflow.py) inject provider replies, reject missing measurements, replay selection queries and check parent fingerprints. [Browser fixtures](../tests/design_probe.py) exercise real rendering with synthetic code. These are functional tests. They do not establish that a model autonomously chose the right technique. Earlier evidence below remains historical.
+
 ## What was exercised
 
 | Goal | Evidence | Observed result |

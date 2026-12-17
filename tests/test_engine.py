@@ -9,6 +9,20 @@ def setUpModule():
     prepare()
 
 
+def simple_plan():
+    return dict(
+        mode="query", scope="test", goal="test", title="unit", needs=[],
+        design=dict(
+            selected="Text", rationale="One aggregate value", primitives=[],
+            marks=[{"table": "out", "tag": "text"}],
+            options=[
+                {"name": "Text", "basis": "One value"},
+                {"name": "Table", "basis": "Could show exact numbers", "rejection": "Only one value"},
+            ],
+        ),
+    )
+
+
 class HarnessTests(unittest.TestCase):
     def test_sql_boundaries(self):
         for stmt in (
@@ -64,7 +78,7 @@ class HarnessTests(unittest.TestCase):
                 validate("function render(){" + body + "}")
 
     def test_repair_budget_with_injected_failure(self):
-        plan = {"mode": "query", "scope": "unit test", "goal": "unit", "title": "unit"}
+        plan = simple_plan()
         err = {"queries": {"out": "SELECT absent_field FROM papers"}, "method": "test"}
         a = Run("unit")
         with patch.object(a, "ask", side_effect=[plan, err, err, err]) as m, self.assertRaisesRegex(
@@ -80,7 +94,7 @@ class HarnessTests(unittest.TestCase):
             a,
             "ask",
             side_effect=[
-                dict(mode="query", scope="test", goal="test", title="unit"),
+                simple_plan(),
                 dict(queries={"out": "SELECT absent_field FROM papers"}, method="test"),
                 dict(queries={"out": "SELECT count(*) n FROM papers"}, method="test"),
                 "function render(){}",

@@ -1,7 +1,10 @@
+import { measureMarks, verifyDesign } from './verify-design.mjs'
 import { chromium } from 'playwright'
 const bytes = []
 for await (const b of process.stdin) bytes.push(b)
-const html = Buffer.concat(bytes).toString('utf8')
+const input = Buffer.concat(bytes).toString('utf8')
+const payload = input.startsWith('{') ? JSON.parse(input) : { html:input }
+const { html, design } = payload
 const errors = []
 let browser
 try {
@@ -29,8 +32,13 @@ try {
   await page.goto('http://127.0.0.1/preview')
   await page.evaluate((html) => {
     window.events = []
-    addEventListener('message', (e) => events.push(e.data.kind))
-    document.querySelector('iframe').srcdoc = html
+    const iframe = document.querySelector('iframe')
+    addEventListener('message', (e) => {
+      if (e.source !== iframe.contentWindow || e.data?.token !== '') return
+      events.push(e.data.kind)
+      if (e.data.kind === 'ready') window.audit = e.data.payload
+    })
+    iframe.srcdoc = html
   }, html)
   await page
     .waitForFunction(() => events.includes('ready') || events.includes('error'), null, {
@@ -80,6 +88,11 @@ try {
       labels: document.querySelectorAll('text').length,
     }
   })
+  if (design) {
+    const audit = await page.evaluate(() => window.audit)
+    const observed = await frame.evaluate(measureMarks, design.marks)
+    stats.design = verifyDesign(payload, audit, observed)
+  }
   const target = stats.targets[0]
   delete stats.targets
   if (target) {

@@ -62,9 +62,9 @@ arrow("M1000 368 H1048")
 arrow("M292 336 V292 H852 V336", True, True)
 text(386, 282, "Reuse unchanged rows", 17, teal, 600)
 for x, w, num, name, rows in [
-    (48, 264, "01", "Planner", ["Inspect fields and scope", "Ask, query or reuse"]),
-    (360, 296, "02", "Analyst", ["Generate SQL and joins", "Aggregate and retain IDs"]),
-    (704, 296, "03", "Visualization", ["Choose a library and layout", "Write a render function"]),
+    (48, 264, "01", "Planner", ["Evaluate design options", "Set scope and contracts"]),
+    (360, 296, "02", "Analyst", ["Declare SQL and operators", "Retain row provenance"]),
+    (704, 296, "03", "Visualization", ["Implement the chosen design", "Bind marks to original rows"]),
     (1048, 264, "04", "Reviewer", ["Check request and SQL", "Read browser tests"]),
 ]:
     box(x, 336, w, 140)
@@ -78,12 +78,12 @@ arrow("M916 512 V476", True, True)
 text(596, 536, "Up to two repair attempts", 16, teal, 600)
 for x, w, name, lines in [
     (48, 264, "OpenAlex snapshot", ["Schema, samples and", "publication metadata"]),
-    (360, 296, "Read-only SQLite", ["Bounded queries over source,", "prior and selected records"]),
+    (360, 296, "Analysis runtime", ["Read-only SQL and operators", "on source or selected rows"]),
     (
         704,
         296,
-        "Isolated browser frame",
-        ["Local D3 and Plot libraries", "Hover, click and geometry"],
+        "Verifier",
+        ["Observed calls and geometry", "Encodings and interactions"],
     ),
     (1048, 264, "Version store", ["Tables, code, events,", "parent ID and selection"]),
 ]:

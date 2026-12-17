@@ -47,14 +47,16 @@ Questions, sampled public rows, selected values, generated code and diagnostics 
 
 ![Architecture of the four roles and their shared tools](docs/architecture.svg)
 
-Four role-specific LLM calls share a bounded Python harness. They can use the same underlying model. The code in [engine/agents.py](engine/agents.py) defines role contracts, budgets, state, and handoffs. There is no chart-type switch. The recorded files are read by the history store and are never searched as solutions for new requests. Explicitly opening a study makes it the current parent, just as opening a previous live result does.
+The Python harness keeps four model roles and uses a deterministic verifier. The [versioned prompts](engine/prompts/) describe interfaces. Saved studies never enter candidate retrieval or become fallback answers.
 
-| Role | Inputs and decisions | What runs |
-| --- | --- | --- |
-| Planner | Current request, schema, counts, field samples, parent and selected row context | Clarify, query, or reuse unmodified tables |
-| Analyst | Scope, available fields, prior SQL and optional repair diagnostics | Generates ordered SELECT statements. SQLite executes them on local records and temporary result tables |
-| Visualization | Truncated samples in runtime format, sizes, objective and relevant prior code | Generates a JavaScript render function with access to D3, Observable Plot, SVG, HTML and two selection helpers |
-| Reviewer | Query results, generated source and Playwright diagnostics | Accept or request targeted regeneration. Up to two repair attempts are allowed |
+| Role | Responsibility |
+| --- | --- |
+| Planner | Set scope, choose query or reuse, compare two or three options, explain the decision and declare observable marks, channels and required computations. |
+| Analyst | Write bounded read-only SQL and declare operations from the [registry](engine/compute/). The harness computes Wilson intervals, Newcombe contrasts, Cochran–Armitage tests, connected components, seeded Louvain groups and normalized betweenness. |
+| Visualization | Implement the chosen contract. A new arrangement can use a previous computed partition as a hierarchy without changing the rows. |
+| Reviewer | Read the SQL, measured results, code and browser evidence. Accept or request a repair within the original budget. |
+
+**Activity** shows choices and runtime evidence. **Evidence** traces computed fields to source rows. **Code** shows operator declarations. Seed 42 applies to Louvain. Betweenness uses unweighted shortest paths. See [decisions](docs/decisions.md) for interpretation and limits. Old recordings predate these fields.
 
 [engine/data.py](engine/data.py) performs deterministic ingestion. The model chooses subsequent joins, filters, aggregations and data transformations. SQLite runs read-only with an authorizer, function allowlist, a five-second query budget, and output limits. No LLM-generated Python or shell commands execute.
 

@@ -1,7 +1,26 @@
 import React, { useState, useEffect } from 'react'
 import { Clipboard, Download, X, ExternalLink, Database, ArrowRight, History } from 'lucide-react'
 import { entries, get, label, saveFile } from './types'
-import type { Row, Step, Study, Info, Selection } from './types'
+import type { Row, Step, Study, Info, Selection, Design } from './types'
+function Decision({ design }: { design: Design }) {
+  return (
+    <div className="decision">
+      <strong>{design.selected}</strong>
+      <p>{design.rationale}</p>
+      <details>
+        <summary>Considered options ({design.options.length})</summary>
+        {design.options.map((item) => (
+          <div key={item.name}>
+            <b>{item.name}</b> · {item.name === design.selected ? 'Chosen' : 'Not chosen'}
+            <p>{item.basis}</p>
+            {item.rejection && <p>{item.rejection}</p>}
+          </div>
+        ))}
+      </details>
+    </div>
+  )
+}
+
 export function Activity({ steps }: { steps: Step[] }) {
   return (
     <div className="timeline">
@@ -11,7 +30,26 @@ export function Activity({ steps }: { steps: Step[] }) {
             {e.role} · {e.seconds}s
           </small>
           <strong>{e.action}</strong>
-          <p>{e.detail}</p>
+          {e.design ? <Decision design={e.design} /> : <p>{e.detail}</p>}
+          {e.measurement && (
+            <small>
+              {e.measurement.rows} rows
+              {e.measurement.seed != null && <> · Seed {e.measurement.seed}</>}
+              {e.measurement.groups != null && <> · {e.measurement.groups} groups</>}
+              {e.measurement.warning && <p>{e.measurement.warning}</p>}
+            </small>
+          )}
+          {e.checks?.design && (
+            <div className="observations">
+              {e.checks.design.coverage.map((c) => (
+                <div key={c.table}>{label(c.table)} · {c.rows} rows · {c.tag}</div>
+              ))}
+              {!!e.checks.design.calls.length && <div>Observed calls · {e.checks.design.calls.join(', ')}</div>}
+              {e.checks.design.groups != null && (
+                <div>Hierarchy · {e.checks.design.groups} groups · {e.checks.design.leaves} leaves</div>
+              )}
+            </div>
+          )}
         </article>
       ))}
     </div>
@@ -100,7 +138,14 @@ function Evidence({ stud, selection }: { stud: Study; selection: Selection }) {
   const rows = entries(selection, stud.tables),
     [papers, setPapers] = useState<Row[]>([]),
     [done, setDone] = useState(false)
-  const ids = Array.from(new Set(JSON.stringify(rows).match(/W[0-9]{5,}/g) || []))
+  const sources = (stud.lineage || []).flatMap((l) =>
+    (selection[l.table] || []).map((i) => ({ ...l, index: i, ref: l.rows[i] })),
+  )
+  const linkedRows = sources.flatMap(({ source, edges, ref }) => [
+    ...ref.indexes.map((i) => stud.tables[source][i]),
+    ...(edges ? (ref.incident || []).map((i) => stud.tables[edges][i]) : []),
+  ])
+  const ids = Array.from(new Set(JSON.stringify([...rows, ...linkedRows]).match(/W[0-9]{5,}/g) || []))
   useEffect(() => {
     setDone(false)
     setPapers([])
@@ -123,6 +168,21 @@ function Evidence({ stud, selection }: { stud: Study; selection: Selection }) {
           ))}
         </dl>
       ))}
+      {!!sources.length && (
+        <details className="lineage">
+          <summary>Calculation sources ({sources.length})</summary>
+          <p>Row numbers follow the Data panel and start at 1.</p>
+          {sources.slice(0, 50).map(({ op, table, source, edges, ref, context, index }) => (
+            <div key={table + op + index}>
+              <b>{op}</b> · {table} #{index + 1}
+              <p>Input · {source} · {ref.indexes.map((i) => i + 1).join(', ')}</p>
+              {edges && <p>Incident rows · {edges} · {ref.incident?.map((i) => i + 1).join(', ') || 'None'}</p>}
+              {context && <p>Calculation scope · {context}</p>}
+            </div>
+          ))}
+          {sources.length > 50 && <p>First 50 shown. Export the analysis for all sources.</p>}
+        </details>
+      )}
       <h3>Linked papers {done && ' · ' + papers.length}</h3>
       {done && !papers.length && (
         <p>
@@ -255,6 +315,12 @@ export function Inspect({
                 </p>
               )}
               <Activity steps={steps.length ? steps : stud?.history || []} />
+              {stud && !steps.length && !!stud.trace?.length && (
+                <details className="lineage">
+                  <summary>Execution trace</summary>
+                  <Code name="Run metadata" body={JSON.stringify(stud.trace, null, 2)} />
+                </details>
+              )}
               {stud && !steps.length && (
                 <Code name="Browser checks" body={JSON.stringify(stud.checks, null, 2)} />
               )}
@@ -312,6 +378,9 @@ export function Inspect({
               {Object.entries(stud.queries).map(([k, s]) => (
                 <Code key={k} name={k + ' · SQL'} body={s} />
               ))}
+              {!!stud.operators?.length && (
+                <Code name="Declared operators" body={JSON.stringify(stud.operators, null, 2)} />
+              )}
               <Code name="Visualization · JavaScript" body={stud.code} />
             </>
           )}

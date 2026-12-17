@@ -8,6 +8,8 @@ from mimetypes import guess_type
 from .data import ROOT, STATE, DB, prepare, context, query, checked_rows
 from .agents import Run, dump, configuration, preflight, fingerprint, Stopped
 from .frame import frame, offline
+from .compute import execute
+from .design import validate_inputs
 from .data import META
 
 STORE = STATE / ("history-" + META["sha256"][:14] + ".sqlite")
@@ -61,21 +63,44 @@ def rerun(child, base, selection, stop, notify):
         for k in selection
     ):
         raise ValueError("Select the original type of mark")
-    rows = query(child["queries"], base["tables"], selection, stop.is_set)
-    notify(
-        {
-            "role": "Analyst",
-            "action": "Replay recorded selection query",
-            "detail": "Original SQL with new selected rows",
-            "seconds": 0,
-        }
-    )
-    checks = preflight(rows, child["code"])
+    def check():
+        if stop.is_set():
+            raise Stopped("Run cancelled")
+
+    started = time.monotonic()
+    run_id = uuid.uuid4().hex[:16]
+    history = []
+    trace = []
+
+    def event(role, action, detail, **extra):
+        check()
+        entry = dict(role=role, action=action, detail=detail,
+                     seconds=round(time.monotonic() - started, 2), **extra)
+        history.append(entry)
+        notify(entry)
+
+    event("Analyst", "Replay recorded selection query", "Original SQL with new selected rows")
+    raw = query(child["queries"], base["tables"], selection, stop.is_set)
+    result = execute(raw, child.get("operators", []), check=check)
+    rows = result.tables
+    design = child.get("design")
+    if design:
+        validate_inputs(child, rows, result.lineage)
+        event("Planner", "Reuse selected design", design["rationale"], design=design)
+    for item in result.trace:
+        trace.append(dict(run_id=run_id, node="Operator", **item))
+        event("Analyst", item["op"], item["method"], measurement=item)
+    checks = preflight(rows, child["code"], design=design)
+    trace.append(dict(run_id=run_id, node="Verifier", checks=checks))
+    event("Verifier", "Recomputed with selected records", child["title"], checks=checks)
     return dict(
         child,
-        id=uuid.uuid4().hex[:16],
+        id=run_id,
         created=int(time.time()),
         tables=rows,
+        lineage=result.lineage,
+        measurements=result.trace,
+        trace=trace,
         checks=checks,
         selection=selection,
         title="Updated selection",
@@ -83,14 +108,7 @@ def rerun(child, base, selection, stop, notify):
         scope="Updated selection from " + base["title"],
         example=False,
         question="Update linked view",
-        history=[
-            {
-                "role": "Analyst",
-                "action": "Recomputed with selected records",
-                "detail": child["title"],
-                "seconds": 0,
-            }
-        ],
+        history=history,
         method="Reused the saved computation with the new selection.",
         fingerprint=fingerprint(rows),
         tokens=0,

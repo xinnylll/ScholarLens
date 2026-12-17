@@ -1,0 +1,11 @@
+# Implementation decisions
+
+The work stays on `codex/scholarlens-p0`. Every numbered step is a separate commit. Keep the original gallery, evidence and video files byte-for-byte. The public review site is outside this work.
+
+| Step and question | Options | Decision and reason | Rollback |
+| --- | --- | --- | --- |
+| 0 · Spend on real model calls? | Mock only / paid calls if configured | **Mock only**. Both alternatives appeared in the request, so the conservative choice is to avoid charges. No access to the hosted environment is needed. | A maintainer can explicitly start the separate live command later. |
+| 0 · Graph measurements | Custom routines / pinned graph library | NetworkX 3.5 with canonical ordered inputs and seed 42. Weight means tie strength for Louvain. Hops define betweenness, since using strength directly as distance would favor weak ties. Include isolates and report the seed, resolution, version and node population. | Revert this step's operator registration, integration and dependency pin together. Original recordings have no operator dependency. |
+| 0 · Where does row provenance live? | Append source arrays into SQL cells / separate per-row references | A sidecar maps each output index to contributing SQL rows. Graph nodes also reference incident edges and explicitly record whole-graph dependency. A reused grouping becomes a separate tree. Original row order and the comparison fingerprint stay intact. | Read only the original SQL tables in old records. Remove optional lineage and hierarchy fields with the operator changes. |
+| 0 · How to verify a design? | Accept the generated comment / check observable properties | Planner commits to alternatives and an observable contract. The verifier measures marks and encodings and observes declared calls and tree reads. These checks cannot establish algorithmic equivalence or subjective quality. | Keep v1 records on their original checks. Revert the v2 prompt and verifier together. |
+| 0 · Where to write tests' generated files? | Replace recorded evidence / local scratch | Redirect captures and regenerated HTML to ignored `.local` directories to protect research evidence. | Remove those local outputs without changing the tracked evidence. |

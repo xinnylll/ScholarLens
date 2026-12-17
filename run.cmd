@@ -7,7 +7,7 @@ if not exist ".venv\Scripts\python.exe" (
     python -m venv .venv || goto :failed
 )
 call ".venv\Scripts\activate.bat"
-python -c "import requests" >nul 2>&1
+python -c "import requests,networkx; assert networkx.__version__ == '3.5'" >nul 2>&1
 if errorlevel 1 (
     python -m pip install --disable-pip-version-check -r requirements.txt || goto :failed
 )

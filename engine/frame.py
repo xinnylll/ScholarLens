@@ -26,7 +26,34 @@ def validate(code):
         )
 
 
-def frame(v, token=""):
+# Only preflight instruments the supplied library functions. Never wrap or
+# modify the shared vendor bundles, and never change user-visible row order.
+PROBE = """
+function observe(lib, namespace, names, seen){
+ const proxy=Object.create(lib);
+ for(const name of names){
+  const [ns,k]=name.split('.');
+  if(ns!==namespace||!Object.hasOwn(lib,k)||typeof lib[k]!=='function')continue;
+  Object.defineProperty(proxy,k,{value:new Proxy(lib[k],{
+   apply(fn,receiver,args){seen.add(name);return Reflect.apply(fn,receiver,args)}
+  })});
+ }
+ return proxy;
+}
+function watchTree(tree,groups,leaves){
+ for(const group of tree?.children||[]){
+  const key=group.key;
+  Object.defineProperty(group,'key',{get(){groups.add(key);return key}});
+  for(const leaf of group.children){
+   const i=leaf.index;
+   Object.defineProperty(leaf,'index',{get(){leaves.add(i);return i}});
+  }
+ }
+}
+"""
+
+
+def frame(v, token="", *, probe=False):
     code = v["code"]
     validate(code)
     nonce = secrets.token_urlsafe(16)
@@ -56,7 +83,13 @@ const token="""
         + js(token)
         + """,source="""
         + js(v["tables"])
-        + """;
+        + ",tree="
+        + js(v.get("hierarchy"))
+        + ",required="
+        + js(v["design"]["primitives"] if probe else None)
+        + ";"
+        + (PROBE if probe else "")
+        + """
 const send=(kind,payload)=>{if(window!==parent)parent.postMessage({token,kind,payload},'*')};
 window.onerror=(m)=>{send('error',String(m).slice(0,220));};
 const chart=document.getElementById('chart'),tip=document.getElementById('tip');
@@ -110,8 +143,16 @@ function fitContent(){
 function draw(){
  if(cleanup instanceof Function)cleanup();rows=new WeakMap();chart.replaceChildren();tip.hidden=true;
  const tables=structuredClone(source);const width=innerWidth,height=innerHeight;
- cleanup=render({container:chart,tables,width,height,d3,Plot,mark,pick});paint();fitContent();
- send('ready',{marks:rows.size})
+ const hierarchy=structuredClone(tree);
+ const params={container:chart,tables,width,height,d3,Plot,mark,pick,hierarchy};
+ const calls=new Set(),groups=new Set(),leaves=new Set();
+ if(required){
+  params.d3=observe(d3,'d3',required,calls);
+  params.Plot=observe(Plot,'Plot',required,calls);
+  watchTree(hierarchy,groups,leaves);
+ }
+ cleanup=render(params);paint();fitContent();
+ send('ready',required?{calls:[...calls],groups:groups.size,leaves:leaves.size}:{});
 }
 addEventListener('message',e=>{if(e.source!==parent||e.data?.token!==token)return;
  if(e.data.kind==='reset'){chosen={};draw()}else if(e.data.kind==='highlight'){chosen=e.data.payload||{};paint()}});

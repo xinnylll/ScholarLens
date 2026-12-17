@@ -1,0 +1,158 @@
+"""Scripted provider replies test orchestration, not model quality."""
+
+import json
+import threading
+import unittest
+from copy import deepcopy
+from unittest.mock import Mock, patch
+
+from engine.agents import Run, Stopped, fingerprint
+from engine.data import prepare
+from engine.design import validate_plan
+from engine.server import rerun
+from tests.test_compute import GRAPH, PROPORTIONS
+
+
+def setUpModule():
+    prepare()
+
+
+def plan(selected, marks, needs, mode="query", **extra):
+    return dict(
+        title=selected, mode=mode, scope="Selected public articles", goal="Explore the data",
+        needs=needs, design=dict(
+            selected=selected, rationale="Keeps every year selectable and visible.",
+            options=[
+                dict(name=selected, basis="Provides individual marks", rejection=""),
+                dict(name="Compact list", basis="Exact values", rejection="Harder to see the ordering"),
+            ],
+            primitives=[], marks=marks, **extra,
+        ),
+    )
+
+
+ANNUAL = plan("Annual marks", [dict(table="counts", tag="circle", channels={"y": "rate"})],
+              ["intervals", "contrast", "trend"])
+ANALYSIS = dict(queries={"counts": "SELECT year AS t, SUM(institutions>=2) k, COUNT(*) n "
+                                  "FROM papers GROUP BY year ORDER BY year"},
+                method="All papers", operators=PROPORTIONS)
+RELATIONS = plan("Relationships", [
+    dict(table="points", tag="circle", channels={"fill": "community", "r": "betweenness"}),
+    dict(table="ties", tag="line"),
+], ["groups", "bridges", "connectivity"])
+RELATIONAL = dict(queries={
+    "points": "SELECT t AS id FROM picked_counts ORDER BY t",
+    "ties": "SELECT x.id a,y.id b,1 w FROM points x JOIN points y ON x.id+1=y.id ORDER BY x.id",
+}, method="Adjacent years form a path in this test fixture.", operators=GRAPH)
+TREE = plan("Grouped relationships", [
+    dict(table="points", tag="circle"), dict(table="ties", tag="path"),
+], ["groups"], mode="reuse", hierarchy=dict(table="points", field="community"))
+CODE = "function render(){}"
+REVIEW = dict(decision="pass", note="Fixture", caption="Test only")
+
+
+def reply(content, tokens=32):
+    text = content if isinstance(content, str) else json.dumps(content)
+    return Mock(status_code=200, json=lambda: {
+        "choices": [{"message": {"content": text}}], "usage": {"total_tokens": tokens},
+    })
+
+
+def fake_browser(tables, code, *, design, tree=None):
+    return {"visible": 1, "clipped": 0, "design": {"selected": design["selected"]}}
+
+
+class WorkflowTests(unittest.TestCase):
+    def setUp(self):
+        config = patch("engine.agents.configuration", return_value=(
+            dict(provider="mock", model="unit", live=True), "unit-only", "https://invalid.example/"
+        ))
+        config.start()
+        self.addCleanup(config.stop)
+
+    def invoke(self, steps, parent=None, selection=None):
+        answers = [reply(step) for step in steps]
+        with patch("engine.agents.requests.post", side_effect=answers) as http, patch(
+            "engine.agents.preflight", side_effect=fake_browser
+        ) as browser:
+            result = Run("How are these entities related?", parent, selection).run()
+        self.assertEqual(result["calls"], len(steps))
+        self.assertEqual(result["tokens"], len(steps) * 32)
+        self.assertEqual(len([x for x in result["trace"] if x.get("prompt_version")]), len(steps))
+        self.assertNotIn("unit-only", json.dumps(result))
+        return result, http, browser
+
+    def test_three_turns_and_linked_recomputation(self):
+        a, _, _ = self.invoke([ANNUAL, ANALYSIS, CODE, REVIEW])
+        self.assertEqual(len(a["tables"]["counts"]), 6)
+        b, http, _ = self.invoke([RELATIONS, RELATIONAL, CODE, REVIEW], a, {"counts": [0, 1, 2, 3]})
+        request = json.loads(http.call_args_list[2].kwargs["json"]["messages"][1]["content"])
+        self.assertEqual(request["objective"]["design"], RELATIONS["design"])
+        self.assertIn("betweenness", request["tables"]["points"][0])
+        self.assertEqual([x["seed"] for x in b["trace"] if x.get("op") == "graph.louvain"], [42])
+        self.assertTrue(any(e.get("design") == RELATIONS["design"] for e in b["history"]))
+        before = deepcopy(b)
+        with patch("engine.agents.execute", side_effect=AssertionError("should reuse")):
+            c, _, browser = self.invoke([TREE, CODE, REVIEW], b)
+        self.assertEqual(browser.call_args.kwargs["tree"], c["hierarchy"])
+        self.assertEqual(c["hierarchy"]["operator"], "graph.louvain")
+        self.assertEqual(c["fingerprint"], b["fingerprint"])
+        self.assertEqual(c["lineage"], b["lineage"])
+        self.assertEqual(b, before)
+        with patch("engine.server.preflight", side_effect=fake_browser), patch(
+            "engine.agents.requests.post", side_effect=AssertionError("must stay offline")
+        ):
+            changed = rerun(b, a, {"counts": [2, 3, 4]}, threading.Event(), lambda _: None)
+        self.assertEqual(changed["calls"], 0)
+        self.assertEqual(changed["tokens"], 0)
+        self.assertEqual([r["betweenness"] for r in changed["tables"]["points"]], [0, 1, 0])
+        self.assertEqual(changed["lineage"][1]["rows"][0]["id"], 2021)
+        self.assertEqual(changed["measurements"][1]["seed"], 42)
+        self.assertEqual(changed["fingerprint"], fingerprint(changed["tables"]))
+        self.assertNotEqual(changed["fingerprint"], b["fingerprint"])
+        self.assertEqual(b, before)
+
+    def test_sql_cannot_fabricate_scores(self):
+        a, _, _ = self.invoke([ANNUAL, ANALYSIS, CODE, REVIEW])
+        fake = deepcopy(RELATIONAL)
+        fake["operators"] = []
+        fake["queries"]["points"] = "SELECT t AS id, 1 community, 0 betweenness FROM picked_counts"
+        result, _, _ = self.invoke([RELATIONS, fake, RELATIONAL, CODE, REVIEW], a, {"counts":[0,1,2]})
+        errors = [e for e in result["trace"] if e["node"] == "Repair"]
+        self.assertEqual(errors[0]["stage"], "sql")
+        self.assertIn("Missing deterministic", errors[0]["error"])
+        self.assertEqual(result["tables"]["points"][1]["betweenness"], 1)
+
+    def test_repair_keeps_plan_and_does_not_recompute(self):
+        steps = [ANNUAL, ANALYSIS, CODE, CODE, REVIEW]
+        passed = fake_browser({}, CODE, design=ANNUAL["design"])
+        with patch("engine.agents.requests.post", side_effect=[reply(s) for s in steps]) as http, patch(
+            "engine.agents.preflight", side_effect=[RuntimeError("Design mismatch: missing rows"), passed]
+        ):
+            result = Run("Summarize change").run()
+        self.assertEqual(len(result["measurements"]), 3)
+        fix = json.loads(http.call_args_list[3].kwargs["json"]["messages"][1]["content"])
+        self.assertIn("missing rows", fix["repair"])
+        self.assertEqual(fix["objective"], ANNUAL)
+        self.assertEqual(result["calls"], 5)
+
+    def test_planner_rejects_incomplete_contract(self):
+        for field in ("options", "rationale", "selected", "primitives", "marks"):
+            bad = deepcopy(ANNUAL)
+            del bad["design"][field]
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                validate_plan(bad)
+        bad = deepcopy(ANNUAL)
+        bad["design"]["options"][1]["rejection"] = ""
+        with self.assertRaisesRegex(ValueError, "rejecting"):
+            validate_plan(bad)
+
+    def test_no_budget_increase(self):
+        for calls, tokens in ((9, 0), (0, 46000)):
+            job = Run("unit")
+            job.calls, job.tokens = calls, tokens
+            with patch("engine.agents.requests.post") as post, self.assertRaises(Stopped):
+                job.run()
+            post.assert_not_called()
+        with patch("engine.agents.requests.post", return_value=reply(ANNUAL, 46001)), self.assertRaises(Stopped):
+            Run("unit").run()

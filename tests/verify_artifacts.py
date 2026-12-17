@@ -13,7 +13,7 @@ for path, expected in manifest.items():
     if digest(file) != expected:
         assert digest(frozen / (file.name + ".before")) == expected
         print("Archived pre-polish source", path)
-out = Path("docs/interactive")
+out = Path(".local/verified-interactive")
 out.mkdir(exist_ok=True)
 for p in Path("evidence/gallery").glob("*.json"):
     d = json.loads(p.read_text("utf8"))

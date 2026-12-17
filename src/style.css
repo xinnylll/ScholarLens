@@ -924,3 +924,26 @@ dt {
   font-size: 14px;
   color: var(--slate);
 }
+
+.decision, .observations, .lineage {
+  background: #f3f8f8;
+  border: 1px solid #d6e6e5;
+  border-radius: 8px;
+  margin: 8px 0;
+  padding: 12px 14px;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.decision strong, .decision summary, .lineage summary {
+  color: #00695f;
+}
+.decision summary, .lineage summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.decision details > div, .lineage > div {
+  border-top: 1px solid #d6e6e5;
+  margin-top: 10px;
+  padding-top: 9px;
+}
