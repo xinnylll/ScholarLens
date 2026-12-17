@@ -7,7 +7,7 @@ from .frame import frame, validate
 from .chat import collect
 from .serialization import dump, fingerprint
 from .compute import catalog, execute, hierarchy
-from .design import validate_plan, validate_inputs
+from .design import mark_policy, validate_plan, validate_inputs
 from .vis.dependencies import available, required
 from .data import RELATIONS, TABLES, projections
 from .vis.profile import DataProfiler
@@ -39,6 +39,14 @@ PLAN = _prompt("planner")
 ANALYST = _prompt("analyst")
 VIS = _prompt("visualization")
 REVIEW = _prompt("reviewer")
+
+
+def renderer_policy():
+    """Use the same identifiers and DOM limits as the TypeScript checker."""
+    limits = json.loads((ROOT / "engine" / "renderer-policy.json").read_bytes())
+    return dict(**limits, tracked_as_calls=mark_policy()["tracked_as_calls"],
+                mark_events=dict(click="host row selection", bubbles=False,
+                                 separate_controls="pick(table, indices)"))
 
 
 def repair_context(program, feedback):
@@ -173,7 +181,7 @@ class Run:
         return json.loads(raw)
 
     def plan(self, context, cards, libraries):
-        request = {**context, "reserved_source_names": TABLES}
+        request = {**context, "reserved_source_names": TABLES, "mark_policy": mark_policy()}
         for correction in range(2):
             proposal = self.ask("Planner", PLAN, request)
             try:
@@ -312,6 +320,7 @@ class Run:
                 data = {
                     "request": self.question,
                     "objective": plan,
+                    "renderer_policy": renderer_policy(),
                     "vis_ir": ir,
                     "technique": card,
                     "libraries": {k: libraries[k] for k in packages},
@@ -330,7 +339,12 @@ class Run:
                 if old and attempt == 1:
                     data.update(repair_context(old, feedback))
                 if reuse and not old:
-                    data["priorCode"] = prev["code"][:11000]
+                    # Preserve short parent programs. A clipped source can omit the
+                    # interaction logic and conflict with a newly chosen design.
+                    if len(prev["code"]) <= 3800:
+                        data["priorCode"] = prev["code"]
+                    else:
+                        data["priorMarks"] = (prev.get("design") or {}).get("marks", [])
                 code = self.ask("Visualization", VIS, data, True)
                 if os.getenv("SL_TRACE"):
                     (STATE / "latest.js").write_text(code, encoding="utf8")

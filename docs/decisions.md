@@ -288,3 +288,13 @@ Use a two-stage prepare and publish protocol. The page passes structured data to
 **Choice and reason.** Give the Analyst the function allowlist and the non-recursive query contract before it writes SQL. Report a fixed reason for a denied recursive step, function, read or operation on repair. Keep the same callback decisions, time, row and memory limits. Do not export rejected statements or change the question.
 
 **Rollback.** Remove the capability field and reattach the original authorizer directly. Accepted records have no dependency on future database settings.
+
+## Expose the renderer contract before generation
+
+**Problem.** One follow-up declared a call that the library proxy could not observe. The independent question needed corrections for a channel, `ownerDocument` and `open`. The latter run reached 46,278 reported tokens with its final response, 278 above the application limit.
+
+**Options.** Keep correcting each violation, relax the limits, or share the existing constraints before generation.
+
+**Choice and reason.** Keep the same parser and budget. Send the Planner the existing tag and channel sets and the shape of observable calls. Give Visualization the same identifier and element creation lists as the TypeScript parser, together with the mark click contract. Keep short parent programs whole on a revision. For longer ones pass the parent mark contract and algorithm description, avoiding a partial program that can omit interaction logic and bias the new layout. A separate control can use `pick`. A registered click already selects a row and stops propagation. The browser reports the measured box and plot dimensions once per failing size and collapses duplicate contract messages to fit the diagnostic limit. No technique or study answer is encoded. Preserve earlier versions by commit and prompt digest.
+
+**Rollback.** Restore the two lists in `scripts/js-policy.mjs` from `0b50309` and restore that revision’s generation payloads. Existing programs and their selection handlers are unchanged.

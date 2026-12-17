@@ -18,7 +18,7 @@ The public page replays a recorded `gpt-6.2-sol` session. Select a mark to inspe
 | --- | --- |
 | [Planner](engine/prompts/planner.v4.md) | The data profile narrows the [technique cards](engine/vis/techniques/). The Planner compares alternatives and declares the encodings, measures and interactions. |
 | [Analyst](engine/prompts/analyst.v4.md) | Read-only SQL selects the data. The host runs [statistical and graph operators](engine/compute/) with row-level provenance. |
-| [Visualization](engine/prompts/visualization.v4.md) | The model generates JavaScript for the selected design. A [syntax policy](scripts/js-policy.mjs) checks it before isolated execution. |
+| [Visualization](engine/prompts/visualization.v4.md) | The model generates JavaScript for the selected design. The agent and [syntax checker](scripts/js-policy.mjs) share the [renderer restrictions](engine/renderer-policy.json). |
 | [Verifier](scripts/preflight.mjs) and [Reviewer](engine/prompts/reviewer.v4.md) | Chrome checks marks, encodings, interactions and layout at three sizes. An undersized dominant component can trigger a new rendering. The Reviewer can request a repair. |
 | [Follow-up](engine/agents.py) | Selected row indices constrain new queries. A layout-only change reuses the prior tables. |
 

@@ -2,6 +2,8 @@
 
 The saved outputs are a small, deliberately inspected case study. These are functional checks and independent reference calculations. They do not measure general model accuracy or human task speed.
 
+[Workflow tests](../tests/test_workflow.py) check that the correct agent receives each mark, query and renderer capability. [Syntax tests](../tests/ast.mjs) exercise every identifier in the shared policy, the local document methods, the original 30 rejection cases and seven earlier renderers.
+
 ## Recorded agent study, 18 December 2026
 
 [Open the public session](https://xinnylll.github.io/ScholarLens/) or read the [three questions, results and attempt ledger](live-study.md). The v3 prompts, retrieved techniques, SQL, deterministic operators, generated code and repairs were exercised with a real provider. The three accepted results came from multiple revisions. Of 27 provider requests, 25 returned HTTP 200 and two returned HTTP 500. The gateway reported 169,942 tokens. No monetary amount was available. Both failures have unknown usage.

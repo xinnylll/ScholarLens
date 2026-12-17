@@ -11,6 +11,13 @@ TAGS = {"circle", "rect", "line", "path", "ellipse", "text", "polygon", "polylin
 CHANNELS = {"fill", "stroke", "strokeWidth", "opacity", "r", "x", "y", "width", "height"}
 
 
+def mark_policy():
+    """Describe only the channels and direct primitive calls that can be checked."""
+    return dict(tags=sorted(TAGS), channel_keys=sorted(CHANNELS),
+                observable_primitives=["Alias()", "new Alias()", "Alias.method()"],
+                tracked_as_calls=dict(nested_methods=False, passing_a_reference=False))
+
+
 def _text(value):
     return isinstance(value, str) and 0 < len(value.strip()) <= 1000
 

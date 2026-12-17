@@ -24,6 +24,12 @@ for (const src of ['function render(', 'function render(){}; run()', 'function r
   assert.throws(()=>validateRenderer(src))
 validateRenderer('function render({tables}){ for(let i=0;i<tables.rows.length;i++) { const p=tables.rows[i] } }')
 validateRenderer('function render(){/* fetch document */ const label="window" }')
+const policy=JSON.parse(readFileSync('engine/renderer-policy.json','utf8'))
+for(const name of policy.avoid_identifiers_and_members)
+  assert.throws(()=>validateRenderer('function render(){const '+name+'=true}'),Error,name)
+for(const method of policy.allowed_document_methods)
+  validateRenderer('function render(){document.'+method+'("span")}')
+assert.throws(()=>validateRenderer('function render(){document.querySelector("span")}'))
 assert.throws(() => validateRenderer([
   'function render({tables}) {',
   '  const items=tables.data',

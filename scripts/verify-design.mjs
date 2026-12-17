@@ -66,7 +66,7 @@ function verifyChannel(marks, rows, channel, field, scale) {
 export function verifyDesign({design, tables, hierarchy}, audit, observed) {
   requireEvidence(audit && Array.isArray(audit.calls), 'browser observations missing')
   for (const api of design.primitives) {
-    requireEvidence(audit.calls.includes(api), api + ' was not called')
+    requireEvidence(audit.calls.includes(api), api + ' was not called. Invoke it directly. Reading a reference or calling a nested method does not count.')
   }
   const coverage = []
   for (const contract of design.marks) {

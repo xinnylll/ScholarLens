@@ -107,6 +107,23 @@ class WorkflowTests(unittest.TestCase):
         self.assertNotIn("private_marker", json.dumps(result))
         self.assertEqual(result["queries"], ANALYSIS["queries"])
 
+    def test_binding_and_renderer_policy_reach_only_the_roles_that_need_them(self):
+        from engine.design import TAGS, CHANNELS
+        _, http, _ = self.invoke([ANNUAL, ANALYSIS, CODE, REVIEW])
+        planner, analyst, renderer, reviewer = [
+            json.loads(c.kwargs["json"]["messages"][1]["content"]) for c in http.call_args_list
+        ]
+        marks = planner["mark_policy"]
+        self.assertEqual(marks["channel_keys"], sorted(CHANNELS))
+        self.assertEqual(marks["tags"], sorted(TAGS))
+        self.assertNotIn("mark_policy", analyst)
+        rules = renderer["renderer_policy"]
+        self.assertEqual(marks["tracked_as_calls"], rules["tracked_as_calls"])
+        self.assertFalse(rules["mark_events"]["bubbles"])
+        self.assertTrue({"open","ownerDocument","fetch"} <= set(rules["avoid_identifiers_and_members"]))
+        self.assertIn("createElementNS", rules["allowed_document_methods"])
+        self.assertNotIn("renderer_policy", reviewer)
+
     def test_reviewer_receives_the_same_source_constraints_as_the_analyst(self):
         _, http, _ = self.invoke([ANNUAL, ANALYSIS, CODE, REVIEW])
         payloads = [json.loads(c.kwargs["json"]["messages"][1]["content"]) for c in http.call_args_list]
@@ -125,7 +142,15 @@ class WorkflowTests(unittest.TestCase):
         self.assertTrue(any(e.get("design") == RELATIONS["design"] for e in b["history"]))
         before = deepcopy(b)
         with patch("engine.agents.execute", side_effect=AssertionError("should reuse")):
-            c, _, browser = self.invoke([TREE, CODE, REVIEW], b)
+            c, changes, browser = self.invoke([TREE, CODE, REVIEW], b)
+        data = json.loads(changes.call_args_list[1].kwargs["json"]["messages"][1]["content"])
+        self.assertEqual(data["priorCode"], b["code"])
+        long_program = dict(b, code=CODE + " " * 11000)
+        _, changes, _ = self.invoke([TREE, CODE, REVIEW], long_program)
+        data = json.loads(changes.call_args_list[1].kwargs["json"]["messages"][1]["content"])
+        self.assertNotIn("priorCode", data)
+        self.assertEqual(data["priorMarks"], b["design"]["marks"])
+        self.assertEqual(data["objective"]["design"], TREE["design"])
         self.assertEqual(browser.call_args.kwargs["tree"], c["hierarchy"])
         self.assertEqual(c["hierarchy"]["operator"], "graph.louvain")
         self.assertEqual(c["fingerprint"], b["fingerprint"])

@@ -3,18 +3,11 @@
 import ts from 'typescript'
 import { readFileSync } from 'node:fs'
 
-const forbidden = new Set([
-  'globalThis','self','window','global','top','parent','opener','frames','location','history',
-  'fetch','XMLHttpRequest','WebSocket','EventSource','WebTransport','navigator','sendBeacon',
-  'localStorage','sessionStorage','indexedDB','caches','cookie','postMessage','BroadcastChannel',
-  'Worker','SharedWorker','serviceWorker','MessageChannel','importScripts','eval','Function',
-  'constructor','prototype','__proto__','__defineGetter__','__defineSetter__','Reflect','Proxy',
-  'defaultView','ownerDocument','contentWindow','contentDocument','documentElement','write','writeln',
-  'innerHTML','outerHTML','insertAdjacentHTML','srcdoc','requestAnimationFrame','queueMicrotask',
-  'setTimeout','setInterval','alert','prompt','confirm','open','require','process','module',
-  'getPrototypeOf','setPrototypeOf','getOwnPropertyDescriptor','getOwnPropertyDescriptors',
-  'WebAssembly','arguments','callee','caller',
-])
+const policy = JSON.parse(readFileSync(new URL('../engine/renderer-policy.json',import.meta.url),'utf8'))
+if (!Array.isArray(policy.avoid_identifiers_and_members) || !policy.avoid_identifiers_and_members.length ||
+    !Array.isArray(policy.allowed_document_methods) || !policy.allowed_document_methods.length)
+  throw Error('Invalid renderer policy')
+const forbidden = new Set(policy.avoid_identifiers_and_members)
 const K = ts.SyntaxKind
 function literal(node) {
   if (ts.isStringLiteralLike(node)) return node.text
@@ -91,7 +84,7 @@ export function validateRenderer(code) {
         (ts.isPropertyAccessExpression(p) || ts.isPropertyAssignment(p)) && p.name === node
       if (forbidden.has(name) && !localProperty) reject('Unsupported capability ' + name)
       if (name === 'document' && !(ts.isPropertyAccessExpression(p) && p.expression === node &&
-          ['createElement','createElementNS','createTextNode','createDocumentFragment'].includes(p.name.text)))
+          policy.allowed_document_methods.includes(p.name.text)))
         reject('Use only local element creation')
       if (name === 'render' && p !== entry) reject('Recursive render reference')
     }

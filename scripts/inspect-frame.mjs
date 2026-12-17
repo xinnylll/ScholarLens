@@ -122,9 +122,11 @@ export function repairFeedback(view, input) {
   if(view.layout.clipped>Math.max(5,view.layout.labels*.25))problems.push('clipped labels')
   if (input.design && input.network) {
     const c=view.network?.component
-    if(view.issues.includes('small_component'))
-      problems.push('main component '+(c.share*100).toFixed(1)+'% of SVG, need ≥'+
-        Math.round(c.threshold*100)+'%. Fit it separately, pack small parts compactly')
+    if(view.issues.includes('small_component')) {
+      const size=([l,t,r,b])=>Math.round(r-l)+'×'+Math.round(b-t)
+      problems.push('main component '+size(c.bounds)+' / SVG '+size(c.plot)+' ('+(c.share*100).toFixed(1)+
+        '%, need ≥'+Math.round(c.threshold*100)+'%). Fit both dimensions after controls')
+    }
     if(view.issues.includes('missing_direct_names'))
       problems.push('place at least two full entity labels on the plot')
     if(view.issues.includes('horizontal_scroll'))
@@ -146,7 +148,7 @@ export async function inspect(browser,input,options={}) {
     const flags=[]
     for(const v of views) {
       if(!input.design && v!==primary)continue
-      if(v.reason) flags.push(v.reason)
+      if(v.reason && !flags.includes(v.reason)) flags.push(v.reason)
       const failures=repairFeedback(v,input)
       if(failures.length)flags.push(v.width+'×'+v.height+' '+failures.join(', '))
     }
