@@ -35,3 +35,7 @@ Independently stress the local planner with the same values across formats and o
 ## Comparing an edit in the review distribution
 
 Pair the original HTML downloads from the same question over two same-name CSVs. Verify source, record and HTML digests, the exact changed cell, aggregation, membership and signed differences from independently read data. Refuse inconsistent outputs. Link from the separate file index and include the same checked content in an optional Windows release folder. Make the provider-free entry point available from the existing source launchers. Test the index, source table, internal navigation and selection with browser networking disabled on desktop and narrow layouts. Run the packaged uploads again using the final source.
+
+## File-size boundary checks
+
+Generate one 50,000 × 5 test table directly in the browser driver. Independently map every row to the expected monthly total. Exercise a real selection and verify the leading-zero identifier in the source viewer. Check three independent refusals for one extra row, two extra cells and one extra byte. Require the expected small HTTP errors only during those deliberate tests. Reopen the accepted study and compare all membership indexes after the errors.

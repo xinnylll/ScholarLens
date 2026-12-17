@@ -90,3 +90,9 @@ python -m tests.portable .local/review-bundle.zip
 Open the extracted `index.html` or the Windows package's `Examples/index.html`. Select **One-cell test** to inspect the source row and both monthly sums. Each plot preserves its own axis from the download. Compare numbers above each figure. The example page uses no server or network. For a new calculation, open **Start ScholarLens.cmd**, then drop a table into the upload dialog.
 
 The same provider-free launcher is available from source through `sh run.sh review` on macOS/Linux and `.\run.cmd review` on Windows. Both support a second argument `--check`. These source commands need a supported Python, Node, npm and a local Chrome installation. Initial dependency setup uses PyPI and npm.
+
+## Input boundaries
+
+`node tests/file_capacity.mjs` generates an additional synthetic file in memory with 50,000 entries, five fields and 250,000 cells. The browser checks 12 monthly sums and all 50,000 contributor indexes. The first total is 454,203 and the last is 537,711, a change of +83,508. The first source identifier is displayed as 0000000. The first group can be selected and opened in the source viewer.
+
+Separate probes submit 50,001 rows with one field and 41,667 rows with six fields (250,002 cells). Both receive a 400 response and guidance to use a smaller table. A file one byte over 8 MiB is refused before the upload request. The valid study remains accessible, including its original source memberships after a refresh. These tests verify admission limits for the selected CSVs. They do not guarantee that every file within those limits can be rendered.

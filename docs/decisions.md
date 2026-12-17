@@ -164,3 +164,13 @@ The work stays on `codex/scholarlens-p0`. Every numbered step is a separate comm
 **Decision and reason.** Keep the original figures. Verify each input, record and HTML hash and recalculate monthly sums with decimal arithmetic from the corresponding CSV. Require identical questions and settings, the same header and row count, one changed measure and opposite signed changes before packaging this control. A source table marks the edited cell. Independent figures retain their own scales. Exact totals are printed immediately above the figures.
 
 **Rollback.** Create the index without `--with-pair` and omit `--examples` on the Windows archive. No production analysis depends on these fixtures.
+
+## Checking upload limits
+
+**Question.** The initial boundary probe saw the correct refusal in the UI, then failed because the generic success-only fixture treats every browser console error as unexpected. How can a refusal be verified without obscuring errors?
+
+**Options.** Suppress errors globally, skip invalid inputs or write a dedicated failure-path test.
+
+**Decision and reason.** Isolate the capacity check. Require the successful upload followed by exactly two 400 responses from the file endpoint and the corresponding UI message. Only allow matching Chromium resource messages from that endpoint during the deliberate overflow phase. Reject other failures. Ensure an excessive byte count never leaves the picker and verify the previous study and row mapping on reload.
+
+**Rollback.** Remove the optional check. General success tests retain their existing zero-error assertions.
