@@ -2,7 +2,7 @@
 # Local launcher for macOS and Linux. Use the installed browser (SL_BROWSER).
 set -eu
 cd "$(dirname "$0")"
-case "${1:-start}" in start|test) ;; *) echo "Usage: ./run.sh [start|test]" >&2; exit 2 ;; esac
+case "${1:-start}" in start|review|test) ;; *) echo "Usage: ./run.sh [start|review|test]" >&2; exit 2 ;; esac
 for tool in python3 node npm; do
     command -v "$tool" >/dev/null || { echo "Missing $tool on PATH" >&2; exit 1; }
 done
@@ -17,6 +17,12 @@ if [ ! -x node_modules/.bin/vite ] || [ ! -f node_modules/.package-lock.json ] |
     npm ci --ignore-scripts --include=dev --no-audit --no-fund --registry=https://registry.npmjs.org
 fi
 npm run build
+if [ "${1:-start}" = review ]; then
+    if [ "${2:-}" = --check ]; then
+        exec python -X utf8 -m scripts.reviewer --check
+    fi
+    exec python -X utf8 -m scripts.reviewer
+fi
 if [ "${1:-start}" = test ]; then
     python -X utf8 -m tests.audit
     exec npm test

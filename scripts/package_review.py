@@ -15,9 +15,10 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 from zipfile import ZipFile, ZIP_DEFLATED, ZipInfo
 
-from .file_gallery import ROOT, SOURCE, digest, load, packages, vetted
+from .file_gallery import ROOT, SOURCE, build as build_gallery, digest, load, packages, vetted
 
 PYTHON = {
     "python.exe": "7d96a4ed35d6e596cd9dd8933feafc66349cc21f75be3b15c89fd336e50140c1",
@@ -58,7 +59,7 @@ class Bundle:
         ensure(key not in self.hashes, f"Duplicate output {key}")
         ensure(not path.name.startswith((".env", ".npmrc")) and path.suffix not in
                {".log", ".sqlite", ".db", ".cred", ".mp4", ".pyc"}, f"Refused file {key}")
-        if key.startswith(("app/", "samples/")) and "node_modules/" not in key and path.suffix in {
+        if key.startswith(("app/", "samples/", "Examples/")) and "node_modules/" not in key and path.suffix in {
             ".json", ".md", ".js", ".mjs", ".py", ".yaml", ".txt", ".html", ".css", ".csv", ".tsv"
         }:
             ensure(not UNSUITABLE.search(data), f"Private material in {key}")
@@ -179,7 +180,7 @@ def app(bundle):
     bundle.put(START, cmd.encode("ascii"))
 
 
-def build(target, cache):
+def build(target, cache, examples=False):
     ensure(not target.exists(), "Choose a new output archive")
     target.parent.mkdir(parents=True, exist_ok=True)
     current = target.with_name(target.name + ".building")
@@ -188,6 +189,14 @@ def build(target, cache):
         interpreter(bundle)
         runtime_npm(bundle, cache)
         app(bundle)
+        if examples:
+            # Only include the enumerated, freshly verified example output.
+            with tempfile.TemporaryDirectory(dir=ROOT / ".local") as stage:
+                folder = Path(stage) / "Examples"
+                build_gallery(folder, with_pair=True)
+                for item in sorted(folder.rglob("*")):
+                    if item.is_file():
+                        bundle.copy("Examples/" + item.relative_to(folder).as_posix(), item)
         bundle.finish()
     current.rename(target)
     print(f"{target.name}  {len(bundle.hashes)} files  {target.stat().st_size:,} bytes  {digest(target)}")
@@ -198,5 +207,6 @@ if __name__ == "__main__":
     parser.add_argument("archive", type=Path)
     parser.add_argument("--npm-sha512", type=Path,
                         default=Path.home() / "AppData/Local/npm-cache/_cacache/content-v2/sha512")
+    parser.add_argument("--examples", action="store_true", help="Add audited HTML and raw data comparisons")
     args = parser.parse_args()
-    build(args.archive, args.npm_sha512)
+    build(args.archive, args.npm_sha512, examples=args.examples)

@@ -19,6 +19,10 @@ Try the files in samples
   Other samples are synthetic controls. Choose 渠道统计 in the second multi-sheet workbook.
   See samples/sources.md for attribution. The article example data is OpenAlex metadata under CC0.
 
+If the Examples folder is included, open Examples/index.html to browse the ten checked figures.
+  Choose One-cell test to compare two uploads with the same filename and question. These interactive
+  examples also work without the launcher. Use the launcher to calculate on another file.
+
 How it works
   Field types and supported calculations are selected locally using data, names and optional English
   or Chinese keywords. Check units, missing values and choices before interpreting an answer.

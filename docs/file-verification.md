@@ -75,3 +75,18 @@ Only test a ZIP you have just built locally. The test verifies the archive manif
 Run `npm run check:questions`. An independent synthetic table called 月度记录.csv has six observations, a date, a region and two measures. The test uploads two versions with the same name. In version B, one sales value is 0 instead of 120. The question 按月统计销售额总和 is identical. The browser shows 180 to 250 in A and 180 to 130 in B. The previous study keeps the earlier figures. The checker computes each displayed observation from its matching source records and inspects the exported JSON. Two offline figures, six study records, associated screenshots and both copies of the CSV are written to `.local/file-questions`.
 
 The first table also yields the lowest mean sales in 东区 (10 from one record) and the highest in 南区 (90 from two). Counts by region are 3, 2 and 1. A forecast request is explicitly marked as a descriptive summary only. Use point selection to narrow rows. Keyword matching has limited coverage, so inspect the selected fields and scope even when a question appears to match.
+
+### View the controlled comparison offline
+
+With all three browser commands complete (`npm run test:files`, `npm run check:uploads`, `npm run check:questions`), use new target names for the example files and Windows package.
+
+```sh
+python -m scripts.file_gallery .local/review-examples --with-pair --zip .local/review-examples.zip
+node tests/file_gallery.mjs .local/review-examples --with-pair
+python -m scripts.package_review .local/review-bundle.zip --examples
+python -m tests.portable .local/review-bundle.zip
+```
+
+Open the extracted `index.html` or the Windows package's `Examples/index.html`. Select **One-cell test** to inspect the source row and both monthly sums. Each plot preserves its own axis from the download. Compare numbers above each figure. The example page uses no server or network. For a new calculation, open **Start ScholarLens.cmd**, then drop a table into the upload dialog.
+
+The same provider-free launcher is available from source through `sh run.sh review` on macOS/Linux and `.\run.cmd review` on Windows. Both support a second argument `--check`. These source commands need a supported Python, Node, npm and a local Chrome installation. Initial dependency setup uses PyPI and npm.

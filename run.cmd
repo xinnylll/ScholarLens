@@ -15,6 +15,14 @@ if not exist "node_modules\.bin\vite.cmd" (
     call npm ci --ignore-scripts --include=dev --no-fund --no-audit --registry=https://registry.npmjs.org || goto :failed
 )
 call npm run build || goto :failed
+if /i "%~1"=="review" (
+    if /i "%~2"=="--check" (
+        python -X utf8 -m scripts.reviewer --check || goto :failed
+    ) else (
+        python -X utf8 -m scripts.reviewer || goto :failed
+    )
+    exit /b 0
+)
 if /i "%~1"=="test" (
     python -X utf8 -m tests.audit || goto :failed
     call npm test || goto :failed

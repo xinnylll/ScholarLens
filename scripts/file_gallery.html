@@ -10,6 +10,7 @@ header{display:flex;align-items:center;gap:16px;grid-column:1/-1;border-bottom:1
 .logo{display:flex;gap:10px;align-items:center;font-size:21px;font-weight:730;letter-spacing:-.7px}
 h1{font-size:15px;font-weight:520;padding-left:16px;border-left:1px solid #cadbe2}
 #summary{margin-left:auto;color:#496478;font-size:13px}
+#paired{font-weight:620;font-size:14px}
 aside{background:#f4f8fa;border-right:1px solid var(--line);padding:10px 12px 20px;overflow:auto}
 h2{font-weight:680;font-size:11px;letter-spacing:1.4px;color:#4c687b;margin:17px 12px 10px;text-transform:uppercase}
 button,select{font:inherit;color:inherit;cursor:pointer}
@@ -43,6 +44,7 @@ label,select{display:none}
  .logo{font-size:18px;gap:6px}.logo svg{width:26px}h1{font-size:14px;padding-left:10px}
  aside{border-right:0;border-bottom:1px solid var(--line);padding:10px 14px;overflow:visible}
  nav,.credits,#summary{display:none}
+ #paired{margin-left:auto;font-size:12px}
  select{display:block;font-size:15px;font-weight:600;width:100%;border:1px solid #bdcfd8;background:#fff;border-radius:6px;padding:9px 7px}
  main{flex:1}.top,.bottom{padding:10px 14px;gap:10px}.top{min-height:0}
  .into{min-width:150px}
@@ -52,6 +54,7 @@ label,select{display:none}
  #note{margin:0 14px 10px}
  #count{width:100%;margin:0}.bottom{gap:5px 14px}
 }
+@media(max-width:400px){header:has(#paired) h1{display:none}}
 </style>
 <header>
   <div class="logo"><svg viewBox="0 0 34 34" width="33" height="33" aria-hidden="true">
@@ -61,6 +64,7 @@ label,select{display:none}
   </svg>ScholarLens</div>
   <h1>File studies</h1>
   <div id="summary"></div>
+  <!--PAIRED-->
 </header>
 <aside>
   <nav aria-label="File studies"></nav>

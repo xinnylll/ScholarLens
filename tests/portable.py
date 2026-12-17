@@ -55,6 +55,9 @@ def check(archive, browsers):
         env = isolated()
         subprocess.run([env["COMSPEC"], "/d", "/c", "call", START, "--check"], env=env, cwd=home,
                        timeout=45, check=True)
+        if (home / "Examples/index.html").exists():
+            subprocess.run(["node", "tests/file_gallery.mjs", str(home / "Examples"), "--with-pair"],
+                           cwd=ROOT, check=True, timeout=120)
         # This controller can use development Playwright. Its test servers, parsers,
         # render checks and child processes get the restricted environment instead.
         for channel in browsers:

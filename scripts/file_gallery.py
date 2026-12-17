@@ -101,7 +101,7 @@ def zip_release(folder, target):
     print(f"{target.name}  {digest(target)}")
 
 
-def build(folder):
+def build(folder, with_pair=False):
     entries = list(vetted())
     folder.mkdir(parents=True, exist_ok=False)
 
@@ -125,6 +125,11 @@ def build(folder):
     summary = json.dumps(entries, ensure_ascii=False, indent=2)
     (folder / "review.json").write_text(summary + "\n", "utf8")
     page = (ROOT / "scripts/file_gallery.html").read_text("utf8")
+    if with_pair:
+        from .file_change import build_change
+        build_change(folder / "change")
+        link = '<a id="paired" href="change/index.html">One-cell test →</a>'
+        page = page.replace("<!--PAIRED-->", link)
     (folder / "index.html").write_text(page.replace("/*RECEIPTS*/[]", summary.replace("<", "\\u003c")), "utf8")
     (folder / "Read me.txt").write_text(
         "ScholarLens | Offline examples\n\nExtract the entire folder. Open index.html in a browser. "
@@ -148,7 +153,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", type=Path, help="New folder for the verified examples")
     parser.add_argument("--zip", type=Path, help="New archive path")
+    parser.add_argument("--with-pair", action="store_true", help="Include the same-name upload test")
     args = parser.parse_args()
-    build(args.directory)
+    build(args.directory, args.with_pair)
     if args.zip:
         zip_release(args.directory, args.zip)

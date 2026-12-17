@@ -154,3 +154,13 @@ The work stays on `codex/scholarlens-p0`. Every numbered step is a separate comm
 **Decision and reason.** Recognize field names first, with the longest spelling taking precedence. Give explicit time grains and record counts priority over generic grouping. Keep the comparison direction in the study settings and compute tied extrema over actual values. For a single named measurement, allow an overall mean, sum or median alongside its distribution. Flag recognizable unsupported prompts and value filters with a visible summary qualification. Row selection remains the supported way of narrowing the scope. A heuristic vocabulary cannot detect every unsupported question. Manual choices stay available.
 
 **Rollback.** Revert the intent options, measurement changes and highlight control together. Removing the additional question checks does not alter stored articles or the file parser.
+
+## Review-time files · reproducible input comparison
+
+**Question.** How can a reader check the effect of a single edit without trusting a screenshot or a rewritten explanation?
+
+**Options.** Show a table of expected numbers, draw a second graphic for the report or embed the two original downloads.
+
+**Decision and reason.** Keep the original figures. Verify each input, record and HTML hash and recalculate monthly sums with decimal arithmetic from the corresponding CSV. Require identical questions and settings, the same header and row count, one changed measure and opposite signed changes before packaging this control. A source table marks the edited cell. Independent figures retain their own scales. Exact totals are printed immediately above the figures.
+
+**Rollback.** Create the index without `--with-pair` and omit `--examples` on the Windows archive. No production analysis depends on these fixtures.
