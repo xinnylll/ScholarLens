@@ -85,7 +85,7 @@ for x, w, name, lines in [
         "Verifier",
         ["Observed calls and geometry", "Encodings and interactions"],
     ),
-    (1048, 264, "Version store", ["Tables, code, events,", "parent ID and selection"]),
+    (1048, 264, "Version store", ["Tables, code, events,", "parent ID and row indices"]),
 ]:
     box(x, 548, w, 120, "#edF7F6", "#a5cfc9")
     text(x + 20, 585, name, 20, teal, 670)

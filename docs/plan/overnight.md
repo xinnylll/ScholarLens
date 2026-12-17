@@ -29,3 +29,9 @@ A host hit index maps drawn points or segments to original rows using screen coo
 Use the three questions in p0.md verbatim. Mock responses are outside the runtime. Prove the first selection comes from actual browser interactions, preserve full rows through the third turn and save failed attempts separately. Report usage for mock and actual provider calls separately. No reviewer-site access, live calls, old gallery reads as answers, or new public gallery.
 
 For the author cohort use the first 40 positions and include every tie at the cutoff. The second question must produce an entity-link view and exact per-edge paper IDs, components, Louvain groups and betweenness. The third question reuses the exact same ordered data with a computed partition. Recompute annual numerators, denominators, missingness, statistical measures, ranks, ties, every pair, groups, bridges and displayed claims from the original gzip. Check rendered text and bound tooltips against independently generated values. A missing measure, wrong binding or numerical discrepancy fails the study.
+
+## 6. Inspection in the local app
+
+Group the activity by design choice, computation, measurement and repair while retaining access to the original timeline. A comparison shows each study's measured values at a common viewport. Only subtract values with matching provenance and measurement definitions. Show unrecorded values explicitly, including for older versions.
+
+Use a local history isolated from the user's own database when testing the generated studies. Cover all three sizes, same and different rows, old records, collapsed and expanded comparisons, keyboard controls and mobile layout. Keep the figure's selection and data-evidence controls intact.
