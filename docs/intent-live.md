@@ -1,16 +1,17 @@
-# Deferred live study checklist
+# Metered study protocol
 
-The current authorization is mock only. Both alternatives appeared in the request. The CLI's `--live` option prints this checklist and exits before any provider lookup. No provider request, live recording or new gallery is authorized by this command.
+`npm run study:intent` uses scripted responses. `npm run study:intent -- --live` only prints this checklist. Neither route passes credentials to the simulated provider. Tests never select the paid route.
 
-Run the offline rehearsal and its independent audit from the repository root with the project environment active.
+## Explicit execution
+
+With a separately authorized provider, an operator can supply `SL_ENDPOINT` (an HTTPS OpenAI-compatible base ending in /v1), `SL_MODEL` and `OPENAI_API_KEY` privately in the parent environment. Verify the intended provider and model before enabling it. Keep the same study identifier across all three turns and retries. A new identifier starts a new budget and requires separate authorization. The example below incurs actual usage if credentials are present.
 
 ```sh
-npm run build
-npm run study:intent
-python -X utf8 -m tests.audit --intent
-npm run study:intent -- --live
+npm run study:intent -- --live --execute --study live-example --turn 1
 ```
 
-For a future separately authorized paid run, the acceptance command is reserved as `npm run study:intent -- --live`. Before enabling execution, authorize the provider endpoint, enforce a single global counter across questions and retries (at most 30 provider requests, at most three attempts per question), and preserve the original per-run budget and cancellation rules. Never print credentials, HTTP headers or raw provider diagnostics.
+Use the [fixed questions](../tests/intent-questions.json). Each invocation runs one full attempt through the same production agents, SQL engine, operators, retrieval, renderer and reviewer. Each attempt retains the application's internal repair loop, 9-request limit, 46,000-token stop and 360-second deadline. There are at most 3 full attempts per question and 30 provider requests for the study, including failed requests. Each new request reserves one file in the shared ledger before sending. Do not delete reservations. An interrupted reservation counts against the budget.
 
-Use the unchanged questions from [the study inputs](../tests/intent-questions.json). Capture browser-bound selection events and every attempt. Keep the gallery isolated from the working set. Validate all displayed claims against the gzip and the renderer, then produce a separately versioned gallery only for audited live results. Do not relabel the mock files as a real agent evaluation.
+Record the returned model identifier separately from the requested model. No raw HTTP headers, credentials, hidden reasoning or provider diagnostics are exported. A missing charge stays unknown. Token counts alone are not an invoice.
+
+Results go to a fresh directory under `.local/intent/`. A rendered attempt must pass an independent audit before the next question can use it. The follow-up uses a real selection, and a layout revision must preserve all ordered data. Do not replace a missing step with a replay. Keep old recordings separate.

@@ -1,0 +1,228 @@
+"""Opt-in, metered production runs for a fixed public-data protocol.
+
+One invocation starts at most one attempt. The on-disk reservation precedes
+each POST. A timed-out or interrupted request still consumes a slot.
+"""
+
+import argparse
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+from urllib.parse import urlsplit
+
+from engine.agents import PROMPT_VERSION, Run, Stopped
+from engine.data import META, ROOT, STATE, prepare
+from engine.frame import frame, offline
+from engine.serialization import dump
+
+LIMIT, ATTEMPTS = 30, 3
+QUESTIONS = json.loads((ROOT / "tests/intent-questions.json").read_text("utf8"))
+ROLES = ("Planner", "Analyst", "Visualization", "Reviewer")
+SAFE_ID = re.compile(r"^[A-Za-z0-9_./:-]{1,90}$")
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def digest(raw):
+    return sha256(raw.encode() if isinstance(raw, str) else raw).hexdigest()
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def write(path, obj):
+    text = dump(obj)
+    if re.search(r"(?i)\bbearer\s+\S+|\bsk-[a-z0-9_-]{16,}|authorization\s*:", text):
+        raise Stopped("Sensitive data blocked")
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(text + "\n", "utf8", newline="\n")
+    tmp.replace(path)
+
+
+def identifier(name):
+    return name if isinstance(name, str) and SAFE_ID.fullmatch(name) and "sk-" not in name.lower() else None
+
+
+def safe_reason(error):
+    if isinstance(error, (Stopped, ValueError, TypeError, KeyError, RuntimeError)):
+        text = re.sub(r"[\r\n\t]", " ", str(error))[:380]
+        if not re.search(r"(?i)authorization|bearer|sk-|api.key|token=|[A-Z]:\\|https?://", text):
+            return text
+    return type(error).__name__
+
+
+class Meter:
+    """One shared, fail-closed reservation ledger for all turns of one study."""
+
+    def __init__(self, home):
+        self.home = home
+        home.mkdir(parents=True, exist_ok=True)
+        self.receipts = home / "receipts"
+        self.receipts.mkdir(exist_ok=True)
+
+    def begin(self, turn):
+        if turn not in range(1, len(QUESTIONS)+1):
+            raise Stopped("Invalid turn")
+        if (self.home / f"q{turn}.json").exists():
+            raise Stopped("Already accepted")
+        if turn > 1 and not (self.home / f"q{turn-1}.audit.json").is_file():
+            raise Stopped("Audit the previous turn first")
+        if self.count() >= LIMIT:
+            raise Stopped("Study budget reached")
+        for i in range(1, ATTEMPTS+1):
+            folder = self.home / f"q{turn}-attempt-{i}"
+            try:
+                folder.mkdir()
+            except FileExistsError:
+                continue
+            return i, folder
+        raise Stopped("Turn attempt limit reached")
+
+    def count(self):
+        return len(list(self.receipts.glob("*.json")))
+
+    def reserve(self, data):
+        for i in range(1, LIMIT + 1):
+            path = self.receipts / f"{i:02}.json"
+            try:
+                with path.open("x", encoding="utf8", newline="\n") as f:
+                    f.write(dump(dict(data, ordinal=i, status="reserved"))+"\n")
+                return path
+            except FileExistsError:
+                continue
+        raise Stopped("Study budget reached")
+
+
+class MeteredRun(Run):
+    def __init__(self, meter, turn, attempt, parent, selection):
+        super().__init__(QUESTIONS[turn-1], parent, selection)
+        self.meter, self.turn, self.attempt = meter, turn, attempt
+        target = urlsplit(self.endpoint)
+        if (not self.key or self.config["provider"] != "openai" or not identifier(self.config["model"])
+                or target.scheme != "https" or not target.hostname or target.username is not None
+                or target.password is not None or target.path.rstrip("/") != "/v1" or target.query
+                or target.fragment or not os.getenv("SL_ENDPOINT") or not os.getenv("SL_MODEL")):
+            raise Stopped("Set the authorized compatible endpoint and listed model explicitly")
+
+    def send(self, role, payload):
+        if role not in ROLES:
+            raise Stopped("Unknown role")
+        path = self.meter.reserve(dict(turn=self.turn, attempt=self.attempt, run_id=self.id, role=role,
+            requested_model=self.config["model"], sent_at=now(), prompt_version=PROMPT_VERSION,
+            prompt_sha256=digest(payload["messages"][0]["content"]),
+            body_sha256=digest(dump(payload)), temperature=payload.get("temperature")))
+        row = read(path)
+        print(f"Q{self.turn} attempt {self.attempt} · request {row['ordinal']}/{LIMIT} · {role}", flush=True)
+        begin = time.monotonic()
+        try:
+            response = super().send(role, payload)
+            row.update(status="returned", http=response.status_code)
+            if response.status_code == 200:
+                reply = response.json()
+                # Save billing counters and irreversible identifiers only. No raw
+                # gateway response, hidden model text, request headers or HTTP logs.
+                usage = reply.get("usage") or {}
+                row["usage"] = {k: v for k, v in usage.items()
+                                if k in ("prompt_tokens", "completion_tokens", "total_tokens")
+                                and type(v) is int and v >= 0}
+                row["returned_model"] = identifier(reply.get("model"))
+                if isinstance(reply.get("id"), str):
+                    row["response_id_sha256"] = digest(reply["id"])
+                if isinstance(reply.get("choices"), list) and reply["choices"]:
+                    choice = reply["choices"][0]
+                    row["finish_reason"] = identifier(choice.get("finish_reason"))
+                    content = choice.get("message", {}).get("content")
+                    if isinstance(content, str):
+                        if self.key in content or re.search(r"(?i)\bsk-[a-z0-9_-]{16,}|\bauthorization\s*:", content):
+                            raise Stopped("Sensitive response blocked")
+                        row["content_sha256"] = digest(content.strip())
+            return response
+        except Exception as error:
+            row.update(status="failed", failure=type(error).__name__)
+            raise
+        finally:
+            row.update(duration_ms=round((time.monotonic()-begin)*1000), cost_usd=None)
+            write(path, row)
+            print("Response", row.get("http", row["status"]), row.get("returned_model") or "unreported",
+                  "tokens", row.get("usage", {}).get("total_tokens", "unreported"),
+                  row.get("finish_reason") or "", flush=True)
+
+
+def attempt(home, turn):
+    prepare()
+    meter = Meter(home)
+    parent, selection = None, {}
+    if turn > 1:
+        previous = home / f"q{turn-1}.json"
+        proof = read(home / f"q{turn-1}.audit.json")
+        if not proof.get("passed") or digest(previous.read_bytes()) != proof["study_sha256"]:
+            raise Stopped("Previous result is missing or changed")
+        parent = read(previous)
+        if turn == 2:
+            selection = proof["selection"]
+            if not selection:
+                raise Stopped("A browser selection is required")
+    if not all(os.getenv(k) for k in ("SL_MODEL", "SL_ENDPOINT", "OPENAI_API_KEY")):
+        raise Stopped("Missing live credentials or target")
+    number, folder = meter.begin(turn)
+    run = MeteredRun(meter, turn, number, parent, selection)
+    # Keep credentials only in the configured provider client. No inherited
+    # model settings in the verifier, renderer, or later audit subprocesses.
+    for k in list(os.environ):
+        if re.search(r"key|token|auth|secret|pass(word)?|endpoint|debug|trace|cookie", k, re.I):
+            del os.environ[k]
+    meta = dict(mode="live", started=now(), run_id=run.id, turn=turn, attempt=number,
+                model=run.config["model"], snapshot=META["sha256"], prompt_version=PROMPT_VERSION,
+                revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+                engine_sha256=digest((ROOT / "engine/agents.py").read_bytes()),
+                prompts={p.name: digest(p.read_bytes()) for p in sorted((ROOT / "engine/prompts").glob("*.v3.md"))})
+    write(folder / "attempt.json", meta)
+    try:
+        result = run.run()
+        if turn == 3 and (result["queries"] or result["tables"] != parent["tables"]
+                          or result["fingerprint"] != parent["fingerprint"]):
+            raise Stopped("Unchanged population required for the last question")
+        write(folder / "result.json", result)
+        (folder / "frame.html").write_text(frame(result), "utf8", newline="\n")
+        (folder / "interactive.html").write_text(offline(result), "utf8", newline="\n")
+        meta.update(status="rendered")
+        print("Rendered. Independent audit required before proceeding.", flush=True)
+    except Exception as error:
+        meta.update(status="failed", reason=safe_reason(error), failure=type(error).__name__)
+        print("Attempt stopped:", meta["reason"], flush=True)
+        return 1
+    finally:
+        meta.update(finished=now(), calls=run.calls, tokens=run.tokens,
+                    reservations=meter.count(), elapsed_s=round(time.monotonic()-run.start, 3))
+        write(folder / "trace.json", run.trace)
+        write(folder / "events.json", run.events)
+        write(folder / "attempt.json", meta)
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--study", required=True)
+    parser.add_argument("--turn", type=int, required=True, choices=(1,2,3))
+    parser.add_argument("--execute", action="store_true", required=True)
+    args = parser.parse_args()
+    if not re.fullmatch(r"live-[a-z0-9-]{4,40}", args.study):
+        parser.error("Choose a short live- study label")
+    try:
+        return attempt(STATE / "intent" / args.study, args.turn)
+    except Exception as error:
+        print("Study stopped:", safe_reason(error))
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,4 +1,4 @@
-// Launch only the scripted acceptance studies, using the project's venv
+// Default to the scripted acceptance studies using the project's venv
 // when present. No credentials are passed to the mock driver or browser.
 import { delimiter,join,resolve } from 'node:path'
 import { existsSync } from 'node:fs'
@@ -11,7 +11,17 @@ const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>
   !/auth|token|secret|pass(word)?|key|endpoint|provider|trace|debug|cookie/i.test(key)))
 const pathKey=Object.keys(env).find(k=>k.toLowerCase()==='path')||'PATH'
 if(existsSync(python))env[pathKey]=dir+delimiter+env[pathKey]
-const result=spawnSync(existsSync(python)?python:'python',['-X','utf8','-m','tests.'+name,...args],
+const paid=name==='intent' && args.includes('--live') && args.includes('--execute')
+if(paid) {
+  for(const key of ['OPENAI_API_KEY','SL_ENDPOINT','SL_MODEL']) {
+    if(!process.env[key])throw Error('Missing setting: '+key)
+    env[key]=process.env[key]
+  }
+  env.SL_PROVIDER='openai'
+}
+const driver=paid?'scripts.intent_live':'tests.'+name
+const options=paid?args.filter(a=>a!=='--live'):args
+const result=spawnSync(existsSync(python)?python:'python',['-X','utf8','-m',driver,...options],
   {env,stdio:'inherit'})
 if(result.error)throw result.error
 process.exitCode=result.status??1

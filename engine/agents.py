@@ -79,6 +79,16 @@ class Run:
         self.events.append(e)
         self.notify(e)
 
+    def send(self, role, payload):
+        """Single HTTP boundary, also used by the opt-in metered study."""
+        return requests.post(
+            self.endpoint.rstrip("/") + "/chat/completions",
+            headers={"Authorization": "Bearer " + self.key},
+            json=payload,
+            timeout=(10, 105),
+            allow_redirects=False,
+        )
+
     def ask(self, role, prompt, data, code=False):
         self.check()
         if not self.key:
@@ -105,13 +115,7 @@ class Run:
         if self.config["provider"] == "dashscope":
             payload["enable_thinking"] = False
         try:
-            r = requests.post(
-                self.endpoint.rstrip("/") + "/chat/completions",
-                headers={"Authorization": "Bearer " + self.key},
-                json=payload,
-                timeout=(10, 105),
-                allow_redirects=False,
-            )
+            r = self.send(role, payload)
             if r.status_code != 200:
                 raise Stopped(
                     f"{role} provider returned HTTP {r.status_code}. Check model, quota and configuration."
