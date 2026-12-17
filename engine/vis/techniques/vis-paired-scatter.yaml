@@ -20,7 +20,36 @@
   ],
   "algorithm": "Two independent continuous axes",
   "parameters": {
-    "radius": 3
+    "radius": 3,
+    "local": {
+      "accepts": "paired",
+      "marks": [
+        {
+          "table": "observations",
+          "tag": "circle",
+          "channels": {
+            "x": "first",
+            "y": "second"
+          }
+        }
+      ],
+      "primitives": [
+        "d3.scaleLinear"
+      ],
+      "x": {
+        "field": "first",
+        "type": "linear"
+      },
+      "y": {
+        "field": "second",
+        "type": "linear"
+      },
+      "optional": {
+        "fill": "group",
+        "r": "n"
+      },
+      "radius": 4.5
+    }
   },
   "libraries": [
     {

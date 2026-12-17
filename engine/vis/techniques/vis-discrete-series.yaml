@@ -19,7 +19,41 @@
   ],
   "algorithm": "Piecewise linear joins with explicit gaps",
   "parameters": {
-    "interpolation": "linear"
+    "interpolation": "linear",
+    "local": {
+      "accepts": "ordered",
+      "marks": [
+        {
+          "table": "observations",
+          "tag": "circle",
+          "channels": {
+            "x": "instant",
+            "y": "value"
+          }
+        }
+      ],
+      "primitives": [
+        "d3.scaleUtc",
+        "d3.scaleLinear",
+        "d3.line"
+      ],
+      "x": {
+        "field": "instant",
+        "type": "utc",
+        "labels": "date"
+      },
+      "y": {
+        "field": "value",
+        "type": "linear"
+      },
+      "join": {
+        "break": "gap"
+      },
+      "radius": 4,
+      "axis": {
+        "discrete": true
+      }
+    }
   },
   "libraries": [
     {

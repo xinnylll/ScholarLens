@@ -119,7 +119,7 @@ class FieldTests(unittest.TestCase):
         for name, seq, kind in [
             ("orderId", ["33", "34"], "identifier"), ("SKU", ["3", "4"], "identifier"),
             ("person", ["0012", "0100"], "identifier"), ("温度", ["-3.1", "0"], "number"),
-            ("Year", ["2000", "2001"], "date"), ("value", ["2000", "2001"], "number"),
+            ("date", [2001, 2002], "date"), ("Year", ["2000", "2001"], "date"), ("value", ["2000", "2001"], "number"),
             ("日期", ["2019年4月", "2020年5月"], "date"), ("note", [None, "  "], "empty")]:
             self.assertEqual(infer_field(0, name, seq).kind, kind, name)
         self.assertEqual(number("(¥1,205.00)"), (-1205, "¥"))

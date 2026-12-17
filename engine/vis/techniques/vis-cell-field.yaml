@@ -21,7 +21,36 @@
   ],
   "algorithm": "Discrete row and column axes with ordered color scale",
   "parameters": {
-    "missing": "blank"
+    "missing": "blank",
+    "local": {
+      "accepts": "cells",
+      "marks": [
+        {
+          "table": "observations",
+          "tag": "rect",
+          "channels": {
+            "x": "colIndex",
+            "y": "rowIndex"
+          }
+        }
+      ],
+      "primitives": [
+        "d3.scaleBand",
+        "d3.scaleSequential"
+      ],
+      "x": {
+        "field": "colIndex",
+        "type": "band",
+        "labels": "column"
+      },
+      "y": {
+        "field": "rowIndex",
+        "type": "band",
+        "labels": "row"
+      },
+      "shade": "value",
+      "inscribe": "value"
+    }
   },
   "libraries": [
     {

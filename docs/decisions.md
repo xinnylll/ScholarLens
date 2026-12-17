@@ -54,3 +54,13 @@ The work stays on `codex/scholarlens-p0`. Every numbered step is a separate comm
 **Decision and reason.** Rank the methods declared in `engine/files/methods.yaml`. Compare measurements on the same record in stable column order, avoid ranking correlations by effect size, and state the scope of each statistic. Offer a type override and manual assignments. Preserve original source indices outside the exported tables. All counts, extrema, endpoint changes, correlations, binomial intervals and network findings depend on computed rows. Large results pool records explicitly. A graph uses an undirected projection with positive strengths, components, seeded Louvain and normalized minimum-hop betweenness. Statistical and graph operators use the existing registry.
 
 **Rollback.** Remove the separate local planner, aggregation functions and method data together. The existing article planner and its SQL runner do not import their logic.
+
+## Review-time files · rendering
+
+**Question.** How can a local file use the same mark contract without trusting executable input or replaying a study?
+
+**Options.** Generate a program from column strings, duplicate renderers per technique, or add data-only bindings to the existing cards.
+
+**Decision and reason.** Retrieve compatible cards at the measured result size. A binding supplies abstract mark and scale parameters, and a single checked JavaScript implementation draws them. Pass labels as JSON values, always use text nodes, and never treat a cell as a URL or a selector. The frame keeps a separate source-key mapping. Align plotted centers and radii to a 1/4096 CSS-pixel grid so that browser bounding-box readback is consistent for coincident values. Leave the existing verifier strict. Coverage checks test bindings. Occlusion and overdraw remain separate quality warnings.
+
+**Rollback.** Remove card-local bindings, the optional grammar parameter to the host and the local renderer. Existing recorded renderers do not use the parameter.

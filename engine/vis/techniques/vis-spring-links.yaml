@@ -23,7 +23,40 @@
   "parameters": {
     "seed": 42,
     "ticks": 240,
-    "charge": -35
+    "charge": -35,
+    "local": {
+      "accepts": "links",
+      "marks": [
+        {
+          "table": "entities",
+          "tag": "circle",
+          "channels": {
+            "fill": "community",
+            "r": "betweenness"
+          }
+        },
+        {
+          "table": "links",
+          "tag": "line",
+          "channels": {}
+        }
+      ],
+      "primitives": [
+        "d3.forceSimulation",
+        "d3.forceLink",
+        "d3.forceManyBody",
+        "d3.forceCollide",
+        "d3.scaleSqrt"
+      ],
+      "forces": {
+        "seed": 42,
+        "ticks": 240,
+        "charge": -115,
+        "distance": 52,
+        "padding": 4
+      },
+      "radius": 6
+    }
   },
   "libraries": [
     {

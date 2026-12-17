@@ -12,7 +12,7 @@ from .reader import require
 NUM = re.compile(r"^([+-]?)([$£€¥]?)([+-]?)(?:(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][-+]?[0-9]{1,3})?(%?)$")
 DATE = re.compile(r"^(\d{4})[-/年](\d{1,2})(?:[-/月](\d{1,2})日?)?月?([ T].+)?$")
 ID = re.compile(r"(?:^|[^a-z0-9])(id|uuid|code|zip|zipcode|postal|phone|sku|serial|isbn|identifier|index)(?:$|[^a-z0-9])|编号|序号|代码|邮编|电话|学号|单号|编码|账号|手机")
-YEAR = re.compile(r"(?:^|\W|_)(?:year|yr|yyyy|fiscalyear|年|年份|年度)(?:$|\W|_)|年份|年度")
+YEAR = re.compile(r"(?:^|\W|_)(?:year|yr|yyyy|fiscalyear|date|time|日期|时间|年|年份|年度)(?:$|\W|_)|年份|年度")
 NULLS = {"", "na", "n/a", "nan", "null", "none", "nat", "缺失", "无数据", "未填", "#n/a"}
 KINDS = {"number", "date", "category", "identifier", "text"}
 

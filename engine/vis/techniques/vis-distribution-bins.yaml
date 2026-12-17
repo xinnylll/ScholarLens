@@ -21,7 +21,38 @@
   "algorithm": "Adjacent non-overlapping bins on a shared axis",
   "parameters": {
     "minBins": 4,
-    "maxBins": 50
+    "maxBins": 50,
+    "local": {
+      "accepts": "bins",
+      "marks": [
+        {
+          "table": "observations",
+          "tag": "rect",
+          "channels": {
+            "x": "midpoint",
+            "height": "value"
+          }
+        }
+      ],
+      "primitives": [
+        "d3.scaleLinear"
+      ],
+      "x": {
+        "field": "midpoint",
+        "type": "linear",
+        "min": "lower",
+        "max": "upper"
+      },
+      "y": {
+        "field": "value",
+        "type": "linear",
+        "zero": true
+      },
+      "span": "y",
+      "axis": {
+        "magnitude": true
+      }
+    }
   },
   "libraries": [
     {

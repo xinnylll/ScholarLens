@@ -21,7 +21,45 @@
   ],
   "algorithm": "Shared scale for estimates and endpoints",
   "parameters": {
-    "level": 0.95
+    "level": 0.95,
+    "local": {
+      "accepts": "interval",
+      "marks": [
+        {
+          "table": "observations",
+          "tag": "circle",
+          "channels": {
+            "x": "position",
+            "y": "rate"
+          }
+        }
+      ],
+      "primitives": [
+        "d3.scaleLinear",
+        "d3.scaleBand"
+      ],
+      "x": {
+        "field": "position",
+        "type": "band",
+        "labels": "label"
+      },
+      "y": {
+        "field": "rate",
+        "type": "linear",
+        "domain": [
+          0,
+          1
+        ]
+      },
+      "axis": {
+        "compare": true,
+        "interval": [
+          "low95",
+          "high95"
+        ]
+      },
+      "radius": 5
+    }
   },
   "libraries": [
     {

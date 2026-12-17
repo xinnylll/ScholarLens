@@ -20,7 +20,38 @@
   ],
   "algorithm": "Common zero baseline and uniform bands",
   "parameters": {
-    "padding": 0.18
+    "padding": 0.18,
+    "local": {
+      "accepts": "ranked",
+      "marks": [
+        {
+          "table": "observations",
+          "tag": "rect",
+          "channels": {
+            "x": "value",
+            "y": "position"
+          }
+        }
+      ],
+      "primitives": [
+        "d3.scaleBand",
+        "d3.scaleLinear"
+      ],
+      "x": {
+        "field": "value",
+        "type": "linear",
+        "zero": true,
+        "title": "y"
+      },
+      "y": {
+        "field": "position",
+        "type": "band",
+        "labels": "label",
+        "title": "x"
+      },
+      "span": "x",
+      "endValues": true
+    }
   },
   "libraries": [
     {

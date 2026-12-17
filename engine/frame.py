@@ -103,6 +103,8 @@ const token="""
         + js(aliases)
         + ",relation="
         + js(v.get("network"))
+        + ",grammar="
+        + js(design.get("grammar"))
         + ",tree="
         + js(v.get("hierarchy"))
         + ",required="
@@ -121,7 +123,7 @@ if(required)Object.defineProperty(chart,'__slBound',{value:(el,key,i)=>{
         + surface_host
         + """
 const names=new Map();
-for(const table of Object.values(source))for(const row of table){
+if(!grammar)for(const table of Object.values(source))for(const row of table){
  const name=Object.entries(row).find(([k])=>/(^|_)name$/i.test(k))?.[1];
  if(name)for(const x of Object.values(row))if(typeof x==='string'&&/^[A-Z][0-9]{6,}$/.test(x))names.set(x,name);
 }
@@ -139,7 +141,7 @@ function mark(el,key,i,label){
  if(!virtual&&chosen[key]?.includes(i))el.classList.add('sl-selected');
  const idNames=Object.values(source[key][i]).filter(x=>names.has(x)).map(x=>names.get(x));
  if(idNames.length>1&&!String(label).includes(idNames[0]))label=idNames.join(' · ')+'\\n'+label;
- label=String(label).replace(/\\[?["']?W[0-9]{6,}[^\\n]{24,}/g,token?'See linked papers in Evidence':'See the embedded data');
+ if(!grammar)label=String(label).replace(/\\[?["']?W[0-9]{6,}[^\\n]{24,}/g,token?'See linked papers in Evidence':'See the embedded data');
  if(virtual){surfaceTargets.delete(el);virtual.bind(virtual.shape,key,i,label);return}
  el.setAttribute('data-mark',key+':'+i);rows.set(el,[key,i]);el.setAttribute('tabindex','0');el.setAttribute('aria-label',String(label));el.setAttribute('role','button');
  const show=(e)=>{tip.hidden=false;tip.textContent=label;let r=el.getBoundingClientRect();tip.style.left=Math.max(5,Math.min(innerWidth-tip.offsetWidth-6,(e.clientX||r.x)+12))+'px';tip.style.top=Math.max(5,Math.min(innerHeight-tip.offsetHeight-5,(e.clientY||r.y)+14))+'px'};
@@ -179,7 +181,7 @@ function draw(){
    if(++frames>24)throw Error("Progressive layout frame limit reached");
    return new Promise((resolve,reject)=>requestAnimationFrame(()=>current===generation?resolve():reject(Error("Stale rendering"))));
  };
- const params={container:chart,tables,width,height,mark,pick,hierarchy,surface,nextFrame,relation:structuredClone(relation)};
+ const params={container:chart,tables,width,height,mark,pick,hierarchy,surface,nextFrame,grammar:structuredClone(grammar),relation:structuredClone(relation)};
  const calls=new Set(),groups=new Set(),leaves=new Set();
  for(const alias of aliases){
   const lib=globalThis[alias];
