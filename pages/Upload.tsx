@@ -11,7 +11,7 @@ export function Upload({question, ask, choose, sample, disabled, pending, cancel
   return <main className="landing">
     <div className="intro">
       <h1>Explore your data</h1>
-      <p>Open a table to create an interactive figure and trace every mark to its source.</p>
+      <p>Rule-based analysis runs in your browser. No model calls or file uploads to a server.</p>
     </div>
     <section className="uploadPanel" aria-label="Choose a dataset">
       <input type="file" aria-label="Choose data file" hidden ref={picker} accept=".csv,.tsv,.xlsx,.xls,.json"

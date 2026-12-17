@@ -1,0 +1,187 @@
+.backToSession { transform:rotate(180deg) }
+.sessionHead nav .openFiles { color:var(--deep); padding:8px 15px; margin:0 0 0 5px }
+.sessionHead .brand:hover { background:transparent }
+.recordPage { width:min(calc(100% - 84px),1440px); margin:0 auto }
+.recordWait { display:flex; gap:12px; align-items:center; justify-content:center; min-height:65vh; color:var(--slate) }
+.recordIntro { display:flex; align-items:end; justify-content:space-between; gap:14px; padding:32px 0 25px }
+.recordIntro .primary:hover { background:var(--deep) }
+.recordMeta { display:flex; align-items:center; gap:8px; color:var(--slate); font-size:15px }
+.recordMeta b { font-weight:570 }
+.recordMeta span {
+  display:flex; gap:8px; align-items:center; margin-right:5px; color:var(--deep);
+  font-weight:690; font-size:13px; letter-spacing:.07em; text-transform:uppercase;
+}
+.recordMeta span::before { content:''; width:9px; height:9px; border-radius:2px; background:#0a9386 }
+.recordIntro h1 { font-size:clamp(29px,2.72vw,40px); line-height:1.15; letter-spacing:-.05em; margin-top:9px }
+.turnChange { padding-bottom:1px }
+.recordGrid { display:grid; grid-template-columns:clamp(280px,23vw,342px) minmax(0,1fr); gap:clamp(24px,2.7vw,44px) }
+.conversation { padding-top:13px }
+.phoneQuestion { display:none }
+.conversation h2 { font-size:19px; letter-spacing:-.035em; margin-bottom:16px }
+.conversation ol { margin:0; padding:0; position:relative; list-style:none }
+.conversation ol::before { content:''; position:absolute; top:24px; bottom:82px; width:1px; background:#ccdbde; left:30px }
+.conversation li+li { margin-top:5px }
+.turnLink {
+  width:100%; padding:15px 14px; display:grid; gap:13px; grid-template-columns:31px auto;
+  align-items:start; position:relative; border:1px solid transparent; border-radius:13px; color:#364f63;
+}
+.turnLink[aria-current] { color:var(--ink); background:#e8f6f3; border-color:#b2ded7 }
+.turnNumber {
+  display:grid; place-items:center; width:31px; aspect-ratio:1; color:#4a697a; border-radius:50%;
+  background:#f7fafb; border:1px solid #c6d9de; font-variant-numeric:tabular-nums; font-weight:620; font-size:14px;
+}
+.turnLink[aria-current] .turnNumber { background:var(--teal); color:white; border-color:var(--teal) }
+.turnLink b { font-size:15px; line-height:29px; font-weight:700 }
+.turnLink[aria-current] b { color:var(--deep) }
+.turnText { display:block; margin-top:2px; line-height:1.37; font-weight:455; font-size:16.5px }
+.originalQ { padding:14px 3px 11px; border-bottom:1px solid var(--rule); color:#385469 }
+.originalQ summary,.recordBody summary { color:var(--deep); cursor:pointer; font-weight:610; font-size:15px }
+.originalQ p { margin:9px 0 3px; line-height:1.65; font-size:14px }
+.playbackNote,.smallStat { font-size:15px; margin:15px 3px 0; color:var(--slate); line-height:1.4 }
+.smallStat { font-size:14px; margin-top:10px }
+.figureColumn { min-width:0 }
+.recordViewer { background:white; min-width:0; border:1px solid var(--rule); border-radius:16px; box-shadow:var(--shadow); overflow:hidden }
+.viewBar,.selectionStrip {display:flex; align-items:center; justify-content:space-between; gap:6px; color:var(--slate); padding:0 14px}
+.viewBar { border-bottom:1px solid var(--rule) }
+.viewBar>div { display:flex; align-items:stretch; gap:4px }
+.viewBar button { font-weight:580; height:54px; gap:7px; border-radius:0; position:relative; white-space:nowrap }
+.viewBar button[aria-pressed=true] { color:var(--deep); font-weight:680 }
+.viewBar button[aria-pressed=true]::after {
+  content:''; position:absolute; bottom:-1px; left:6px; right:6px; height:3px; border-radius:2px; background:var(--teal);
+}
+.viewBar button:hover:enabled { background:#f2f8f8 }
+.viewBar button:focus-visible { outline-offset:-4px }
+.viewBar a,.selectionStrip a,.selectionStrip button { font-size:14px; color:var(--deep); padding:7px 8px }
+.viewBar .lucide,.selectionStrip .lucide { width:17px; height:17px }
+.viewPort { height:clamp(406px,calc(100dvh - 430px),630px); position:relative; isolation:isolate; }
+.savedFigure,.recordBody { position:absolute; inset:0 }
+.savedFigure { padding:9px 10px 4px }
+.savedFigure iframe { display:block; width:100%; height:100%; border:0 }
+.savedFigure.isAway { visibility:hidden; pointer-events:none }
+.selectionStrip { border-top:1px solid #e6edf0; min-height:45px; font-size:14.5px; padding-left:20px; background:#fafdfe }
+.selectionStrip span,.chosen,.recFinding span { display:inline-flex; align-items:center; gap:6px }
+.selectionStrip a,.recordActions { flex-shrink:0 }
+.recordActions { display:flex; align-items:center; gap:3px }
+.recFinding { padding:14px 8px 5px 2px; color:#304f64 }
+.recFinding .guide { display:flex; gap:6px; line-height:1.4; margin:0 0 12px; color:#425d73 }
+.recFinding .guide svg { margin-top:2px }
+.recFinding .checked { display:flex; gap:12px; align-items:center }
+.recFinding a { padding:0 5px; font-size:14px; gap:5px; color:var(--slate) }
+.recFinding .checked svg { width:16px; height:16px }
+.recFinding summary { margin-top:7px; font-size:14px; color:var(--deep); font-weight:550; cursor:pointer }
+.revision { margin:18px 0 }
+.revision h2 { display:flex; align-items:baseline; gap:4px 14px; flex-wrap:wrap; margin-bottom:10px; font-size:17px }
+.revision h2 span { font:500 15px/1.3 Source, sans-serif; letter-spacing:0; color:var(--slate) }
+.revision .comparison { margin:0; background:white }
+.revision .comparison select { width:auto }
+.revision .metric-breakdown table { width:100%; border-collapse:collapse }
+.revision .metric-breakdown th,.revision .metric-breakdown td { border-top:1px solid var(--rule) }
+.recordBody .activity-metrics { margin:8px 0 }
+.recordBody .metric-bar select { width:auto }
+.recordBody .metric-bar { flex-wrap:wrap }
+.recordBody .metric-flags span { font-size:13.5px }
+.recordBody .readback { font-size:14px }
+.recFinding span,.chosen { color:var(--deep); font-weight:650; font-size:14px }
+.recFinding p { font-size:15px; line-height:1.7; margin-top:4px }
+.recordFooter { padding:15px 0 25px; border-top:1px solid var(--rule); display:flex; align-items:center; justify-content:space-between; margin-top:15px; gap:12px; color:var(--slate); font-size:14.5px }
+.recordFooter a { padding:5px; font-size:14.5px; color:var(--deep) }
+.recordFooter div { display:flex; flex-wrap:wrap; align-items:center; gap:6px 13px }
+.recordFooter .lucide { width:16px; height:16px }
+.recordBody { overflow:auto; font-size:15px; line-height:1.55; padding:24px; overflow-wrap:anywhere; color:#354f65 }
+.recordBody h3 { color:var(--ink); margin:23px 0 10px; font-size:17px }
+.recordBody h3:first-child { margin-top:0 }
+.recordBody ul,.recordBody ol { padding-left:24px }
+.recordBody li,.recordBody details,.recordBody p { margin:8px 0 }
+.recordBody pre,.recordBody code { font:13.5px/1.5 Consolas,monospace; color:#183c52 }
+.recordBody code { background:#eff5f7; padding:2px 5px; border-radius:3px }
+.recordBody pre { margin:12px 0; background:#f5f8fa; padding:16px; border-radius:8px; white-space:pre-wrap; overflow-wrap:anywhere }
+.recordBody a { color:var(--deep); font-size:15px }
+.recordBody summary { padding:5px 0 }
+.tableControls { display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; font-size:14px }
+.tableControls select { padding:6px; background:white; border:1px solid #b7ced2; border-radius:6px; width:auto; max-width:100% }
+.tableControls button { color:var(--deep); padding:6px 9px }
+.savedTable { overflow:auto; max-height:305px; border:1px solid #d5e1e6; border-radius:8px }
+.savedTable table { border-collapse:collapse; width:100%; font-size:14px; font-variant-numeric:tabular-nums; white-space:nowrap }
+.savedTable th,.savedTable td { text-align:left; border-bottom:1px solid #e2e9ed; padding:7px 12px; color:#345367 }
+.savedTable thead th { position:sticky; top:0; background:#eef5f7; z-index:1 }
+.savedTable details { margin:0 }
+.savedTable details div { white-space:pre-wrap; overflow-wrap:anywhere; min-width:200px; width:26ch }
+.savedTable summary { font-size:14px; padding:0 }
+@media(max-width:1100px){
+ .recordPage { width:calc(100% - 48px) }
+ .recordGrid { grid-template-columns:245px minmax(0,1fr); gap:20px }
+ .turnText { font-size:15.5px }
+ .turnLink { padding:12px 9px; gap:10px }
+ .conversation ol::before { left:25px }
+ .viewBar { padding:0 7px }
+ .viewBar button { padding:8px }
+ .viewBar a span,.recordActions button span { display:none }
+}
+@media(max-width:940px){
+ .viewBar button .lucide { display:none }
+ .recordIntro { padding:25px 0 20px }
+ .recordFooter { flex-wrap:wrap; padding:12px 0 }
+}
+@media(max-width:840px){
+ .recordGrid { display:flex; flex-direction:column; gap:12px }
+ .conversation { padding:0; display:flex; flex-direction:column }
+ .conversation h2,.conversation ol::before,.turnChange,.conversation .playbackNote,.conversation .smallStat { display:none }
+ .phoneQuestion { display:block; margin:12px 0 0; color:var(--ink); font-size:16px; line-height:1.32 }
+ .conversation ol { display:flex; gap:8px; flex-wrap:nowrap }
+ .conversation li { flex:1 }
+ .conversation li+li { margin:0 }
+ .turnLink { display:flex; align-items:center; gap:7px; border:1px solid #dae5e9; border-radius:9px; padding:6px 10px; justify-content:center }
+ .turnNumber { height:23px; width:23px; font-size:12px }
+ .turnText { display:none }
+ .turnLink b { font-size:15px }
+ .originalQ { padding:8px 0 0; border:0 }
+ .viewPort { height:clamp(390px,51dvh,555px) }
+ .recordIntro h1 { font-size:28px }
+ .recordIntro { padding:22px 0 16px }
+ .viewBar button { height:48px; padding:8px 10px; font-size:15px }
+ .viewBar a span,.viewBar button .lucide { display:inline }
+}
+@media(max-width:690px){
+ .sessionHead nav .openFiles { font-size:14px; margin-left:0; padding:7px 10px }
+ .recordPage { width:calc(100% - 32px) }
+ .recordMeta { font-size:13px; gap:5px; flex-wrap:wrap }
+ .recordMeta span { font-size:11px; letter-spacing:.04em; gap:5px; margin:0 }
+ .recordMeta span::before { width:7px; height:7px }
+ .recordIntro h1 { font-size:25px }
+ .conversation ol { gap:5px }
+ .turnLink { padding:5px 2px; gap:5px }
+ .turnLink b { font-size:14px }
+ .turnNumber { height:20px; width:20px; font-size:11px }
+ .recordGrid { gap:8px }
+ .viewBar { padding:0 5px }
+ .viewBar a { padding:7px 6px }
+ .viewBar>div { gap:1px }
+ .viewBar a span,.viewBar button .lucide { display:none }
+ .viewBar button { font-size:14px; padding:6px; height:46px }
+ .viewPort { height:clamp(410px,57dvh,540px) }
+ .savedFigure { padding:5px 2px 2px }
+ .selectionStrip { padding:3px 5px 3px 10px; font-size:13.5px; line-height:1.24 }
+ .selectionStrip span .lucide { display:none }
+ .selectionStrip button,.selectionStrip a { font-size:13.5px; gap:3px }
+ .recordBody { padding:14px }
+ .recFinding { padding:12px 1px }
+ .recFinding p { font-size:14px }
+ .recordFooter { gap:5px; margin-top:4px; line-height:1.35 }
+ .recordFooter span { padding-left:5px; font-size:14px }
+}
+@media(max-width:660px){
+ .revision .metric-highlights { justify-content:space-evenly; gap:2px; padding-inline:4px }
+ .revision .metric-highlights span { display:flex; flex-direction:column; align-items:center; text-align:center; flex:1 }
+ .revision .metric-highlights b { padding-top:4px }
+ .revision .metric-highlights span:last-child { display:none }
+ .revision h2 span { font-size:14px }
+ .revision .metric-breakdown td { font-size:12.5px }
+}
+@media(max-width:390px){
+ .recordPage { width:calc(100% - 22px) }
+ .viewBar button { font-size:13.5px; padding-inline:5px }
+ .sessionHead nav { gap:3px }
+ .viewExports { gap:0 }
+ .sessionHead nav .openFiles { font-size:13px; padding-inline:7px; gap:5px }
+ .turnLink b { font-size:13px }
+}

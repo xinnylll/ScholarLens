@@ -179,9 +179,37 @@ def assets(online):
     return files, template, hashes
 
 
+def recording():
+    path = "v3-20261218"
+    folder = DOCS / "agent-runs" / path
+    manifest = json.loads((folder / "manifest.json").read_bytes())
+    check(manifest["mode"] == "recorded live", "Unexpected session source")
+    turns = manifest["turns"]
+    check(turns and turns == list(range(1, len(turns) + 1)), "Unexpected turn order")
+    needed = {"attempts.json", "receipts.json"} | {
+        f"q{n}.{ext}" for n in turns for ext in ("json", "audit.json", "html", "embed.html")
+    }
+    check(needed <= manifest["files"].keys(), "Missing replay asset")
+    for name, digest in manifest["files"].items():
+        f = folder / name
+        check(f.parent == folder and not f.is_symlink() and sha(f.read_bytes()) == digest,
+              "Unexpected recording asset")
+    # The English guide belongs to this publication only. A fresh study needs a
+    # fresh translation. Numbers are inserted from the matching independent audit.
+    notes = json.loads((SOURCE / "recording.en.json").read_bytes())
+    check(len(notes) == len(manifest["turns"]), "Missing guide")
+    for turn, note in zip(manifest["turns"], notes, strict=True):
+        audit = json.loads((folder / f"q{turn}.audit.json").read_bytes())
+        check(audit["passed"] and audit["turn"] == turn
+              and audit["study_sha256"] == manifest["files"][f"q{turn}.json"] == note["study_sha256"],
+              "Recording, audit and translation must agree")
+        note["reading"] = note["reading"].format_map(audit["summary"])
+    return dict(manifest, path=path, notes=notes, attempts=json.loads((folder / "attempts.json").read_bytes()))
+
+
 def build(online=False, check_only=False):
     files, template, hashes = assets(online)
-    options = dict(previews=previews(), frame=template, worker=sha(files["worker.js"])[:16], hashes=hashes)
+    options = dict(recording=recording(), previews=previews(), frame=template, worker=sha(files["worker.js"])[:16], hashes=hashes)
     command = ["node", "scripts/pages.mjs"]
     compiled = subprocess.run(command, cwd=ROOT, input=dump(options).encode(), stdout=subprocess.PIPE, check=True)
     from base64 import b64decode

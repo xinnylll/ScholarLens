@@ -72,7 +72,7 @@ await session(live,async(p,ctx,url)=>{
   p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,140))})
   p.setDefaultTimeout(30000)
   try {
-    const response = await p.goto(url,{timeout:90000})
+    const response = await p.goto(url+'#files',{timeout:90000})
     assert.equal(digest(await response.body()),digest(readFileSync('docs/index.html')))
     await visible(p,'.pick')
     // File selection may precede the end of the WebAssembly download.

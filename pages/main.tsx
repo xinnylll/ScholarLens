@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Activity, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowRight, BookOpen, CheckCircle2, CircleAlert, Database, Github, History as Clock,
@@ -11,6 +11,7 @@ import type { Draft, Opened, Published, Result, Status, Workspace } from './clie
 import { download, verify } from './figure'
 import { Analysis } from './Analysis'
 import { Upload } from './Upload'
+import { Recorded } from './Recorded'
 import { Exports, Guide, History, Modal } from './Dialogs'
 import './style.css'
 import '../src/files.css'
@@ -20,7 +21,7 @@ type Dialog = '' | 'guide' | 'history' | 'export' | 'confirm'
 const home = 'https://github.com/xinnylll/ScholarLens/tree/codex/scholarlens-p0'
 const workspaceOf = ({files, runs}: Workspace) => ({files, runs})
 
-function App() {
+function FilesApp({visible}: {visible:boolean}) {
   const worker = useRef<Engine | null>(null)
   const [status, setStatus] = useState<Status>({phase: 'loading', message: 'Preparing the analysis engine'})
   const [workspace, update] = useState<Workspace>(empty)
@@ -145,12 +146,15 @@ function App() {
   const ready = status.phase === 'ready'
   const active = workspace.files.active
 
-  return <>
+  // Keep the in-memory worker outside Activity. Deactivate the dialog and
+  // figure effects on the other route without losing drafts or selections.
+  return <Activity mode={visible?'visible':'hidden'}>
     <header className="pageHead">
       <div className="bar">
         <button className="brand" onClick={back} aria-label="ScholarLens home"><Lens />ScholarLens</button>
-        <span className="edition">Data explorer</span>
+        <span className="edition">File explorer</span>
         <nav aria-label="Resources">
+          <a href="#session" aria-label="Recorded agent session"><ArrowRight className="backToSession" /><span>Agent session</span></a>
           {active.length > 0 && <button onClick={() => show('history')}><Clock /> History</button>}
           <button aria-label="Guide" onClick={() => show('guide')}><BookOpen /><span>Guide</span></button>
           <a href={home} target="_blank" rel="noreferrer" aria-label="GitHub repository"><Github /><span>GitHub</span></a>
@@ -194,6 +198,28 @@ function App() {
     {dialog === 'export' && result && <Modal title="Export results" close={() => show('')}>
       <Exports save={kind => { download(result, kind); show('') }} />
     </Modal>}
+  </Activity>
+}
+
+function App() {
+  const [route, setRoute] = useState(location.hash)
+  const [opened, setOpened] = useState(location.hash === '#files')
+  useEffect(() => {
+    function routeChanged() {
+      setRoute(location.hash)
+      if (location.hash === '#files') setOpened(true)
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', routeChanged)
+    return () => window.removeEventListener('hashchange', routeChanged)
+  }, [])
+  const files = route === '#files'
+  useEffect(() => {
+    document.title = files ? 'ScholarLens · File explorer' : 'ScholarLens · Recorded agent session'
+  }, [files])
+  return <>
+    {!files && <Recorded route={route} home={home} />}
+    {opened && <FilesApp visible={files}/>}
   </>
 }
 

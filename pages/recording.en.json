@@ -1,0 +1,26 @@
+[
+  {
+    "study_sha256": "3dd3b828ed22b50906ef6d9f1b03ad9216f564d6f6dce3e333fc7eb7cc63da96",
+    "label": "Ask",
+    "title": "Cross-institution collaboration",
+    "question": "Did the share of cross-institution papers change from 2019 to 2024 beyond sampling error?",
+    "guide": "Each green dot represents one year. Shift-click the last three dots to inspect the rows used in the follow-up.",
+    "reading": "The share among classifiable papers was {annual[0][rate]:.2%} in {annual[0][year]} and {annual[5][rate]:.2%} in {annual[5][year]}. The blue 95% interval for the difference spans zero. Both an increase and a decrease are plausible. Missing affiliations could bias the comparison."
+  },
+  {
+    "study_sha256": "692e34d7ffabf77c3d11ea27deda9adce390fdd87bdb040a4499bd7a74a5797f",
+    "label": "Follow up",
+    "title": "Coauthorship in selected years",
+    "question": "In the years I selected, how do prolific authors collaborate? Who connects different groups?",
+    "guide": "Select a name in the ranked list and zoom with +. Color indicates community. Larger dots mean higher betweenness.",
+    "reading": "For {selected_years[0]}–{selected_years[2]}, the network includes {authors} authors and {pairs} coauthor pairs. {leaders[0][name]} reaches {leaders[0][other_groups]} other communities through {leaders[0][outside_collaborators]} collaborators. The ranking uses direct reach first, then betweenness."
+  },
+  {
+    "study_sha256": "7c13f396df3fa2bd7e95cf553f91f41991d0d0fb5bbfb11113a4c32d6d332996",
+    "label": "Revise",
+    "title": "The same ties, regrouped",
+    "question": "Keep the same authors and ties. Can we make connections between groups easier to see?",
+    "guide": "Hover over a colored band to trace ties across groups. Use 直连对照 to see straight links and 恢复束线 to restore the bundles.",
+    "reading": "The revision reuses all {authors} authors and {pairs} pairs. Of these pairs, {cross_group_pairs} connect different communities. Compare the two saved layouts below. A lower obstruction count can come with more crossings."
+  }
+]

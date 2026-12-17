@@ -8,12 +8,15 @@ export const prefix = '/ScholarLens/'
 export const production = 'https://xinnylll.github.io' + prefix
 export const artifacts = '.local/pages-tests'
 export const manifest = JSON.parse(readFileSync('docs/browser/manifest.json', 'utf8'))
-export const files = new Set(['index.html','third-party.md','browser/manifest.json',
+export const recordedPath = 'agent-runs/v3-20261218/'
+export const recording = JSON.parse(readFileSync('docs/'+recordedPath+'manifest.json','utf8'))
+export const files = new Set([recordedPath+'manifest.json',...Object.keys(recording.files).map(n=>recordedPath+n),
+  'index.html','third-party.md','browser/manifest.json',
   ...Object.keys(manifest).map(name => 'browser/' + name)])
-const types = {'.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json',
+const types = {'.png':'image/png', '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json',
   '.wasm': 'application/wasm', '.zip': 'application/zip', '.woff2': 'font/woff2'}
 
-export async function session(live, act) {
+export async function session(live, act, {hasTouch=false}={}) {
   let server, browser
   try {
     let baseURL = production
@@ -35,7 +38,7 @@ export async function session(live, act) {
       baseURL = 'http://127.0.0.1:' + server.address().port + prefix
     }
     browser = await chromium.launch({channel:process.env.SL_BROWSER || 'chrome', headless:true})
-    const context = await browser.newContext({baseURL, viewport:{width:1440, height:900},
+    const context = await browser.newContext({baseURL, hasTouch, viewport:{width:1440, height:900},
       acceptDownloads:true})
     const page = await context.newPage()
     page.setDefaultTimeout(15000)

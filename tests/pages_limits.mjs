@@ -26,7 +26,7 @@ await session(false,async(p,ctx,url)=>{
   // A corrupted cached engine must fail before any uploaded file is read.
   const corrupt=async route=>route.fulfill({status:200,body:'invalid',contentType:'application/zip'})
   await ctx.route('**/browser/engine.zip*',corrupt)
-  await p.goto(url)
+  await p.goto(url+'#files')
   await button(p,'Retry').waitFor({timeout:45000})
   assert(await p.locator('.pick').isDisabled())
   await ctx.unroute('**/browser/engine.zip*',corrupt)

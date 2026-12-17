@@ -3,6 +3,7 @@
 from hashlib import sha256
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -11,7 +12,7 @@ from engine.files.reader import FileError
 from engine.vis.dependencies import required
 from engine.vis.retrieval import catalog
 from pages.bridge import Session, VIEWPORTS
-from scripts.pages import MODULES, LOCK, fetch_asset, sri
+from scripts.pages import MODULES, LOCK, fetch_asset, recording, sri
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "docs/browser"
@@ -106,6 +107,24 @@ class PagesTests(unittest.TestCase):
                                                 "defusedxml/")) or name in ("bridge.py", "catalog.json")
                                 for name in archive.namelist()))
         self.assertTrue((ROOT / "docs/.nojekyll").exists())
+
+    def test_recorded_guides_require_the_matching_run(self):
+        session = recording()
+        self.assertEqual(session["mode"], "recorded live")
+        self.assertEqual(len(session["notes"]), len(session["turns"]))
+        for n, note in enumerate(session["notes"], start=1):
+            self.assertEqual(note["study_sha256"], session["files"][f"q{n}.json"])
+            self.assertNotIn("{", note["reading"])
+        with TemporaryDirectory() as tmp, patch("scripts.pages.SOURCE", Path(tmp)):
+            path = Path(tmp) / "recording.en.json"
+            notes = json.loads((ROOT / "pages" / path.name).read_bytes())
+            notes[0]["study_sha256"] = notes[1]["study_sha256"]
+            path.write_text(json.dumps(notes), "utf8")
+            with self.assertRaisesRegex(ValueError, "translation"):
+                recording()
+            path.write_text("[]", "utf8")
+            with self.assertRaisesRegex(ValueError, "Missing guide"):
+                recording()
 
     def test_runtime_rejects_unknown_source_or_sri(self):
         spec = LOCK["runtime"]

@@ -154,7 +154,7 @@ nav a:last-child { margin-right:-10px }
 .inspect:hover:enabled { background:#dbf1ec }
 .expanded .plot { position:fixed; inset:0; z-index:5; border-radius:0; border:0 }
 .expanded .chartArea { flex:1; min-height:0 }
-body:has(.expanded), body:has(dialog[open]), body:has(.busy) { overflow:hidden }
+body:has(.expanded,dialog[open],.busy):not(:has(.recordPage)) { overflow:hidden }
 .findings { padding:24px; color:#29495e }
 .findings h2 { font-size:20px; color:var(--ink) }
 .finding { font-size:18px; line-height:1.42; margin-top:12px; font-weight:520; color:var(--ink) }

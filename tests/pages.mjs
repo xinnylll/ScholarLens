@@ -30,7 +30,7 @@ await session(live,async(p,context,url)=>{
   })
   try {
     const start=Date.now()
-    const loaded=await p.goto(url,{timeout:90000})
+    const loaded=await p.goto(url+'#files',{timeout:90000})
     assert.equal(loaded.status(),200)
     assert.equal(digest(await loaded.body()),digest(readFileSync('docs/index.html')))
     await p.getByText('Browser analysis ready',{exact:true}).or(p.locator('.notice')).waitFor({timeout:150000})
