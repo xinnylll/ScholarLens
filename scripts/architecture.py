@@ -16,7 +16,10 @@ File intent preserves the selected columns, period, aggregation, scope and extre
 The paired-input example verifies two original exports outside the application.
 The HTTP test uses the same snapshot initialization as the shared startup endpoint.
 A separate capacity test checks the browser limit and both table bounds at the reader.
-The public GitHub Pages path uses a WebAssembly worker in place of the loopback server.
+The default Pages route replays audited article studies from docs/agent-runs/.
+It reuses the comparison component after checking the parent, source rows and settings.
+The recording and its English notes never enter fresh-question retrieval.
+The separate Pages file route runs a WebAssembly worker in place of the loopback server.
 It shares analysis.py, encoding.py, render.js and the source index. A browser-only
 binding and sample interaction check gates publication to that tab's FileStore.
 """

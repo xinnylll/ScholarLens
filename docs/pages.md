@@ -1,12 +1,14 @@
 # Using the public file explorer
 
-[Open ScholarLens](https://xinnylll.github.io/ScholarLens/). The first visit downloads about 14 MiB of program files. The page can start reading a table as soon as the engine is ready. No local setup, access code, API key or model credits are needed for this route.
+[Open the file explorer](https://xinnylll.github.io/ScholarLens/#files) directly. The [main entry](https://xinnylll.github.io/ScholarLens/) opens a recorded multi-agent session. Choose **Explore a file** to start the independent rule-based analysis. The first file visit downloads about 14 MiB of program files. The page can start reading a table as soon as the engine is ready. No local setup, access code, API key or model credits are needed for this route.
 
 1. Leave the question blank for automatic analysis, or enter a question with field names and a calculation. Choose a file or drop it onto the page. Choose a visible sheet or JSON array if asked. A CSV or TSV should have a header row. Save formula results in Excel before opening a workbook.
 2. Read **Result**, **Why this figure?** and any notes. Check the calculation, types and missing values with **Edit analysis**. The browser uses deterministic field rules, keyword matches and compatible technique cards. It does not send questions to a model. Asking for a group by name does not automatically filter to that group.
 3. Select a mark, a legend group or a region. Open **Inspect** to see the contributing source records. Click a numbered row to find its mark. Ask a follow-up with the selection active to analyze just those records. Clear the selection for the current scope.
 4. Reopen earlier results with **History**. The short hash distinguishes files with the same name. **Export** can save a standalone interactive HTML or a JSON analysis record. Both may include sensitive values. Exported files remain on the device after the tab is closed.
 5. Remove individual tables from **History**, use **Clear workspace**, or reload. Uploaded tables are not written into the GitHub repository, browser storage or the other ScholarLens services.
+
+Switch to **Agent session** to inspect the recorded figures. Your file workspace remains in memory in this tab. The recording reads only public study assets. Returning to **Explore a file** restores your file session. Reload to clear it.
 
 ## A short review path
 
@@ -16,7 +18,7 @@
 | Mauna Loa CO₂, XLSX | Choose **Annual means**, select a year and inspect it | The series covers 67 observations, from 315.98 ppm in 1959 to 427.35 ppm in 2025. |
 | Zachary’s karate club, JSON | Select a node and inspect its incident records | The full undirected graph has 34 endpoints and 78 links. Louvain uses edge weights and seed 42. Betweenness uses unweighted paths through the entire graph. |
 
-These examples use public inputs from [Palmer Station LTER](https://github.com/allisonhorst/palmerpenguins), [NOAA GML](https://github.com/datasets/co2-ppm) and [NetworkX](https://github.com/networkx/networkx/blob/networkx-3.5/networkx/generators/social.py). See [fixture provenance](../tests/fixtures/files/README.md) for the exact CSV sources. The small drawings on the home page depict those inputs. All three buttons open the actual files with the ordinary reader. No stored answers are used.
+These examples use public inputs from [Palmer Station LTER](https://github.com/allisonhorst/palmerpenguins), [NOAA GML](https://github.com/datasets/co2-ppm) and [NetworkX](https://github.com/networkx/networkx/blob/networkx-3.5/networkx/generators/social.py). See [fixture provenance](../tests/fixtures/files/README.md) for the exact CSV sources. The small drawings on the file page depict those inputs. All three buttons open the actual files with the ordinary reader. No stored answers are used.
 
 ## Scope and limits
 

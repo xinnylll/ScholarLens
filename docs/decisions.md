@@ -206,3 +206,45 @@ The work stays on `codex/scholarlens-p0`. Every numbered step is a separate comm
 Use a two-stage prepare and publish protocol. The page passes structured data to sandboxed figures with fixed scripts. Hold a candidate until result coverage and a representative interaction at each of three viewports are verified. Newly attached frames can start at zero size, so request layout before navigation and wait for a nonzero viewport before rendering. History uses short source hashes to distinguish same-name uploads. The desktop application retains its own full diagnostic path.
 
 **Rollback.** Unpublish only this repository's Pages site to withdraw the new link. Revert the public entry point and its source on `codex/scholarlens-p0` if needed. The original Worker, main, archived figures, evidence and video need no rollback.
+
+## Reviewer entry and metered runs · December 2026
+
+**Problem.** The browser file workspace used to be the front door. It explains little about the question-driven article workflow. Scripted tests alone cannot establish what a live provider will produce. The protected Worker is an independent deployment.
+
+**Options.** Link only to the local server, retain the file-first home, or make a separately versioned, interactive recording the main entry. A static client cannot privately hold a server credential.
+
+**Choice and reason.** Lead with the recorded article session. Keep the deterministic file workspace at `#files`, with local-only input processing. Only entering that workspace loads the Python worker. Export each accepted figure in a scripts-only sandbox, accompanied by its actual SQL, program, selected rows, final checks, attempt history and a separate numerical audit. Serve no mutable history or key. The application does not retrieve these outputs to answer new questions. The English guide is pinned to each study digest and fills its amounts from that audit. Reuse the local comparison component after checking both table contents and measurement settings. Keep the in-memory file engine mounted across route changes, and deactivate the inactive route’s dialogs to keep the other screen usable. Preserve previous exports byte for byte.
+
+**Rollback.** Restore the prior Pages sources, tests and their matching generated assets together. The earlier entry is available at `c1bea65` on the project branch. The original gallery and Worker need no migration.
+
+## Provider failures, usage and evidence
+
+**Problem.** A catalog entry establishes discoverability. It cannot establish response availability, quality or a monetary charge. The gateway returned HTTP 500 during the study. A subprocess inherited an incomplete Git configuration after secret removal.
+
+**Options.** Retry invisibly, change providers, or keep the selected model, reserve before each send and record failures. A fresh ledger per invocation would lose the study-wide count.
+
+**Choice and reason.** Keep an append-only sequence of numbered reservations in the same study. A request finishes by updating its reservation with a narrow receipt. Streaming is opt-in. Exclude hidden reasoning, raw gateway responses, headers and raw provider request IDs from the archive. Reject incomplete streams and fail when usage is absent. Save the requested and returned identifiers separately. A missing charge is unknown. Obtain the Git revision in an allowlisted environment before creating the attempt. Count no POST for the early initialization failure. Report that gap separately.
+
+**Scope.** Tests run without model access. The original live protocol defaults to 3 attempts per question and 30 requests across the study. After request 19 the owner authorized continuing beyond those defaults. Each further command explicitly permits one bounded attempt, with the original request, time and reported-token checks inside the application. This authorization does not alter public site quotas or allow automatic retries. Reported token counts arrive after each response, so an already-issued request can cross the token threshold. The output then fails acceptance.
+
+**Rollback.** Omit the continuation flag and stream option to return to the default request policy. Retain all receipts, including unsuccessful attempts. To remove the study driver, retain the simulated entry and original article workflow.
+
+## Shared contracts for generation and review
+
+**Problem.** Real runs exposed a reserved-name conflict, unsupported array indexing and a request to duplicate a source uniqueness guarantee. An earlier renderer bound an interval line where the Planner had specified a circle.
+
+**Options.** Relax the verifier, specialize the study, or improve the same constraints for every task and make failures actionable.
+
+**Choice and reason.** Give the Planner the actual source names and one budgeted validation repair. Report multiple invalid index locations to the renderer. Pass the existing dictionary to the Reviewer, including primary keys and join caveats. Keep the AST, marks, coverage and query restrictions. Record the actual source revision and prompt digests per attempt so changes between attempts are visible.
+
+**Rollback.** Restore the earlier general prompts, diagnostic text and review envelope in the corresponding source commits. The accepted studies are static and keep their original SHA-256 digests.
+
+## Browser preflight on Unix
+
+**Problem.** A filtered child environment dropped the directories used to locate a cached browser. Passing the entire process environment would also expose secrets.
+
+**Options.** Forward the entire environment, force a system browser, or pass only the browser search paths.
+
+**Choice and reason.** Add `HOME`, `XDG_CACHE_HOME` and `PLAYWRIGHT_BROWSERS_PATH` to the allowlist and test the environment actually passed to Node. Windows Chrome was exercised locally. Native Unix browser execution remains unverified.
+
+**Rollback.** Revert the preflight environment change in `a1929fd` and configure a system browser explicitly.

@@ -19,3 +19,21 @@ Setting `SL_CHAT_TRANSPORT=stream` requests server-sent events with final usage.
 Record the returned model identifier separately from the requested model. No raw HTTP headers, credentials, hidden reasoning or provider diagnostics are exported. A missing charge stays unknown. Token counts alone are not an invoice.
 
 Results go to a fresh directory under `.local/intent/`. A rendered attempt must pass an independent audit before the next question can use it. The follow-up uses a real selection, and a layout revision must preserve all ordered data. Do not replace a missing step with a replay. Keep old recordings separate.
+
+## Verify an accepted result
+
+The [published session](live-study.md) can be checked without sending a prompt. From the repository root, with the project environment active, run
+
+```sh
+python -m tests.audit --live-archive docs/agent-runs/v3-20261218 --geometry
+```
+
+For a newly authorized run, use the actual turn number and rendered attempt number in the same study directory. The following example is the first slot of a new study. The capture and audit read local files and require Chrome. Run this step in a process without provider settings.
+
+```sh
+python -m tests.live_audit --study live-example --turn 1 --attempt 1 --capture --accept
+```
+
+The audit compares source IDs, numeric results, the saved model receipts and the displayed marks. It accepts a result only when all checks pass. Its display checks target the published study's schema and labels. If a fresh provider produces a different valid analysis or program, review the new evidence and its independent checks before accepting it. Never change a recorded output to make a check pass. The next turn reads the previously accepted version. Repeat for the next question, preserving all attempts.
+
+The [packager](../scripts/release_intent.py) writes a fresh version under `docs/agent-runs/`. It checks the receipts and original render output before export. Packaging does not change the public entry or push files. A different public session also needs a matching guide, reader checks and a new build. Keep all older versions intact.
