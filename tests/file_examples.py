@@ -18,7 +18,7 @@ ARTIFACTS = ROOT / ".local/file-review"
 INPUTS = ARTIFACTS / "inputs"
 
 
-def excel(name, title, columns, data):
+def workbook(title, columns, data):
     book = Workbook()
     book.properties.creator = "ScholarLens file checks"
     book.properties.created = datetime(2026, 12, 17)
@@ -34,27 +34,40 @@ def excel(name, title, columns, data):
     buf = BytesIO()
     book.save(buf)
     # Normalize workbook creation metadata for stable source digests on replay.
-    with ZipFile(buf) as src, ZipFile(INPUTS / name, "w") as dst:
+    output = BytesIO()
+    with ZipFile(buf) as src, ZipFile(output, "w") as dst:
         for item in sorted(src.namelist()):
             blob = src.read(item)
             if item == "docProps/core.xml":
                 blob = re.sub(rb"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", b"2026-12-17T00:00:00Z", blob)
             info = ZipInfo(item, (2026, 12, 17, 0, 0, 0))
+            info.create_system = 0
             dst.writestr(info, blob, compress_type=ZIP_DEFLATED)
+    return output.getvalue()
+
+
+def excel(name, title, columns, data):
+    (INPUTS / name).write_bytes(workbook(title, columns, data))
+
+
+def public_examples():
+    """Use exactly the same public bytes in the test harness and the web build."""
+    with (SOURCES / "co2-annmean-mlo.csv").open(encoding="utf8") as f:
+        rows = [(int(r["Year"]), float(r["Mean"]), float(r["Uncertainty"])) for r in csv.DictReader(f)]
+    annual = workbook("Annual means", ["Year", "CO₂ (ppm)", "Uncertainty (ppm)"], rows)
+    edges = [{"source": f"P{i:02}", "target": f"P{j:02}", "weight": d["weight"]}
+             for i, j, d in nx.karate_club_graph().edges(data=True)]
+    club = (json.dumps({"edges": edges}, indent=2) + "\n").replace("\n", "\r\n").encode()
+    return {"penguins.csv": (SOURCES / "penguins.csv").read_bytes(), "atmosphere.xlsx": annual, "club.json": club}
 
 
 def make():
     INPUTS.mkdir(parents=True, exist_ok=True)
     for kind in ("figures", "records", "screens"):
         (ARTIFACTS / kind).mkdir(exist_ok=True)
-    copyfile(SOURCES / "penguins.csv", INPUTS / "penguins.csv")
+    for name, data in public_examples().items():
+        (INPUTS / name).write_bytes(data)
     copyfile(SOURCES / "readings.xls", INPUTS / "readings.xls")
-    with (SOURCES / "co2-annmean-mlo.csv").open(encoding="utf8") as f:
-        rows = [(int(r["Year"]), float(r["Mean"]), float(r["Uncertainty"])) for r in csv.DictReader(f)]
-    excel("atmosphere.xlsx", "Annual means", ["Year", "CO₂ (ppm)", "Uncertainty (ppm)"], rows)
-    edges = [{"source": f"P{i:02}", "target": f"P{j:02}", "weight": d["weight"]}
-             for i, j, d in nx.karate_club_graph().edges(data=True)]
-    (INPUTS / "club.json").write_text(json.dumps({"edges": edges}, indent=2) + "\n", "utf8")
     # Independent controlled cases. These are not empirical observations.
     excel("渠道统计.xlsx", "渠道统计", ["渠道", "成功数", "总数"],
           [["网页", 8, 100], ["手机", 9, 60], ["门店", 20, 75], ["网页", 6, 100],

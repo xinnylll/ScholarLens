@@ -1,0 +1,394 @@
+{
+  "edges": [
+    {
+      "source": "P00",
+      "target": "P01",
+      "weight": 4
+    },
+    {
+      "source": "P00",
+      "target": "P02",
+      "weight": 5
+    },
+    {
+      "source": "P00",
+      "target": "P03",
+      "weight": 3
+    },
+    {
+      "source": "P00",
+      "target": "P04",
+      "weight": 3
+    },
+    {
+      "source": "P00",
+      "target": "P05",
+      "weight": 3
+    },
+    {
+      "source": "P00",
+      "target": "P06",
+      "weight": 3
+    },
+    {
+      "source": "P00",
+      "target": "P07",
+      "weight": 2
+    },
+    {
+      "source": "P00",
+      "target": "P08",
+      "weight": 2
+    },
+    {
+      "source": "P00",
+      "target": "P10",
+      "weight": 2
+    },
+    {
+      "source": "P00",
+      "target": "P11",
+      "weight": 3
+    },
+    {
+      "source": "P00",
+      "target": "P12",
+      "weight": 1
+    },
+    {
+      "source": "P00",
+      "target": "P13",
+      "weight": 3
+    },
+    {
+      "source": "P00",
+      "target": "P17",
+      "weight": 2
+    },
+    {
+      "source": "P00",
+      "target": "P19",
+      "weight": 2
+    },
+    {
+      "source": "P00",
+      "target": "P21",
+      "weight": 2
+    },
+    {
+      "source": "P00",
+      "target": "P31",
+      "weight": 2
+    },
+    {
+      "source": "P01",
+      "target": "P02",
+      "weight": 6
+    },
+    {
+      "source": "P01",
+      "target": "P03",
+      "weight": 3
+    },
+    {
+      "source": "P01",
+      "target": "P07",
+      "weight": 4
+    },
+    {
+      "source": "P01",
+      "target": "P13",
+      "weight": 5
+    },
+    {
+      "source": "P01",
+      "target": "P17",
+      "weight": 1
+    },
+    {
+      "source": "P01",
+      "target": "P19",
+      "weight": 2
+    },
+    {
+      "source": "P01",
+      "target": "P21",
+      "weight": 2
+    },
+    {
+      "source": "P01",
+      "target": "P30",
+      "weight": 2
+    },
+    {
+      "source": "P02",
+      "target": "P03",
+      "weight": 3
+    },
+    {
+      "source": "P02",
+      "target": "P07",
+      "weight": 4
+    },
+    {
+      "source": "P02",
+      "target": "P08",
+      "weight": 5
+    },
+    {
+      "source": "P02",
+      "target": "P09",
+      "weight": 1
+    },
+    {
+      "source": "P02",
+      "target": "P13",
+      "weight": 3
+    },
+    {
+      "source": "P02",
+      "target": "P27",
+      "weight": 2
+    },
+    {
+      "source": "P02",
+      "target": "P28",
+      "weight": 2
+    },
+    {
+      "source": "P02",
+      "target": "P32",
+      "weight": 2
+    },
+    {
+      "source": "P03",
+      "target": "P07",
+      "weight": 3
+    },
+    {
+      "source": "P03",
+      "target": "P12",
+      "weight": 3
+    },
+    {
+      "source": "P03",
+      "target": "P13",
+      "weight": 3
+    },
+    {
+      "source": "P04",
+      "target": "P06",
+      "weight": 2
+    },
+    {
+      "source": "P04",
+      "target": "P10",
+      "weight": 3
+    },
+    {
+      "source": "P05",
+      "target": "P06",
+      "weight": 5
+    },
+    {
+      "source": "P05",
+      "target": "P10",
+      "weight": 3
+    },
+    {
+      "source": "P05",
+      "target": "P16",
+      "weight": 3
+    },
+    {
+      "source": "P06",
+      "target": "P16",
+      "weight": 3
+    },
+    {
+      "source": "P08",
+      "target": "P30",
+      "weight": 3
+    },
+    {
+      "source": "P08",
+      "target": "P32",
+      "weight": 3
+    },
+    {
+      "source": "P08",
+      "target": "P33",
+      "weight": 4
+    },
+    {
+      "source": "P09",
+      "target": "P33",
+      "weight": 2
+    },
+    {
+      "source": "P13",
+      "target": "P33",
+      "weight": 3
+    },
+    {
+      "source": "P14",
+      "target": "P32",
+      "weight": 3
+    },
+    {
+      "source": "P14",
+      "target": "P33",
+      "weight": 2
+    },
+    {
+      "source": "P15",
+      "target": "P32",
+      "weight": 3
+    },
+    {
+      "source": "P15",
+      "target": "P33",
+      "weight": 4
+    },
+    {
+      "source": "P18",
+      "target": "P32",
+      "weight": 1
+    },
+    {
+      "source": "P18",
+      "target": "P33",
+      "weight": 2
+    },
+    {
+      "source": "P19",
+      "target": "P33",
+      "weight": 1
+    },
+    {
+      "source": "P20",
+      "target": "P32",
+      "weight": 3
+    },
+    {
+      "source": "P20",
+      "target": "P33",
+      "weight": 1
+    },
+    {
+      "source": "P22",
+      "target": "P32",
+      "weight": 2
+    },
+    {
+      "source": "P22",
+      "target": "P33",
+      "weight": 3
+    },
+    {
+      "source": "P23",
+      "target": "P25",
+      "weight": 5
+    },
+    {
+      "source": "P23",
+      "target": "P27",
+      "weight": 4
+    },
+    {
+      "source": "P23",
+      "target": "P29",
+      "weight": 3
+    },
+    {
+      "source": "P23",
+      "target": "P32",
+      "weight": 5
+    },
+    {
+      "source": "P23",
+      "target": "P33",
+      "weight": 4
+    },
+    {
+      "source": "P24",
+      "target": "P25",
+      "weight": 2
+    },
+    {
+      "source": "P24",
+      "target": "P27",
+      "weight": 3
+    },
+    {
+      "source": "P24",
+      "target": "P31",
+      "weight": 2
+    },
+    {
+      "source": "P25",
+      "target": "P31",
+      "weight": 7
+    },
+    {
+      "source": "P26",
+      "target": "P29",
+      "weight": 4
+    },
+    {
+      "source": "P26",
+      "target": "P33",
+      "weight": 2
+    },
+    {
+      "source": "P27",
+      "target": "P33",
+      "weight": 4
+    },
+    {
+      "source": "P28",
+      "target": "P31",
+      "weight": 2
+    },
+    {
+      "source": "P28",
+      "target": "P33",
+      "weight": 2
+    },
+    {
+      "source": "P29",
+      "target": "P32",
+      "weight": 4
+    },
+    {
+      "source": "P29",
+      "target": "P33",
+      "weight": 2
+    },
+    {
+      "source": "P30",
+      "target": "P32",
+      "weight": 3
+    },
+    {
+      "source": "P30",
+      "target": "P33",
+      "weight": 3
+    },
+    {
+      "source": "P31",
+      "target": "P32",
+      "weight": 4
+    },
+    {
+      "source": "P31",
+      "target": "P33",
+      "weight": 4
+    },
+    {
+      "source": "P32",
+      "target": "P33",
+      "weight": 5
+    }
+  ]
+}

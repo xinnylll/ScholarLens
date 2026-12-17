@@ -5,10 +5,8 @@ from uuid import uuid4
 
 from ..agents import Stopped, VerificationError, fingerprint, preflight
 from ..vis.dependencies import required
-from .measures import calculate
-from .planner import plan
-from .reader import FileError, require
-from .store import describe_plan, source_indices
+from .analysis import analyze
+from .reader import FileError
 from .visual import compile_design
 
 
@@ -16,12 +14,7 @@ def study(entry, data, parent, stop, notify):
     started = time.monotonic()
     uid = "file-" + uuid4().hex
     question = data.get("question", "")
-    config = data.get("config") or {}
-    require(isinstance(config, dict), "Invalid analysis settings.")
     selection = data.get("selection", {})
-    scope = data.get("scope", "selected" if selection else "current")
-    require(scope in ("all", "current", "selected"), "Choose an analysis scope.")
-    indices = source_indices(entry, parent, selection, scope)
     source = entry.source
     history, trace = [], []
 
@@ -36,21 +29,7 @@ def study(entry, data, parent, stop, notify):
         trace.append(dict(run_id=uid, node=role, **record))
         notify(record)
 
-    event("DataProfiler", "Read local fields", f"{len(source['names'])} fields · {len(indices):,} rows in scope")
-    intent = plan(source, question, config, indices)
-    event("Planner", intent.spec["label"], intent.basis)
-    try:
-        result = calculate(intent)
-    except FileError as exc:
-        if config.get("method", "auto") != "auto" or question or intent.config["method"] == "counts":
-            raise
-        # Fall back only to an explicitly identified calculation on this same
-        # source. Do not imply an unsupported inference passed validation.
-        detail = f"{intent.spec['label']} unavailable. {exc} Showing record counts."
-        event("Repair", "Narrow the analysis", detail, stage="analysis")
-        intent = plan(source, "", {"method": "counts", "types": config.get("types")}, indices)
-        intent.warnings.append(detail)
-        result = calculate(intent)
+    intent, result, file = analyze(entry, data, parent, event)
     check()
     parent_id = parent["id"] if parent else None
     spec = compile_design(intent, result, question, parent_id)
@@ -70,10 +49,6 @@ def study(entry, data, parent, stop, notify):
         raise FileError("The figure did not pass the browser checks. Change the measure or analysis and try again.") from None
     event("Verifier", "Browser checks complete",
           f"{checks['marks']:,} marks · {len(checks['views'])} viewports", checks=checks)
-    warnings = source["warnings"] + intent.warnings + result.notes
-    file = dict(describe_plan(entry, intent), facts=result.facts, warnings=warnings,
-                indices=indices, positions=source["positions"], members=result.members,
-                method=intent.spec["label"], scope=scope)
     event("Reviewer", "Computed from source rows", result.caption)
     trace.append(dict(run_id=uid, node="Local execution", model=None, tokens=0, calls=0, cost=0,
                       engine="file-v1", config=intent.config, facts=result.facts, digest=source["digest"],
@@ -83,7 +58,7 @@ def study(entry, data, parent, stop, notify):
                 model="Local calculations", tokens=0, calls=0, costs=0, snapshot=source["digest"],
                 question=question.strip() or ("Analyze this file" if not parent else intent.spec["label"]),
                 network=result.network, operators=result.operators, lineage=result.lineage, measurements=result.trace,
-                scope=f"{result.facts['used']:,} of {len(indices):,} source rows in scope · " + source["name"],
+                scope=f"{result.facts['used']:,} of {len(intent.indices):,} source rows in scope · " + source["name"],
                 selection=selection, method=result.explanation, goal=intent.spec["label"], tables=result.tables,
                 queries={}, trace=trace, history=history, checks=checks,
                 libraries={s["alias"]: s["version"] for s in required(design).values()},

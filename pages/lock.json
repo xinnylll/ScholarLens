@@ -1,0 +1,63 @@
+{
+  "runtime": {
+    "file": "pyodide-0.29.3.tgz",
+    "version": "0.29.3",
+    "license": "MPL-2.0",
+    "url": "https://registry.npmjs.org/pyodide/-/pyodide-0.29.3.tgz",
+    "integrity": "sha512-22UBuhOJawj7vKUnS7/F3xK+515LJdjiMAHoCfuS6/PbHiOrSQVnYwDe+2sbVwiOZ3sMMexdXICew6NqOMQGgA=="
+  },
+  "wheels": {
+    "defusedxml": {
+      "version": "0.7.1",
+      "url": "https://files.pythonhosted.org/packages/07/6c/aa3f2f849e01cb6a001cd8554a88d4c77c5c1a31c95bdf1cf9301e6d9ef4/defusedxml-0.7.1-py2.py3-none-any.whl",
+      "sha256": "a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61",
+      "file": "defusedxml-0.7.1-py2.py3-none-any.whl",
+      "license": "PSFL"
+    },
+    "et-xmlfile": {
+      "version": "2.0.0",
+      "url": "https://files.pythonhosted.org/packages/c1/8b/5fe2cc11fee489817272089c4203e679c63b570a5aaeb18d852ae3cbba6a/et_xmlfile-2.0.0-py3-none-any.whl",
+      "sha256": "7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa",
+      "file": "et_xmlfile-2.0.0-py3-none-any.whl",
+      "license": "MIT"
+    },
+    "networkx": {
+      "version": "3.5",
+      "url": "https://files.pythonhosted.org/packages/eb/8d/776adee7bbf76365fdd7f2552710282c79a4ead5d2a46408c9043a2b70ba/networkx-3.5-py3-none-any.whl",
+      "sha256": "0030d386a9a06dee3565298b4a734b68589749a544acbb6c412dc9e2489ec6ec",
+      "file": "networkx-3.5-py3-none-any.whl",
+      "license": "BSD-3-Clause"
+    },
+    "openpyxl": {
+      "version": "3.1.5",
+      "url": "https://files.pythonhosted.org/packages/c0/da/977ded879c29cbd04de313843e76868e6e13408a94ed6b987245dc7c8506/openpyxl-3.1.5-py2.py3-none-any.whl",
+      "sha256": "5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2",
+      "file": "openpyxl-3.1.5-py2.py3-none-any.whl",
+      "license": "MIT"
+    },
+    "xlrd": {
+      "version": "2.0.2",
+      "url": "https://files.pythonhosted.org/packages/1a/62/c8d562e7766786ba6587d09c5a8ba9f718ed3fa8af7f4553e8f91c36f302/xlrd-2.0.2-py2.py3-none-any.whl",
+      "sha256": "ea762c3d29f4cca48d82df517b6d89fbce4db3107f9d78713e48cd321d5c9aa9",
+      "file": "xlrd-2.0.2-py2.py3-none-any.whl",
+      "license": "BSD"
+    }
+  },
+  "notices": {
+    "pyodide": {
+      "file": "pyodide.txt",
+      "url": "https://raw.githubusercontent.com/pyodide/pyodide/0.29.3/LICENSE",
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    },
+    "cpython": {
+      "file": "cpython.txt",
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.13.2/LICENSE",
+      "sha256": "78b12c3a81360b357002334f0e70ea0e92eebf7a9b358805c03c48484945f3bb"
+    },
+    "emscripten": {
+      "file": "emscripten.txt",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/4.0.9/LICENSE",
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    }
+  }
+}

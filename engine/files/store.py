@@ -5,7 +5,7 @@ from threading import RLock
 import time
 from uuid import uuid4
 
-from ..agents import dump
+from ..serialization import dump
 from .planner import plan
 from .profile import describe
 from .reader import MAX_BYTES, parse, require
@@ -83,9 +83,13 @@ class FileStore:
 
     def ingest(self, owner, name, body, sheet=None):
         require(owner, "Refresh before uploading.")
-        data = parse(name, body, sheet)
+        return self.register(owner, parse(name, body, sheet))
+
+    def register(self, owner, data):
+        """Accept a reader result from the native child or the isolated web worker."""
+        require(owner, "Refresh before uploading.")
         if "rows" not in data:
-            return dict(name=name, sheets=data["sheets"], chooseSheet=True)
+            return dict(name=data["name"], sheets=data["sheets"], chooseSheet=True)
         entry = Entry(uuid4().hex, owner, data,
                       len(dump(data).encode("utf8")) + 80 * len(data["names"]) * len(data["rows"]))
         info = describe_plan(entry, plan(data))

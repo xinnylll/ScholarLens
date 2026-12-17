@@ -139,6 +139,15 @@ def check(key, doc):
     assert doc["checks"]["marks"] == sum(len(t) for t in doc["tables"].values())
     assert doc["trace"][-1]["facts"] == info
     assert doc["history"][-1]["detail"] == cap
+    return check_numbers(key, doc, path)
+
+
+def check_numbers(key, doc, path):
+    """Recompute numerical claims independently of host-specific render checks."""
+    file, cap = doc["file"], doc["caption"]
+    info = file["facts"]
+    raw = path.read_bytes()
+    assert file["digest"] == doc["snapshot"] == sha256(raw).hexdigest()
     out = doc["tables"].get("observations", [])
     refs = file["members"].get("observations", [])
     groups = list(zip(out, refs, strict=True))

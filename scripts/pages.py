@@ -1,0 +1,213 @@
+"""Build the public, static /docs tree from a small allowlist. No site credentials."""
+
+import argparse
+from base64 import b64encode
+import hashlib
+from io import BytesIO
+import json
+from pathlib import Path
+import re
+import subprocess
+import tarfile
+from urllib.parse import urlparse
+from urllib.request import urlopen
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+from engine.frame import frame
+from engine.serialization import dump
+from engine.vis.dependencies import required
+from engine.vis.retrieval import catalog
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "pages"
+CACHE = ROOT / ".local/pages-cache"
+DOCS = ROOT / "docs"
+LOCK = json.loads((SOURCE / "lock.json").read_text("utf8"))
+RUNTIME = ("pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "pyodide-lock.json", "python_stdlib.zip")
+MODULES = (
+    "__init__.py", "serialization.py", "compute/__init__.py", "compute/graph.py", "compute/stats.py",
+    "vis/__init__.py", "vis/retrieval.py", "vis/profile.py", "vis/signals.yaml", "files/__init__.py",
+    "files/analysis.py", "files/encoding.py", "files/store.py", "files/planner.py", "files/methods.yaml",
+    "files/profile.py", "files/measures.py", "files/reader.py",
+)
+
+
+def check(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def sri(data, algo="sha256"):
+    return algo + "-" + b64encode(hashlib.new(algo, data).digest()).decode()
+
+
+def fetch_asset(record, host, online):
+    url = record["url"]
+    path = CACHE / record["file"]
+    check(path.parent == CACHE and urlparse(url).scheme == "https" and urlparse(url).netloc == host, "Invalid source")
+    if path.is_file() and not path.is_symlink():
+        data = path.read_bytes()
+    else:
+        check(online and not path.is_symlink(), f"Missing {path.name}. Run npm run pages:prepare first.")
+        with urlopen(url, timeout=60) as response:
+            check(response.geturl() == url, "Unexpected redirect")
+            data = response.read(24 * 1024**2)
+    ok = (sri(data, "sha512") == record["integrity"]) if "integrity" in record else sha(data) == record["sha256"]
+    check(ok, f"Integrity mismatch for {path.name}")
+    if not path.exists():
+        path.write_bytes(data)
+    return data
+
+
+def runtime(online):
+    spec = LOCK["runtime"]
+    raw = fetch_asset(spec, "registry.npmjs.org", online)
+    declared = json.loads((SOURCE / "package.json").read_text("utf8"))
+    with tarfile.open(fileobj=BytesIO(raw), mode="r:gz") as package:
+        meta = json.load(package.extractfile("package/package.json"))
+        check(meta["name"] == "pyodide" and meta["version"] == declared["dependencies"]["pyodide"] == spec["version"]
+              and meta["license"] == spec["license"] == "MPL-2.0", "Unapproved runtime")
+        files = {"runtime/" + n: package.extractfile("package/" + n).read() for n in RUNTIME}
+    notices = ["ScholarLens · Browser runtime notices", "Pyodide is distributed unmodified under MPL 2.0.",
+               "Corresponding source: https://github.com/pyodide/pyodide/tree/" + meta["version"],
+               "Additional notices for the UI, D3 and Plot: ../third-party.md"]
+    for name, item in LOCK["notices"].items():
+        text = fetch_asset(item, "raw.githubusercontent.com", online).decode("utf8")
+        check(len(text) > 1000 and "license" in text.lower(), "Unexpected license content")
+        notices += [name + " · " + item["url"], text]
+    return files, notices
+
+
+def modules(online, notices):
+    pinned = (ROOT / "requirements.txt").read_text("utf8").splitlines()
+    contents = {"engine/" + name: (ROOT / "engine" / name).read_bytes() for name in MODULES}
+    for name, item in LOCK["wheels"].items():
+        check(f"{name}=={item['version']}" in pinned, "Browser and server pins differ")
+        wheel = fetch_asset(item, "files.pythonhosted.org", online)
+        with ZipFile(BytesIO(wheel)) as package:
+            licenses = [p for p in package.namelist() if ".dist-info/" in p and
+                        re.fullmatch(r"LICEN[SC]E(?:\.\w+)?", Path(p).name)]
+            check(licenses and item["license"] in ("MIT", "PSFL", "BSD", "BSD-3-Clause"), "Missing wheel license")
+            notices += [name + " " + item["version"] + " · " + item["license"], item["url"]]
+            for path in sorted(licenses):
+                notices.append(package.read(path).decode("utf8"))
+            for path in package.namelist():
+                if (not path.startswith(name.replace("-", "_") + "/") or
+                        not path.endswith(".py") or "tests" in path.split("/")):
+                    continue
+                check(re.fullmatch(r"[\w./-]+", path) and not path.startswith("/") and
+                      ".." not in path and path not in contents, "Unexpected wheel member")
+                contents[path] = package.read(path)
+    libs = required(None)
+    cards = [c.model_dump() for c in catalog().values() if all(l.package in libs for l in c.libraries)]
+    check(all(c["renderer"] == "svg" for c in cards if c["parameters"].get("local")), "Unsupported local renderer")
+    contents["catalog.json"] = dump(dict(cards=cards, libraries={n: r["version"] for n, r in libs.items()})).encode()
+    contents["bridge.py"] = (SOURCE / "bridge.py").read_bytes()
+    buf = BytesIO()
+    with ZipFile(buf, "w") as bundle:
+        for path, data in sorted(contents.items()):
+            info = ZipInfo(path)
+            info.create_system = 0
+            bundle.writestr(info, data, compress_type=ZIP_DEFLATED, compresslevel=9)
+    return buf.getvalue()
+
+
+def figure():
+    # Reuse the validated host. Keep both executable scripts byte-invariant across
+    # uploads. Each srcdoc receives one inert JSON data block with '<' escaped.
+    body = frame(dict(code=(ROOT / "engine/files/render.js").read_text("utf8"), tables=None))
+    nonce = re.search(r"script-src 'nonce-([^']+)'", body)[1]
+    body = body.replace(f" nonce='{nonce}'", "")
+    start = body.index("const token=")
+    end = body.index("const send=", start)
+    aliases = dump([s["alias"] for s in required(None).values()])
+    body = (body[:start] + "const {token,source,grammar,relation,verify}=JSON.parse("
+            "document.getElementById('sl-data').textContent);\n"
+            f"const aliases={aliases},tree=null,required=null;\n" + (SOURCE / "checks.js").read_text("utf8")
+            + "\n" + body[end:])
+    # A just-attached sandbox may start with a 0 x 0 viewport. The host's
+    # existing resize handler will draw when it has a real layout box.
+    check(body.count("function draw(){") == 1, "Review browser frame initialization")
+    body = body.replace("function draw(){", "function draw(){\n if(!innerWidth||!innerHeight)return;")
+    marker = "send('ready',required?"
+    check(body.count(marker) == 1, "The frame host changed. Review the browser verifier.")
+    body = body.replace(marker, "if(verify){send('ready',inspectFrame());return}\n  " + marker)
+    body = body.replace("<body>", '<body><script id="sl-data" type="application/json">__SL_FRAME_VALUES__</script>')
+    blocks = re.findall("<script>(.*?)</script>", body, re.S)
+    check(len(blocks) == 2 and body.count("__SL_FRAME_VALUES__") == 1, "Expected two trusted scripts")
+    hashes = " ".join("'" + sri(s.encode()) + "'" for s in blocks)
+    return body.replace(f"'nonce-{nonce}'", hashes), hashes
+
+
+def examples():
+    from tests.file_examples import public_examples
+    public = public_examples()
+    # Exactly three public sources. Never copy a directory of user inputs.
+    names = ("penguins.csv", "atmosphere.xlsx", "club.json")
+    return {"examples/" + name: public[name] for name in names}
+
+
+def previews():
+    """Small drawings of public example inputs, separate from live calculations."""
+    import csv
+    import networkx as nx
+    root = ROOT / "tests/fixtures/files"
+    with (root / "penguins.csv").open(encoding="utf8") as f:
+        points = [(float(r["bill_length_mm"]), float(r["bill_depth_mm"]), r["species"])
+                  for r in csv.DictReader(f) if r["bill_length_mm"] != "NA" and r["bill_depth_mm"] != "NA"]
+    with (root / "co2-annmean-mlo.csv").open(encoding="utf8") as f:
+        values = [float(r["Mean"]) for r in csv.DictReader(f)]
+    graph = nx.karate_club_graph()
+    return dict(points=points, values=values, edges=list(graph.edges()),
+                vertices=[(graph.degree(n), graph.nodes[n]["club"]) for n in graph])
+
+
+def assets(online):
+    CACHE.mkdir(exist_ok=True, parents=True)
+    files, notices = runtime(online)
+    files["engine.zip"] = modules(online, notices)
+    files["NOTICE.txt"] = "\n\n".join(notices).strip().encode() + b"\n"
+    config = dict(digest=sha(files["engine.zip"]), version=LOCK["runtime"]["version"])
+    worker = (SOURCE / "worker.js").read_text("utf8").replace("__ASSETS__", dump(config))
+    files["worker.js"] = worker.encode()
+    template, hashes = figure()
+    files.update(examples())
+    return files, template, hashes
+
+
+def build(online=False, check_only=False):
+    files, template, hashes = assets(online)
+    options = dict(previews=previews(), frame=template, worker=sha(files["worker.js"])[:16], hashes=hashes)
+    command = ["node", "scripts/pages.mjs"]
+    compiled = subprocess.run(command, cwd=ROOT, input=dump(options).encode(), stdout=subprocess.PIPE, check=True)
+    from base64 import b64decode
+    web = {k: b64decode(v) for k, v in json.loads(compiled.stdout).items()}
+    index = web.pop("index.html")
+    files.update(web)
+    files["manifest.json"] = (json.dumps({n: {"bytes": len(b), "sha256": sha(b)}
+                                          for n, b in sorted(files.items())}, indent=2) + "\n").encode()
+    out = {"browser/" + name: data for name, data in files.items()}
+    out.update({"index.html": index, ".nojekyll": b""})
+    for name, data in out.items():
+        dest = DOCS / name
+        check(dest.resolve().is_relative_to(DOCS.resolve()) and not dest.is_symlink(), "Invalid output path")
+        if dest.is_file() and dest.read_bytes() == data:
+            continue
+        check(not check_only, f"Stale Pages output: {name}")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
+    actual = {p.relative_to(DOCS).as_posix() for p in (DOCS / "browser").rglob("*") if p.is_file()}
+    check(actual == {"browser/" + n for n in files}, "Unexpected files in docs/browser")
+    print(f"Verified {len(out)} Pages files, {sum(map(len, out.values())):,} bytes. Engine {sha(files['engine.zip'])[:16]}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--online", action="store_true", help="Fetch missing, pinned sources only")
+    parser.add_argument("--check", action="store_true", help="Require byte-identical published assets")
+    args = parser.parse_args()
+    build(args.online, args.check)

@@ -4,6 +4,7 @@ import json, os, time, uuid, hashlib, subprocess, threading, re
 import requests
 from .data import ROOT, STATE, META, profile, query, checked_rows, summarize, NOTES
 from .frame import frame, validate
+from .serialization import dump, fingerprint
 from .compute import catalog, execute, hierarchy
 from .design import validate_plan, validate_inputs
 from .vis.dependencies import available, required
@@ -11,14 +12,6 @@ from .data import RELATIONS, projections
 from .vis.profile import DataProfiler
 from .vis.retrieval import retrieve, shortlist
 from .vis.ir import choose, compile_ir
-
-
-def dump(v):
-    return json.dumps(v, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
-
-
-def fingerprint(t):
-    return hashlib.sha256(dump(t).encode()).hexdigest()[:16]
 
 
 def configuration():

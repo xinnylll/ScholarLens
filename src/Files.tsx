@@ -16,7 +16,9 @@ type Page = {
   columns: string[]
 }
 
-async function request<T>(info: Info, path: string, data: object, headers?: Record<string, string>): Promise<T> {
+export type FileQuery = <T>(path: '/profile' | '/rows', data: object) => Promise<T>
+
+export async function request<T>(info: Info, path: string, data: object, headers?: Record<string, string>): Promise<T> {
   const raw = data instanceof File
   const response = await fetch('/api/files' + path, {
     method: 'POST', cache: 'no-store',
@@ -169,7 +171,8 @@ export function UploadDialog({ info, close, analyze, reload, discard, open, mess
     </Dialog>
   )
 }
-type FileView = Study & { file: FileStudy }
+type FigureSummary = Pick<Study, 'caption' | 'file' | 'id' | 'method' | 'network'>
+type FileView = FigureSummary & { file: FileStudy }
 
 export function selectedRows(file: FileStudy, selection: Selection) {
   const seen = new Set<number>()
@@ -200,9 +203,9 @@ export function FileOverview({ file, marks, edit, rows }: {
   )
 }
 
-function SourceRows({ info, study, selection, locate, excluded }: {
+function SourceRows({ query, study, selection, locate, excluded }: {
   excluded: boolean;
-  info: Info; study: FileView; selection: Selection; locate: (s: Selection) => void
+  query: FileQuery; study: FileView; selection: Selection; locate: (s: Selection) => void
 }) {
   const file = study.file
   const marks = count(selection)
@@ -215,11 +218,11 @@ function SourceRows({ info, study, selection, locate, excluded }: {
     let active = true
     setData(undefined)
     setError('')
-    request<Page>(info, '/rows', {
+    query<Page>('/rows', {
       uploadId: file.id, study: study.id, offset, scope, selection: scope === 'selected' ? selection : {},
     }).then(page => { if (active) setData(page) }).catch(e => { if (active) setError(e.message) })
     return () => { active = false }
-  }, [info, file.id, study.id, selection, offset, scope])
+  }, [query, file.id, study.id, selection, offset, scope])
   function linked(index: number) {
     // Prefer the most specific result. In an edge list this is the link, not both endpoints.
     const rows = Object.entries(file.members).flatMap(([table, groups]) =>
@@ -319,9 +322,10 @@ function Fields({ profile, change, disabled }: {
   )
 }
 
-export function FilePanel({ info, study, selection, startRows, excluded, close, analyze, locate }: Basic & {
+export function FilePanel({ query, study, selection, startRows, excluded, close, analyze, locate }: Omit<Basic, 'info'> & {
+  query: FileQuery
   excluded: boolean;
-  study: Study; selection: Selection; startRows: boolean; locate: (s: Selection) => void
+  study: FigureSummary; selection: Selection; startRows: boolean; locate: (s: Selection) => void
 }) {
   const file = study.file!
   const marks = count(selection)
@@ -344,7 +348,7 @@ export function FilePanel({ info, study, selection, startRows, excluded, close, 
     setBusy(true)
     setMessage('')
     try {
-      const next = await request<FileProfile>(info, '/profile', { uploadId: file.id, types })
+      const next = await query<FileProfile>('/profile', { uploadId: file.id, types })
       setProfile(next)
       setConfig(next.config)
     } catch (e) { setMessage((e as Error).message) } finally { setBusy(false) }
@@ -369,7 +373,7 @@ export function FilePanel({ info, study, selection, startRows, excluded, close, 
         <button aria-pressed={rows} onClick={() => showRows(true)}><Table2 /> Source rows</button>
       </div>
       {rows ? (
-        <SourceRows info={info} study={study as FileView} selection={selection} locate={locate} excluded={excluded} />
+        <SourceRows query={query} study={study as FileView} selection={selection} locate={locate} excluded={excluded} />
       ) : (
         <>
           <div className="fileBody">

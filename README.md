@@ -1,5 +1,9 @@
 # ScholarLens
 
+**[Open the browser data explorer](https://xinnylll.github.io/ScholarLens/)** · [Reviewer guide and reproducible checks](docs/pages.md)
+
+Choose a CSV, TSV, Excel or JSON file. Leave the question blank to choose an analysis automatically. Click a mark to inspect source records, edit a method, or ask a follow-up in English or Chinese. Processing happens inside this tab with no installation or API key. Three public examples are included.
+
 **Explore research through conversation and interactive figures.** A local, single-user research workbench built for WHALES Lab Project 1. Ask a question, inspect the SQL and generated figure, select a mark, then use that exact selection in the next question.
 
 [Watch the 3:34 narrated demo](docs/ScholarLens-Demo.mp4) · [Read the test report](docs/evaluation.md) · [P0 run report (中文)](docs/overnight-report.md) · [Architecture PDF](docs/figures/scholarlens-option-a.pdf) · [Chinese walkthrough](docs/interview-zh.md)
@@ -7,6 +11,10 @@
 ![A coauthor network and a hierarchical layout linked by a shared selection](evidence/screens/compare.png)
 
 ## Analyze a file
+
+For the **public browser version**, open [ScholarLens on GitHub Pages](https://xinnylll.github.io/ScholarLens/). The first visit loads about 14 MiB of software. Up to 8 MiB per file, 50,000 data rows, 80 columns and 250,000 cells, subject to device limits. Use **History** to reopen earlier results or delete a table. Refreshing clears the session. Save a standalone figure or an analysis record with **Export**. The original protected review service and the local article workspace are independent of this link.
+
+### Local review and development
 
 For the **Windows x64 reviewer package**, extract the whole archive in a writable folder and double-click **Start ScholarLens.cmd**. Keep the console open. A browser opens directly on the upload dialog. Chrome or Edge must be installed. The app uses the included Python, Node and libraries. No API key is needed. Open an example from `samples` or supply another table. Press Ctrl+C in the console to stop.
 
@@ -96,6 +104,8 @@ Questions, sampled public rows, selected values, generated code and diagnostics 
 5. Try a fresh request from **New**, such as “Which primary topics had the highest mean citations in 2022 among topics with at least ten papers? Show counts and means.” Ask for another arrangement, or select marks and refer to them by saying “these.” Click **Export** for the complete record, data, JavaScript or a standalone interactive page.
 
 ## How it works
+
+The [public browser client](pages/main.tsx) loads the pinned, self-hosted Python runtime in a dedicated worker. The browser and local server share the [analysis pipeline](engine/files/analysis.py), [binding selection](engine/files/encoding.py), methods, calculation code, renderer and row inspector. The static site validates technique cards at build time. Before saving a revision in memory, it checks mark coverage and sample interactions in three sandboxed frames. This covers a subset of the full local Playwright diagnostics. See [build and audit instructions](docs/pages.md#build-and-review). There is no model credential or file API in the public client.
 
 The article diagram below covers the original research workflow. The local [file reader](engine/files/reader.py) accepts CSV, TSV, JSON, XLSX and XLS independently of the article snapshot. It keeps the input digest, visible sheet, original row positions and scalar values separate from the [inferred field types](engine/files/profile.py). Spreadsheet formulas are never executed. Recalculate and save in Excel first for updated formula results. The [file planner](engine/files/planner.py) ranks compatible [methods](engine/files/methods.yaml) by field type, cardinality and optional keywords. All [calculations](engine/files/measures.py) retain membership in the source rows. This local path never calls a language model. Cards can declare a local binding with compatible result fields and graphic primitives. [One shared renderer](engine/files/render.js) interprets these declarations and the existing host verifies measured marks in three browser sizes. The [temporary file store](engine/files/store.py) belongs to a browser session on the loopback server. It is separate from SQLite history. Removing a file removes its studies. Restarting the server clears all file studies. Network marks use four-decimal betweenness for size. Data tables retain the original scores. An explicitly downloaded interactive HTML includes computed values, field labels and a caption, so review it before sharing. The local reviewer launcher strips provider settings, chooses a loopback port and uses temporary history. Recognized column names are masked before matching statistical keywords so a name such as `total_cost` does not mandate addition. The chosen calculation, group direction and time period travel with the record.
 

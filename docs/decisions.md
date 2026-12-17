@@ -194,3 +194,15 @@ The work stays on `codex/scholarlens-p0`. Every numbered step is a separate comm
 **Decision and reason.** Restore the comparison test from 7d98426. An initial consecutive-capture probe encountered a temporarily detached endpoint. A second probe treated that frame as empty. Chrome then passed six expand/collapse cycles and rejected a deliberately hidden figure. Edge passed four cycles. During the fifth expansion it returned alternating complete and empty captures with no two consecutive full pairs in three seconds. This supplemental test failed. The captures alone cannot distinguish a transient browser display issue from screenshot composition. We do not claim every frame is painted. The normal offline test still checks inputs, calculations, actual point interactions, keyboard selection and browser errors. Manual inspection and the per-control stills supplement those checks.
 
 **Rollback.** The single-sample assertion can be inspected in cce731b. Do not reinstate it as a release requirement without isolating browser composition. The standalone server test preparation from that commit remains in place. Application code and distributed example HTML are unchanged.
+
+## Public browser file explorer
+
+**Question.** Reviewers need to open their own tables without installing a server. The existing protected Worker must keep its URL, usage ledger and model configuration.
+
+**Options.** Change the hosted Worker, put a new HTTP service behind a static client, duplicate the measurements in JavaScript, or ship the shared Python readers and analysis routines in a pinned WebAssembly worker with a Pages frontend.
+
+**Decision and reason.** Publish the file-only client from the authorized branch's `/docs` directory. Its first download is about 14 MiB. File processing runs in a dedicated worker. Inputs stay in tab memory, without deployment credentials, database writes or model usage. The local and public clients share calculation, binding, rendering and membership logic. Validate the technique catalog at build time to avoid shipping the article backend. Reject unknown package inputs, verify hashes and include license texts. The command-line script shipped inside the xlrd wheel is excluded from the module archive.
+
+Use a two-stage prepare and publish protocol. The page passes structured data to sandboxed figures with fixed scripts. Hold a candidate until result coverage and a representative interaction at each of three viewports are verified. Newly attached frames can start at zero size, so request layout before navigation and wait for a nonzero viewport before rendering. History uses short source hashes to distinguish same-name uploads. The desktop application retains its own full diagnostic path.
+
+**Rollback.** Unpublish only this repository's Pages site to withdraw the new link. Revert the public entry point and its source on `codex/scholarlens-p0` if needed. The original Worker, main, archived figures, evidence and video need no rollback.

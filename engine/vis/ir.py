@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .dependencies import REGISTRY, required
 from .profile import DataProfiler
+from .retrieval import fits
 
 Renderer = Literal["svg", "html", "canvas", "webgl"]
 Kind = Literal["table", "temporal", "network", "network+hierarchy", "hierarchy",
@@ -23,8 +24,7 @@ class Size(Contract):
     max_edges: int = Field(ge=0)
 
     def fits(self, n, edges):
-        return ((n is None or self.min <= n <= self.max)
-                and (not self.max_edges or edges is None or edges <= self.max_edges))
+        return fits(self.model_dump(), n, edges)
 
 
 class Library(Contract):

@@ -5,6 +5,11 @@
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit && vite build && node scripts/vendor.mjs",
+    "pages:prepare": "node scripts/vendor.mjs && tsc -p pages && python -X utf8 -m scripts.pages --online",
+    "pages:build": "node scripts/vendor.mjs && tsc -p pages && python -X utf8 -m scripts.pages",
+    "pages:check": "tsc -p pages && python -X utf8 -m scripts.pages --check",
+    "test:pages": "node tests/pages.mjs && node tests/pages_flow.mjs && node tests/pages_limits.mjs",
+    "test:pages:published": "node tests/pages.mjs --live-site && node tests/pages_flow.mjs --live-site",
     "vendor:add": "node scripts/vendor-add.mjs",
     "start": "python -X utf8 -m engine.server",
     "study:intent": "node scripts/study.mjs intent",

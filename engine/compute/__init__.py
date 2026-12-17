@@ -4,7 +4,6 @@ from dataclasses import dataclass
 from time import monotonic
 from typing import Callable
 
-from ..data import RELATIONS, identifier
 from . import graph, stats
 
 
@@ -135,6 +134,7 @@ def execute(tables, operators, *, check=lambda: None, seconds=10, projection=Non
         raise ValueError("Expected at most 12 operator declarations")
     limit = 3000
     if projection is not None:
+        from ..data import RELATIONS  # Article database only.
         graph_role = RELATIONS[projection]["graph"]
         if operators and graph_role["directed"]:
             raise ValueError("Undirected analysis operators require an undirected population")
@@ -168,6 +168,7 @@ def execute(tables, operators, *, check=lambda: None, seconds=10, projection=Non
         source = spec["table"]
         target = spec.get("output", source)
         if op.summary:
+            from ..data import identifier
             identifier(target)
             if target.lower() in {k.lower() for k in result.tables}:
                 raise ValueError(f"Cannot overwrite table {target}")

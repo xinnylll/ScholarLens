@@ -1,0 +1,7 @@
+{
+  "name": "scholarlens-web-runtime",
+  "private": true,
+  "dependencies": {
+    "pyodide": "0.29.3"
+  }
+}

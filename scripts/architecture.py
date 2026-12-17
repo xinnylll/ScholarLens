@@ -16,6 +16,9 @@ File intent preserves the selected columns, period, aggregation, scope and extre
 The paired-input example verifies two original exports outside the application.
 The HTTP test uses the same snapshot initialization as the shared startup endpoint.
 A separate capacity test checks the browser limit and both table bounds at the reader.
+The public GitHub Pages path uses a WebAssembly worker in place of the loopback server.
+It shares analysis.py, encoding.py, render.js and the source index. A browser-only
+binding and sample interaction check gates publication to that tab's FileStore.
 """
 
 from base64 import b64encode

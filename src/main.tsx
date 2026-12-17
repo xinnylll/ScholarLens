@@ -35,7 +35,7 @@ import {
 } from 'lucide-react'
 import { Inspect } from './Inspect'
 import { Figure } from './Figure'
-import { FileOverview, FilePanel, UploadDialog, selectedRows } from './Files'
+import { FileOverview, FilePanel, UploadDialog, selectedRows, request as fileRequest } from './Files'
 import { get, count, entries, label, saveFile } from './types'
 import type { Study, Step, Info, Selection, FileJob } from './types'
 import '@fontsource-variable/manrope'
@@ -45,18 +45,7 @@ import { sameRows } from './metrics'
 import './style.css'
 import './review.css'
 import './files.css'
-function Lens() {
-  return (
-    <svg viewBox="0 0 40 40" aria-hidden="true" className="lens">
-      <g fill="none" strokeWidth="2.5">
-        <ellipse cx="19" cy="20" rx="17" ry="9" transform="rotate(-43 19 20)" stroke="#048779" />
-        <ellipse cx="19" cy="20" rx="17" ry="9" transform="rotate(43 19 20)" stroke="#173956" />
-      </g>
-      <circle cx="19" cy="20" r="4" fill="#0fa899" />
-      <circle cx="32" cy="9" r="4" fill="#0fa899" stroke="white" strokeWidth="1.5" />
-    </svg>
-  )
-}
+import { Lens } from './Lens'
 const version = (id: string) => get<Study>('/api/version/' + id)
 function App() {
   const [info, setInfo] = useState<Info>(),
@@ -722,7 +711,7 @@ function App() {
           }} />
       )}
       {file && v && (filePanel === 'settings' || filePanel === 'rows' || filePanel === 'excluded') && (
-        <FilePanel info={info} study={v} selection={sel} startRows={filePanel !== 'settings'} excluded={filePanel === 'excluded'}
+        <FilePanel query={(path, data) => fileRequest(info, path, data)} study={v} selection={sel} startRows={filePanel !== 'settings'} excluded={filePanel === 'excluded'}
           close={() => setFilePanel('')} analyze={analyzeFile} locate={s => {
             setSel(s); setFilePanel(''); setChat(false)
           }} />
