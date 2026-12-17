@@ -1,0 +1,10 @@
+# Project 1 evidence and reviewer entry
+
+At c1bea65 the article workflow is question → data profile and card retrieval → Planner → Analyst SQL and declared operators → Visualization code → sandbox preflight → Reviewer → revision history. A later question carries browser-selected rows or reuses an immutable table fingerprint. The public file tool is a separate deterministic workflow. Its presence on the first screen obscures that distinction.
+
+## Interfaces and checks
+
+1. Preserve Unix browser discovery variables at the renderer boundary. Verify the actual environment passed to the Node subprocess, include custom cache directories and continue dropping secrets. Test with the available browser and report gaps in host coverage.
+2. Separate a bounded, explicitly authorized model run from normal mock tests. Use the unchanged three questions and the real article workflow. Count provider requests before dispatch, including failures. Save sanitized request receipts, selected designs, checks, usage and attempt outcomes. Derive selections in a real browser. Audit the calculations and displayed evidence against the shared snapshot and keep failed turns visible. Only publish verified artifacts under a fresh version. A missing authorization, failed model response or exhausted budget must not produce a mock substitute.
+3. Put the agent sequence, interactive evidence, history and reproduction command first in a short README. Move platform and development notes into a linked guide. Give the Pages entry a clear distinction between recorded research and optional rule-based file exploration, keeping its upload controls easy to reach. Keep source files and generated site synchronized. No edits to the original review Worker, old gallery, evidence or video.
+4. Use the clean codex/scholarlens-p0 branch, separate commits for distinct changes, and the full unit and browser regression suites before each. Check bundled HTML offline, tracked paths, secrets and the exact deployed version. No real provider in automated tests. No charge until the endpoint and limits are explicitly authorized.

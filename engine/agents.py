@@ -434,6 +434,10 @@ def preflight(tables, code, *, design=None, tree=None, network=None, reference=N
             "SYSTEMROOT",
             "TEMP",
             "TMP",
+            # Playwright resolves cached Chromium relative to HOME on Unix.
+            "HOME",
+            "XDG_CACHE_HOME",
+            "PLAYWRIGHT_BROWSERS_PATH",
             "USERPROFILE",
             "LOCALAPPDATA",
             "SL_BROWSER",
