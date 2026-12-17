@@ -114,3 +114,33 @@ The work stays on `codex/scholarlens-p0`. Every numbered step is a separate comm
 **Decision and reason.** Use a separate offline index. Point each item at the downloaded figure, retain its row counts and warnings, and verify the three digests against the audit before copying. Keep public examples and synthetic controls distinct. The index contains no computation engine or uploads. It cannot answer new questions.
 
 **Rollback.** Omit the index and share any individual self-contained HTML and the matching record. The upload application reads none of these files.
+
+## Review-time files · running the upload workflow on another computer
+
+**Question.** How does a reviewer open a file without signing in or installing a development environment?
+
+**Options.** Change the remote Worker, publish a second in-browser analysis engine or ship the same loopback application and runtime.
+
+**Decision and reason.** Distribute a Windows x64 package for this review. Keep the existing source setup for other platforms. Run the existing calculations and renderer checks on an unprivileged loopback port. Remove provider variables, use a private temporary history and isolate the interpreter search path. Bundle only selected application files, the sample data, checked libraries, notices and pinned local runtimes. An installed Chrome or Edge handles browser verification. Test the batch entry point and exercise actual uploads in the extracted package with a system-only PATH. This avoids transferring file contents to a hosting service or introducing a second analysis implementation.
+
+**Rollback.** Omit the distribution and launcher and use the original local source setup with the same file API. There are no persistent database migrations and no changes to the hosted Worker.
+
+## Windows loopback error receipt
+
+**Question.** A regression run on Windows reported error 10053 during the invalid-header test. How can a client reliably read the refusal when it sends the payload in a separate write?
+
+**Options.** Retry the client, wait for all unauthorized bytes, or complete the error response before a bounded discard.
+
+**Decision and reason.** Send the original 400, 403 or 429 response, finish the write side of the connection, and allow a single read of up to 64 KiB for at most 200 ms when a small body has one unambiguous length. No refused payload enters an upload or parser. Check each status for repeated requests.
+
+**Rollback.** Revert the early rejection helper and restore immediate connection close. Authorization checks and the request-size ceiling remain in place.
+
+## Local browser verification deadline
+
+**Question.** The first clean run passed both browsers. A later fresh extraction reached the 18-second process limit during the Edge check on a previously verified 34-node graph. The process limit includes Node startup, the browser session and shutdown. No measurement identifies which substep took longer.
+
+**Options.** Reuse a profile, skip checks on timeouts or give the fixed program a separate bounded deadline.
+
+**Decision and reason.** Keep clean profiles and every per-view rendering and interaction check. Give the fixed file renderer a 50-second overall process budget. File contents cannot set this value. Generated programs retain 18 seconds. A timeout rejects the study and offers a retry. The test client waits long enough to receive the actual server result.
+
+**Rollback.** Restore the shared 18-second limit and remove the file-only flag. Numerical checks and all visual thresholds are unchanged.

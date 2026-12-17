@@ -86,10 +86,16 @@ class FileServerTests(unittest.TestCase):
         self.remote.assert_not_called()
         self.assertEqual(server.summary(), [])
 
+    def test_refused_uploads_finish_the_response_without_parsing_a_body(self):
+        with patch.object(self.files, "ingest", side_effect=AssertionError) as ingest:
+            for _ in range(10):
+                for headers, expected in (({"Host":"not-loopback"}, 403), ({"X-ScholarLens":"wrong"}, 403),
+                                          ({"Cookie":""}, 400), ({"Content-Type":"text/plain"}, 400)):
+                    self.assertEqual(self.a.upload("t.csv", b"x\n1\n", **headers)[0], expected)
+            ingest.assert_not_called()
+        self.assertFalse(self.files.entries)
+
     def test_origin_request_guard_and_sheet_choice(self):
-        for headers in ({"Host":"not-loopback"}, {"X-ScholarLens":"wrong"}, {"Cookie":""},
-                        {"Content-Type":"text/plain"}):
-            self.assertIn(self.a.upload("t.csv", b"x\n1\n", **headers)[0], (400, 403))
         self.assertEqual(self.a.upload("t.csv", b"", **{"Content-Length":str(MAX_BYTES+1)})[0], 413)
         self.assertEqual(self.a.post("files/profile", uploadId="unknown")[0], 400)
         self.assertEqual(self.a.request("POST", "/api/analyze", b"bad JSON")[0], 400)
@@ -111,6 +117,7 @@ class FileServerTests(unittest.TestCase):
         result = self.a.run(uid, config=dict(method="compare", x=0, y=1, stat="sum"))
         sid = result["id"]
         self.verify.assert_called_once()
+        self.assertTrue(self.verify.call_args.kwargs["local_program"])
         self.assertEqual(result["calls"], 0)
         self.assertEqual(result["file"]["facts"]["excluded"], 1)
         self.assertNotIn("private-cell", json.dumps(result))

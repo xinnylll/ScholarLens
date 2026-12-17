@@ -24,7 +24,7 @@ export async function study(p) {
 export async function waitForFile(p, previous = '') {
   await p.waitForFunction(key =>
     (localStorage.getItem('analysis')?.startsWith('file-') && localStorage.getItem('analysis') !== key) ||
-    !!document.querySelector('[role=alert]'), previous, {timeout:30000})
+    !!document.querySelector('[role=alert]'), previous, {timeout:75000})
   assert.equal(await p.locator('[role=alert]').count(), 0, (await p.locator('[role=alert]').allTextContents()).join(' '))
   const [frame] = await ready(p)
   await frame.locator('[data-mark]').first().waitFor({state:'attached'})

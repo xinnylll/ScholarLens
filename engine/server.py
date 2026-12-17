@@ -2,6 +2,7 @@
 
 from contextlib import closing
 import hmac
+import socket
 import argparse, json, os, re, sqlite3, threading, time, secrets, uuid
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs, unquote
@@ -230,12 +231,30 @@ class Handler(BaseHTTPRequestHandler):
         except (KeyError, ValueError) as e:
             self.respond({"error": str(e)}, 400)
 
+    def reject_post(self, status, message=None):
+        # Some Windows clients write the headers and body separately. Closing
+        # with the second write still pending can turn the HTTP error into a
+        # connection reset. Finish the response before a short, bounded drain.
+        self.respond({"error": message} if message else {}, status)
+        lengths = self.headers.get_all("Content-Length", [])
+        if (self.headers.get("Transfer-Encoding") or len(lengths) != 1
+                or not re.fullmatch(r"[0-9]{1,5}", lengths[0]) or not 0 < int(lengths[0]) <= 65536):
+            return
+        try:
+            self.connection.shutdown(socket.SHUT_WR)
+            self.connection.settimeout(.2)
+            self.rfile.read1(int(lengths[0]))
+        except OSError:
+            pass
+
     def receive_file(self, size):
         owner = self.session()
-        require(owner, "Refresh to start a file session.")
-        require(self.headers.get_content_type() == "application/octet-stream", "Upload a file as binary data.")
+        if not owner:
+            return self.reject_post(400, "Refresh to start a file session.")
+        if self.headers.get_content_type() != "application/octet-stream":
+            return self.reject_post(400, "Upload a file as binary data.")
         if not READERS.acquire(False):
-            return self.respond({"error": "Two readers are busy. Please retry shortly."}, 429)
+            return self.reject_post(429, "Two readers are busy. Please retry shortly.")
         try:
             name = unquote(self.headers.get("X-File-Name", ""), errors="strict")
             sheet = self.headers.get("X-File-Sheet")
@@ -261,7 +280,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if not self.valid() or self.headers.get("X-ScholarLens") != TOKEN:
-            return self.respond({}, 403)
+            return self.reject_post(403)
         upload = self.path == "/api/files"
         try:
             if self.headers.get("Transfer-Encoding") or len(self.headers.get_all("Content-Length") or []) != 1:

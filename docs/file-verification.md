@@ -55,3 +55,17 @@ The overall penguin correlation mixes species. It does not describe every specie
 * Supported structures include a header row plus records, a JSON array of objects, a records array within an object, and equal-length scalar column arrays. Ambiguous dates, embedded arrays inside a row, macros, password protection and uncached formula results require inspection or a clean export.
 * Input limits are 8 MiB, 32 MiB expanded XLSX, 50,000 rows, 80 fields and 250,000 cells. Local connection measurement supports 300 nodes and 1,400 unique non-loop pairs. Count summaries and grouped views disclose pooling. This file route does not use the separate article-scale WebGL benchmark.
 * Local studies live in memory. A downloaded study can include sensitive labels, field names, prompts, file digest and row addresses. A downloaded figure includes the computed table and caption. Review both before sharing.
+
+## Local review package
+
+Start the built source with `python -m scripts.reviewer`, or on Windows extract the full review ZIP into a writable location and double-click **Start ScholarLens.cmd**. Use the URL printed on that computer. The server only listens on 127.0.0.1. A new process has a new temporary file workspace. Close it with Ctrl+C. This distribution is unsigned. It includes a readable command file, engine and client source, compiled client, local libraries, Python and Node runtimes, public and synthetic input samples, license texts and a SHA-256 manifest. It requires a local Chrome or Edge installation. It includes no API credential or private history.
+
+The Windows build is specific to x64 CPython 3.13.2, Node 24.13.0 and the repository locks. Install the pinned requirements in the virtual environment and run the reproduction commands above first. The packager reads verified tarballs from the local npm SHA-512 cache. An alternate cache root is accepted through `--npm-sha512`. Save the [Node 24.13.0 license](https://github.com/nodejs/node/blob/v24.13.0/LICENSE) with original LF bytes at `.local/distribution/NODE-LICENSE.txt`. Its SHA-256 is `537308465103a306d0e3eecf42632b4ff1b48aaaec044e9fc10a78c81fd00b34`. The builder checks that digest and the pinned runtime, lock, archive integrity, license and installed Python package hashes. Use a new output name for each build.
+
+```sh
+python -m scripts.reviewer --check
+python -m scripts.package_review .local/ScholarLens-Windows-x64.zip
+python -m tests.portable .local/ScholarLens-Windows-x64.zip
+```
+
+Only test a ZIP you have just built locally. The test verifies the archive manifest, extracts it under a new path with spaces and Chinese characters, invokes the launcher in self-check mode, then runs the bundled interpreter with a Windows system-only PATH. It checks that inherited test settings do not enable a model. In each browser, a new profile opens the picker and uploads six tables covering all five file extensions. The test checks input hashes, inferred method, numerical caption, marks, interaction and deletion. No application request may leave the loopback server. The local tests use Chrome and Edge on the same Windows host. This does not test a separate physical computer, a managed university machine, macOS or Linux.

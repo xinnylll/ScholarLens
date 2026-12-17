@@ -1,0 +1,43 @@
+ScholarLens  /  Local file review
+Windows x64 · CPython 3.13.2 · Node.js 24.13.0
+
+1  Extract the complete folder somewhere writable, for example Documents.
+   Keep the app and runtime folders together. Chrome or Microsoft Edge must already be installed.
+2  Double-click Start ScholarLens.cmd. The console prints a local address and opens a browser.
+   Keep the console open. If no tab opens, copy the printed address into Chrome or Edge.
+3  Drop one CSV, TSV, Excel (.xlsx or .xls) or JSON file into Upload data.
+   Leave the question blank for automatic analysis. Choose a table or worksheet when prompted.
+4  Select a mark to see its records. Try Edit analysis to change a field, calculation or scope.
+   Use History and Compare to inspect revisions. Export saves an interactive HTML or a JSON record.
+5  To clear a file, click Upload data, then the trash icon and Remove file.
+   Press Ctrl+C in the console to stop the local server and clear the temporary studies.
+
+Try the files in samples
+  penguins.csv       Palmer Station measurements. Try “按 species 比较 body_mass_g 的中位数”.
+  atmosphere.xlsx    NOAA CO₂ annual means. Choose the Annual means worksheet.
+  club.json          Zachary’s karate club network. Select nodes or links.
+  Other samples are synthetic controls. Choose 渠道统计 in the second multi-sheet workbook.
+  See samples/sources.md for attribution. The article example data is OpenAlex metadata under CC0.
+
+How it works
+  Field types and supported calculations are selected locally using data, names and optional English
+  or Chinese keywords. Check units, missing values and choices before interpreting an answer.
+  This mode has no general language model, free-form filtering, forecasting or causal inference.
+  It accepts files up to 8 MiB, 50,000 data rows, 80 columns and 250,000 cells. The Excel expansion
+  limit is 32 MiB. Network analysis supports 300 endpoints and 1,400 distinct undirected links.
+  Formula cells use saved values. For updated results recalculate and save the workbook first.
+
+Privacy and verification
+  No API key or online service is required. Uploaded tables stay in memory on this computer until
+  you remove them or stop the program. Closing the browser tab alone does not stop the server.
+  Downloaded outputs can contain sensitive labels and calculated values. Check them before sharing.
+  A local .local folder holds the bundled libraries and article index. Package checksums are in
+  SHA256SUMS.txt. Dependency licenses are in runtime, notices and the bundled package folders.
+  The Windows launcher is a plain unsigned batch file. No administrator privileges are required.
+
+中文速用说明
+  请先解压整个文件夹，再双击 Start ScholarLens.cmd。电脑需要已安装 Chrome 或 Edge。
+  上传一份表格，不写问题就会自动分析。多工作表按提示选择。点击图形查看原始记录，
+  点 Edit analysis 修改字段和统计方式，点 Export 导出交互图。关闭窗口前请先导出要保留的结果。
+  文件在本机内存中处理，不用输入密钥。关闭网页不会立即删除数据。可在 Upload data 中删除文件，
+  或在命令窗口按 Ctrl+C 停止服务并清除全部临时分析。

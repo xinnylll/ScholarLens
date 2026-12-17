@@ -11,6 +11,7 @@ The file panels share the article host's selection, compare and verification con
 File score display precision is recorded separately from the raw operator output.
 The independent tests/file_audit.py operates on downloads, outside runtime planning.
 The offline figure index is a distribution of checked outputs with no input to the planner.
+The reviewer entry point binds the same local server with all provider settings removed.
 """
 
 from base64 import b64encode

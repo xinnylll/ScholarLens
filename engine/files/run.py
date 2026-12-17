@@ -63,7 +63,8 @@ def study(entry, data, parent, stop, notify):
     event("Visualization", "Bind marks to results", spec["algorithm"])
     event("Verifier", "Check three browser sizes", "Measure bindings, channels, layout, hover and selection.")
     try:
-        checks = preflight(result.tables, spec["code"], design=design, network=result.network, reference=parent)
+        checks = preflight(result.tables, spec["code"], design=design, network=result.network,
+                           reference=parent, local_program=True)
     except VerificationError as exc:
         event("Verifier", "Rendering did not pass", "Inspect the settings and choose another analysis.", checks=exc.checks)
         raise FileError("The figure did not pass the browser checks. Change the measure or analysis and try again.") from None

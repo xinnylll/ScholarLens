@@ -421,7 +421,7 @@ def baseline_for(tables, reference, network):
     return dict(id=reference["id"], views=reference["checks"]["views"])
 
 
-def preflight(tables, code, *, design=None, tree=None, network=None, reference=None):
+def preflight(tables, code, *, design=None, tree=None, network=None, reference=None, local_program=False):
     import shutil
 
     doc = {"tables": tables, "code": code, "design": design, "hierarchy": tree, "network": network}
@@ -468,10 +468,14 @@ def preflight(tables, code, *, design=None, tree=None, network=None, reference=N
             cwd=ROOT,
             input=payload.encode(),
             capture_output=True,
-            timeout=18,
+            # A cold local browser launch and shutdown share this deadline.
+            # Only the fixed file renderer receives the larger process budget.
+            timeout=50 if local_program else 18,
             env=clean,
         )
     except subprocess.TimeoutExpired:
+        if local_program:
+            raise Stopped("The local browser checks exceeded 50 seconds. Check Chrome or Edge and retry.") from None
         raise RuntimeError("Timeout while rendering. Bound the algorithm.")
     if os.getenv("SL_DEBUG"):
         print(out.stderr.decode(errors="replace")[-1100:])
