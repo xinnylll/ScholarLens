@@ -212,3 +212,5 @@ await session(async (p) => {
 })
 
 await import('./design_checks.mjs')
+await import('./ast.mjs')
+await import('./worker-parity.mjs')

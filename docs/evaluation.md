@@ -45,3 +45,9 @@ Run `.\run.cmd test` in Windows PowerShell. See [the execution log](../evidence/
 `node tests/offline.mjs` checks the standalone files. `npm run live` issues fresh requests and can incur charges. It requires a configured model and a built app. First activate the project virtual environment. The included browser captures show the saved run, including waits shortened for the [video](ScholarLens-Demo.mp4). The recorded model outputs are stochastic.
 
 The implementation supports a curated D3 and Plot library environment and one documented public snapshot. A new dataset adapter, arbitrary library installation, cross-session collaboration, and deployment hardening remain outside this implementation. Aggregates without attached work IDs require a follow-up to expose the underlying rows. Date selections here are discrete clicks. The graph grouping and publication-level institution count are distinct measures.
+
+## Local AST and parity checks
+
+`node tests/ast.mjs` passes 30 synthetic rejection cases and parses all seven stored renderers. It separately exercises malformed syntax and invalid entry points. The rejected strings are never executed. Offline preflight, frame isolation and timeouts are still required. A passing corpus is limited evidence about the policy.
+
+`node tests/worker-parity.mjs` replays one four-role script against six mock articles. The three annual rows, their order and visible mark counts match in Python and the local copy of the review client. The browser worker really runs sql.js 1.13.0 (MIT, npm SHA-512 pinned in the lockfile). The test fixture preserves the adapter and query logic, normalizes whitespace and replaces the two inline bundles with build-time placeholders. The mock API serves no credential. This covers one common contract, not the deployed Worker backend. Both tests run in the browser suite.

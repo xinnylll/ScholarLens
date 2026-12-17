@@ -20,6 +20,16 @@ No key is needed for the three recorded studies, History, downloads, or linked r
 
 For a quick look without installing anything, download the project and open any [standalone HTML](docs/interactive/) in a browser. Start with [annual shares](docs/interactive/years.html), [coauthors](docs/interactive/network.html), [bundled links](docs/interactive/bundle.html) or the [matrix](docs/interactive/matrix.html). The library code and result rows travel with each file. Language requests, the evidence drawer, cross-view links and history require the server.
 
+## macOS and Linux
+
+Use `./run.sh` or `./run.sh test` with Python 3.11+, Node 22.12+, npm and an installed Chrome. Select an already installed Playwright Chromium using `SL_BROWSER=chromium ./run.sh`. The launcher creates a virtual environment, installs the pinned requirements and builds the app. Shell syntax has been checked on Windows. Native macOS and Linux execution still needs validation.
+
+## Local and hosted editions
+
+This repository runs a Python server with SQLite and sandboxed Playwright preflight. The protected review site is a **separate Worker implementation**, with server-side model access and D1 usage counters. Its client runs SQLite through sql.js in a browser worker and checks figures in its own iframe. Local changes do not update the hosted site.
+
+Run `node tests/worker-parity.mjs` after building. A local snapshot of that browser client and the Python engine receive the same question, mock responses and synthetic database. The test compares SQL, rows, call count and bound mark counts. It does not contact the site or exercise its authentication, quota storage, deployed model or new local features.
+
 ## Enable fresh questions
 
 Set credentials in the server process environment before startup. Use a private terminal. The following PowerShell example prompts for a DashScope key without putting its value in the command history.
@@ -60,7 +70,7 @@ The Python harness keeps four model roles and uses a deterministic verifier. The
 
 [engine/data.py](engine/data.py) performs deterministic ingestion. The model chooses subsequent joins, filters, aggregations and data transformations. SQLite runs read-only with an authorizer, function allowlist, a five-second query budget, and output limits. No LLM-generated Python or shell commands execute.
 
-[engine/frame.py](engine/frame.py) creates a document with inline local libraries. The renderer receives `{container,tables,width,height,d3,Plot,mark,pick}`. It attaches a DOM element to a table and original row number with `mark`. A multi-row interaction can call `pick`. [scripts/preflight.mjs](scripts/preflight.mjs) exercises the figure in offline Chrome. [src/Figure.tsx](src/Figure.tsx) displays it inside a scripts-only sandboxed iframe. Messages must come from that frame with its per-render token. The server validates the selected indices against the parent version. Selection is an explicit set of discrete rows. It is never inferred from pixels.
+[The TypeScript AST policy](scripts/js-policy.mjs) parses each renderer before execution. It restricts entry points, ambient capabilities, computed access and loop forms. Static checks cannot prove termination or isolate hostile code. [engine/frame.py](engine/frame.py) creates a document with inline local libraries. The renderer receives `{container,tables,width,height,d3,Plot,mark,pick}`. It attaches a DOM element to a table and original row number with `mark`. A multi-row interaction can call `pick`. [scripts/preflight.mjs](scripts/preflight.mjs) exercises the figure in offline Chrome. [src/Figure.tsx](src/Figure.tsx) displays it inside a scripts-only sandboxed iframe. Messages must come from that frame with its per-render token. The server validates the selected indices against the parent version. Selection is an explicit set of discrete rows. It is never inferred from pixels.
 
 `prev_` tables hold the prior result. `picked_` tables hold selected rows. Identical content fingerprints enable shared highlighting. When a generated query references the selected table, changing the parent selection re-executes that SQL and checks the figure again. Other views cannot assume a valid mapping. New results are append-only in a local snapshot-specific SQLite history. The UI streams action summaries, keeps the last successful version on error and supports cancellation. Already-issued network calls can finish after cancellation.
 

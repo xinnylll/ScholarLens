@@ -1,7 +1,7 @@
 """Create a portable document for the same sandbox used by QA and the web client."""
 
-import json, secrets, re
-from .data import STATE
+import json, os, secrets, shutil, subprocess
+from .data import ROOT, STATE
 from functools import lru_cache
 
 
@@ -14,16 +14,22 @@ def js(x):
     return json.dumps(x, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
 
 
+@lru_cache(maxsize=128)
 def validate(code):
-    if len(code) > 40000 or not re.search(r"function\s+render\s*\(", code):
-        raise ValueError("Expected function render({...})")
-    if re.search(
-        r"(?i)\b(fetch|XMLHttpRequest|WebSocket|EventSource|document\s*\.\s*(write|cookie)|navigator|location|(?<!\.)parent|window\s*\.\s*parent|top\s*\.|opener|postMessage|eval|Worker|import\s*\(|localStorage|sessionStorage|alert\s*\(|window\s*\.\s*open|setInterval)\b|</?script|while\s*\(\s*true\s*\)",
-        code,
-    ):
-        raise ValueError(
-            "Unsupported environment access. Use local data, SVG and the supplied tools only."
+    """Fail closed on syntax, policy, timeout or unavailable parser."""
+    if not isinstance(code, str) or len(code) > 40000:
+        raise ValueError("Expected at most 40000 JavaScript characters")
+    env = {k: v for k, v in os.environ.items()
+           if k.upper() in {"PATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP"}}
+    try:
+        check = subprocess.run(
+            [shutil.which("node") or "node", "scripts/js-policy.mjs", "--check"],
+            input=code.encode(), capture_output=True, timeout=10, cwd=ROOT, env=env,
         )
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise ValueError("Renderer parser unavailable") from e
+    if check.returncode or check.stdout != b"OK":
+        raise ValueError(check.stdout.decode(errors="replace")[:180] or "Renderer rejected")
 
 
 # Only preflight instruments the supplied library functions. Never wrap or
@@ -159,6 +165,7 @@ addEventListener('message',e=>{if(e.source!==parent||e.data?.token!==token)retur
 addEventListener('resize',()=>{clearTimeout(version);version=setTimeout(draw,120)});
 draw();
 function wrapper(){
+"use strict";
 """
         + code
         + """

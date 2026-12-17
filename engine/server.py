@@ -129,6 +129,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=(), usb=()")
         self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         if download:
             self.send_header("Content-Disposition", 'attachment; filename="figure.html"')

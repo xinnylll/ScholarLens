@@ -67,6 +67,7 @@ export function Figure({
           ref={ref}
           title={v.title}
           sandbox="allow-scripts"
+          allow="camera 'none'; microphone 'none'; geolocation 'none'; usb 'none'"
           referrerPolicy="no-referrer"
           srcDoc={src}
         />
