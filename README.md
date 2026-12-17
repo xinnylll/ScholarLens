@@ -2,15 +2,17 @@
 
 **Ask a research question, select evidence in the figure, then revise the view without changing the data.** ScholarLens is a multi-agent visualization workbench for WHALES Lab Project 1.
 
-**[Open the interactive agent session](https://xinnylll.github.io/ScholarLens/)** · [Study and audit](docs/live-study.md) · [System diagram](docs/figures/scholarlens-option-a.pdf) · [Original demo video](docs/ScholarLens-Demo.mp4)
+**[Open the interactive agent session](https://xinnylll.github.io/ScholarLens/)** · [English guide](https://xinnylll.github.io/ScholarLens/?lang=en#turn-2) · [Study and audit](docs/revised-study.md) · [System diagram](docs/figures/scholarlens-option-a.pdf) · [Original demo video](docs/ScholarLens-Demo.mp4)
 
 ## Follow one conversation
 
 1. [Ask](https://xinnylll.github.io/ScholarLens/#turn-1) whether cross-institution collaboration changed beyond sampling uncertainty. Inspect the annual counts and the interval for the difference.
-2. [Follow up](https://xinnylll.github.io/ScholarLens/#turn-2) on the three selected years. Trace author groups and bridge scores to the underlying publications.
+2. [Follow up](https://xinnylll.github.io/ScholarLens/#turn-2) on the three selected years. Choose an author in the dropdown to trace links across communities. Click a node to inspect its row.
 3. [Revise](https://xinnylll.github.io/ScholarLens/#turn-3) the layout. Inspect the measured trade-offs on the same authors, ties and weights.
 
-The public page replays a recorded `gpt-6.2-sol` session. Select a mark to inspect its source row. **Data & SQL**, **Code** and **Activity** expose the computation, generated program and repair history. New questions run in the local app. The static page makes no model calls.
+**[Try a different question](https://xinnylll.github.io/ScholarLens/#turn-4)** · How concentrated are citations to papers published in 2022? Open any bar to check its ranked paper IDs. This independent run starts with no earlier result or selection.
+
+The public page replays real `gpt-6.2-sol` results. It starts in Chinese to match the original figures. Choose **English** for English navigation and reading notes. Select a mark to inspect its source row. **Data & SQL**, **Code** and **Activity** expose the computation, generated program and repair history. New questions run in the local app. The static page makes no model calls.
 
 ## How it works
 
@@ -22,7 +24,9 @@ The public page replays a recorded `gpt-6.2-sol` session. Select a mark to inspe
 | [Verifier](scripts/preflight.mjs) and [Reviewer](engine/prompts/reviewer.v4.md) | Chrome checks marks, encodings, interactions and layout at three sizes. An undersized dominant component can trigger a new rendering. The Reviewer can request a repair. |
 | [Follow-up](engine/agents.py) | Selected row indices constrain new queries. A layout-only change reuses the prior tables. |
 
-The v4 prompts were written after the [v3 study](docs/live-study.md). The [follow-up study](docs/revised-study.md) reran the two dependent layouts and an independent question. They generalize the measurement instructions and request legible names, viewport fitting and compact keys. The article workflow keeps replay separate from fresh questions. The [pinned OpenAlex snapshot](data/snapshot.json) contains 2,601 TVCG articles from 2019–2024. [Evaluation](docs/evaluation.md) covers measurements, failed attempts and limits.
+The [follow-up study](docs/revised-study.md) inherits Q1 unchanged from the [v3 study](docs/live-study.md). Q2, Q3 and the independent question use v4, recorded across several revisions. At 900 × 560, the main component in Q2 went from 6.1% to 58.9% of the SVG plot by [bounding-box area](docs/results/v4-geometry.json). Q3 shows nine names at this size. Its ring layout has fewer node–edge overlaps and more crossings.
+
+The article workflow keeps replay separate from fresh questions. The [pinned OpenAlex snapshot](data/snapshot.json) contains 2,601 TVCG articles from 2019–2024. [Evaluation](docs/evaluation.md) covers measurements, failed attempts and limits.
 
 ## Run it locally
 
@@ -31,7 +35,7 @@ Use Python 3.11+, Node 22.12+, npm and Chrome. From the repository root run `.\r
 With the project environment active, independently check the new recording without a provider.
 
 ```sh
-python -m tests.audit --live-archive docs/agent-runs/v3-20261218
+python -m tests.audit --live-archive docs/agent-runs/v4-20261218 --geometry
 ```
 
 ## Other ways to use ScholarLens

@@ -1,6 +1,6 @@
 # Using the public file explorer
 
-[Open the file explorer](https://xinnylll.github.io/ScholarLens/#files) directly. The [main entry](https://xinnylll.github.io/ScholarLens/) opens a recorded multi-agent session. Choose **Explore a file** to start the independent rule-based analysis. The first file visit downloads about 14 MiB of program files. The page can start reading a table as soon as the engine is ready. No local setup, access code, API key or model credits are needed for this route.
+[Open the file explorer](https://xinnylll.github.io/ScholarLens/#files) directly. The [main entry](https://xinnylll.github.io/ScholarLens/) opens a recorded multi-agent session. Choose **分析文件** or **Explore a file** to start the independent rule-based analysis. The first file visit downloads about 14 MiB of program files. The page can start reading a table as soon as the engine is ready. No local setup, access code, API key or model credits are needed for this route.
 
 1. Leave the question blank for automatic analysis, or enter a question with field names and a calculation. Choose a file or drop it onto the page. Choose a visible sheet or JSON array if asked. A CSV or TSV should have a header row. Save formula results in Excel before opening a workbook.
 2. Read **Result**, **Why this figure?** and any notes. Check the calculation, types and missing values with **Edit analysis**. The browser uses deterministic field rules, keyword matches and compatible technique cards. It does not send questions to a model. Asking for a group by name does not automatically filter to that group.
@@ -8,7 +8,7 @@
 4. Reopen earlier results with **History**. The short hash distinguishes files with the same name. **Export** can save a standalone interactive HTML or a JSON analysis record. Both may include sensitive values. Exported files remain on the device after the tab is closed.
 5. Remove individual tables from **History**, use **Clear workspace**, or reload. Uploaded tables are not written into the GitHub repository, browser storage or the other ScholarLens services.
 
-Switch to **Agent session** to inspect the recorded figures. Your file workspace remains in memory in this tab. The recording reads only public study assets. Returning to **Explore a file** restores your file session. Reload to clear it.
+Switch to **Agent session** to inspect the recorded figures. Your file workspace remains in memory in this tab. The recording reads only public study assets. Returning to **分析文件** or **Explore a file** restores your file session. The recording opens in Chinese by default. Choose **English** for translated navigation and notes. The original figures remain in Chinese. Reload to clear it.
 
 ## A short review path
 

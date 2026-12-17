@@ -1,8 +1,8 @@
 # Developer guide
 
-[Project overview](../README.md) · [Recorded v3 study](live-study.md) · [Public file explorer](pages.md) · [Evaluation](evaluation.md)
+[Project overview](../README.md) · [Current recording](revised-study.md) · [Original v3 study](live-study.md) · [Public file explorer](pages.md) · [Evaluation](evaluation.md)
 
-Run commands from the repository root. The local article workspace opens the original gallery, which has its own prompts, denominator and analysis scope. The public agent session links to the newer, separately audited study.
+Run commands from the repository root. The local article workspace opens the original gallery, which has its own prompts, denominator and analysis scope. The public reader presents the inherited first result, the two new layouts and an independent question. Its [English guide](https://xinnylll.github.io/ScholarLens/?lang=en#turn-2) and Chinese guide share the same recordings.
 
 ## Analyze a file
 
@@ -145,7 +145,7 @@ The original local gallery uses all sampled papers each year. The [v3 study](liv
 node tests/offline.mjs
 ```
 
-Run the first command to install dependencies, build, independently recompute values, and test the UI with Chrome. The second checks all seven original exported figures offline. Run `python -m tests.audit --live-archive docs/agent-runs/v3-20261218 --geometry` for the newer recorded session, then `npm run test:pages` to check the public reader and its file workspace on loopback. To run the optional paid browser study with a configured key, activate the virtual environment in a prepared project and run `npm run live`. Fresh traces go to `.local/live-<timestamp>`. Responses vary. No live test runs at startup.
+Run the first command to install dependencies, build, independently recompute values, and test the UI with Chrome. The second checks all seven original exported figures offline. Run `python -m tests.audit --live-archive docs/agent-runs/v4-20261218 --geometry` for the current recorded session, then `npm run test:pages` to check the public reader and its file workspace on loopback. To run the optional paid browser study with a configured key, activate the virtual environment in a prepared project and run `npm run live`. Fresh traces go to `.local/live-<timestamp>`. Responses vary. No live test runs at startup.
 
 Manual build on other systems with Chrome and an active Python environment uses `python -m pip install -r requirements.txt`, `npm ci --include=dev --ignore-scripts`, `npm run build` and `npm start`. The Windows setup was exercised. Tests of the Unix environment allowlist simulate the subprocess boundary. Native macOS and Linux runs are still outstanding. The [evaluation report](evaluation.md) describes failed attempts, independent checks, the scope of generalization and the precise distinction between saved and live results.
 

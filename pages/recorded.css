@@ -3,7 +3,7 @@
 .sessionHead .brand:hover { background:transparent }
 .recordPage { width:min(calc(100% - 84px),1440px); margin:0 auto }
 .recordWait { display:flex; gap:12px; align-items:center; justify-content:center; min-height:65vh; color:var(--slate) }
-.recordIntro { display:flex; align-items:end; justify-content:space-between; gap:14px; padding:32px 0 25px }
+.recordIntro { display:flex; align-items:end; justify-content:space-between; gap:14px; padding:23px 0 20px }
 .recordIntro .primary:hover { background:var(--deep) }
 .recordMeta { display:flex; align-items:center; gap:8px; color:var(--slate); font-size:15px }
 .recordMeta b { font-weight:570 }
@@ -19,7 +19,10 @@
 .phoneQuestion { display:none }
 .conversation h2 { font-size:19px; letter-spacing:-.035em; margin-bottom:16px }
 .conversation ol { margin:0; padding:0; position:relative; list-style:none }
-.conversation ol::before { content:''; position:absolute; top:24px; bottom:82px; width:1px; background:#ccdbde; left:30px }
+.conversation li { position:relative }
+.conversation li:has(+ li:not(.independent))::before { content:''; position:absolute; top:27px; bottom:-33px; width:1px; background:#ccdbde; left:30px }
+.conversation .independent { border-top:1px solid var(--rule); padding-top:10px; margin-top:12px }
+.independent .turnNumber { border-radius:8px; font-size:19px }
 .conversation li+li { margin-top:5px }
 .turnLink {
   width:100%; padding:15px 14px; display:grid; gap:13px; grid-template-columns:31px auto;
@@ -33,7 +36,7 @@
 .turnLink[aria-current] .turnNumber { background:var(--teal); color:white; border-color:var(--teal) }
 .turnLink b { font-size:15px; line-height:29px; font-weight:700 }
 .turnLink[aria-current] b { color:var(--deep) }
-.turnText { display:block; margin-top:2px; line-height:1.37; font-weight:455; font-size:16.5px }
+.turnText { display:block; text-wrap:pretty; margin-top:2px; line-height:1.37; font-weight:455; font-size:16.5px }
 .originalQ { padding:14px 3px 11px; border-bottom:1px solid var(--rule); color:#385469 }
 .originalQ summary,.recordBody summary { color:var(--deep); cursor:pointer; font-weight:610; font-size:15px }
 .originalQ p { margin:9px 0 3px; line-height:1.65; font-size:14px }
@@ -53,7 +56,7 @@
 .viewBar button:focus-visible { outline-offset:-4px }
 .viewBar a,.selectionStrip a,.selectionStrip button { font-size:14px; color:var(--deep); padding:7px 8px }
 .viewBar .lucide,.selectionStrip .lucide { width:17px; height:17px }
-.viewPort { height:clamp(406px,calc(100dvh - 430px),630px); position:relative; isolation:isolate; }
+.viewPort { height:clamp(510px,calc(100dvh - 322px),740px); position:relative; isolation:isolate; }
 .savedFigure,.recordBody { position:absolute; inset:0 }
 .savedFigure { padding:9px 10px 4px }
 .savedFigure iframe { display:block; width:100%; height:100%; border:0 }
@@ -112,7 +115,7 @@
  .recordGrid { grid-template-columns:245px minmax(0,1fr); gap:20px }
  .turnText { font-size:15.5px }
  .turnLink { padding:12px 9px; gap:10px }
- .conversation ol::before { left:25px }
+ .conversation li:has(+ li:not(.independent))::before { left:25px }
  .viewBar { padding:0 7px }
  .viewBar button { padding:8px }
  .viewBar a span,.recordActions button span { display:none }
@@ -125,17 +128,18 @@
 @media(max-width:840px){
  .recordGrid { display:flex; flex-direction:column; gap:12px }
  .conversation { padding:0; display:flex; flex-direction:column }
- .conversation h2,.conversation ol::before,.turnChange,.conversation .playbackNote,.conversation .smallStat { display:none }
+ .conversation h2,.conversation li::before,.turnChange,.conversation .playbackNote,.conversation .smallStat { display:none }
  .phoneQuestion { display:block; margin:12px 0 0; color:var(--ink); font-size:16px; line-height:1.32 }
  .conversation ol { display:flex; gap:8px; flex-wrap:nowrap }
- .conversation li { flex:1 }
+ .conversation li { flex:1; min-width:0 }
+ .conversation .independent { border:0; margin:0; padding:0 }
  .conversation li+li { margin:0 }
  .turnLink { display:flex; align-items:center; gap:7px; border:1px solid #dae5e9; border-radius:9px; padding:6px 10px; justify-content:center }
  .turnNumber { height:23px; width:23px; font-size:12px }
  .turnText { display:none }
  .turnLink b { font-size:15px }
  .originalQ { padding:8px 0 0; border:0 }
- .viewPort { height:clamp(390px,51dvh,555px) }
+ .viewPort { height:clamp(588px,65dvh,670px) }
  .recordIntro h1 { font-size:28px }
  .recordIntro { padding:22px 0 16px }
  .viewBar button { height:48px; padding:8px 10px; font-size:15px }
@@ -150,7 +154,8 @@
  .recordIntro h1 { font-size:25px }
  .conversation ol { gap:5px }
  .turnLink { padding:5px 2px; gap:5px }
- .turnLink b { font-size:14px }
+ .turnLink b { font-size:14px; white-space:nowrap }
+ .turnLink:lang(en) .turnNumber { display:none }
  .turnNumber { height:20px; width:20px; font-size:11px }
  .recordGrid { gap:8px }
  .viewBar { padding:0 5px }
@@ -158,7 +163,7 @@
  .viewBar>div { gap:1px }
  .viewBar a span,.viewBar button .lucide { display:none }
  .viewBar button { font-size:14px; padding:6px; height:46px }
- .viewPort { height:clamp(410px,57dvh,540px) }
+ .viewPort { height:clamp(592px,calc(100svh - 245px),712px) }
  .savedFigure { padding:5px 2px 2px }
  .selectionStrip { padding:3px 5px 3px 10px; font-size:13.5px; line-height:1.24 }
  .selectionStrip span .lucide { display:none }
@@ -184,4 +189,85 @@
  .viewExports { gap:0 }
  .sessionHead nav .openFiles { font-size:13px; padding-inline:7px; gap:5px }
  .turnLink b { font-size:13px }
+ .turnLink { min-height:38px; gap:3px }
+}
+
+/* The recording keeps its original type and proportions in an opaque frame. */
+.sessionHead .bar { height:64px }
+.sessionHead nav .sessionLanguage { color:var(--deep); font-size:14px; padding:9px 10px; font-weight:620 }
+.recordPage:lang(zh) { font-family:Source,"Microsoft YaHei","PingFang SC",system-ui,sans-serif }
+.recordPage:lang(zh) :is(h1,h2,h3) { letter-spacing:0; font-family:Manrope,"Microsoft YaHei","PingFang SC",system-ui,sans-serif }
+.recordPage:lang(zh) .turnText { font-size:15px; line-height:1.62 }
+.recordPage:lang(zh) .reading, .recordPage:lang(zh) .recordBody p { line-height:1.72 }
+.recordPage .languageNote { font-size:13px; color:var(--slate); margin:6px 0 }
+.recordPage:lang(zh) .recordMeta span { letter-spacing:.035em }
+@media(max-width:1100px) and (min-width:841px) {
+ .recordIntro { padding-block:19px 16px }
+ .viewPort { min-height:578px }
+ .recordGrid { grid-template-columns:226px minmax(0,1fr); gap:16px }
+ .turnLink { padding-block:10px }
+ .viewBar button { font-size:14px; padding-inline:6px }
+}
+@media(max-width:840px) {
+ .sessionHead .bar { height:58px }
+ .turnLink { padding-inline:3px }
+ .turnLink:lang(en) { font-size:14px; white-space:nowrap }
+ .recordIntro { padding-block:15px 12px }
+ .conversation .phoneQuestion { line-height:1.55; font-size:15px; margin-top:8px }
+}
+@media(max-width:600px) {
+ .sessionHead nav .sessionLanguage { padding-inline:4px; font-size:13px }
+ .sessionHead nav { gap:4px }
+ .sessionHead .brand { font-size:18px }
+ .sessionHead .brand svg { width:26px; height:26px }
+ .sessionHead .bar { width:calc(100% - 24px) }
+ .sessionHead nav .openFiles { padding:8px; margin:0; font-size:13px }
+ .recordPage .viewBar button { padding-inline:5px }
+}
+@media(max-width:419px) {
+ .sessionHead nav a[target="_blank"] { display:none }
+ .sessionHead .bar { gap:3px }
+ .selectionStrip .recordActions span { display:none }
+}
+@media(max-width:349px) {
+ .turnLink .turnNumber { display:none }
+ .sessionHead nav .openFiles .lucide { display:none }
+ .viewBar .viewExports { flex-shrink:0 }
+ .recordPage .viewBar button { font-size:12.5px; padding-inline:3px }
+}
+
+.reflow { border-top:1px solid var(--rule); color:#314f63; font-size:15px; line-height:1.55; margin:10px 0 20px }
+.reflow summary { color:var(--deep); padding:13px 0 6px; cursor:pointer; font-weight:650 }
+.reflow p { margin:4px 0 12px }
+.reflow p:last-child { color:var(--slate); font-size:14px; margin-top:12px }
+.reflowImages { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
+.reflowImages figure { margin:0 }
+.reflowImages figcaption { font-weight:600; font-size:14px; margin-bottom:4px }
+.reflowImages a { display:block; cursor:zoom-in; border:1px solid var(--rule); border-radius:8px; overflow:hidden }
+.reflowImages a:hover { border-color:var(--deep) }
+.reflowImages img { display:block; width:100%; height:auto }
+.measureSize { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; margin:16px 0 10px; gap:8px; font-size:14px }
+.measureSize select { color:inherit; font:inherit; padding:5px; border:1px solid var(--rule); border-radius:6px; background:white; margin-left:4px }
+.measureSize a { display:inline-flex; gap:5px; color:var(--deep); align-items:center }
+.reflow table { border-collapse:collapse; width:100%; font-size:14px; font-variant-numeric:tabular-nums }
+.reflow :is(td,th) { border-bottom:1px solid var(--rule); text-align:right; padding:7px 12px }
+.reflow tr th:first-child { text-align:left; width:54% }
+.reflow tbody th { font-weight:500 }
+.reflow thead th { background:#eff5f7 }
+.reflow :is(td,th):last-child { background-color:#ecf7f4; color:#125853; font-weight:620 }
+@media (max-width:600px) {
+ .reflowImages { grid-template-columns:minmax(0,1fr); gap:10px }
+ .reflow :is(td,th) { padding:6px 5px }
+ .reflow td { white-space:nowrap }
+}
+
+/* Give the sandbox the full phone width. Keep the original question expandable. */
+@media (max-width:419px) {
+ .recordPage .recordViewer { margin-inline:-11px; border-radius:0; border-inline:0 }
+ .savedFigure { padding-inline:0 }
+ .recordIntro { padding-block:10px }
+ .recordIntro h1 { font-size:clamp(21px,6.5vw,25px); margin-top:5px }
+ .recordPage:lang(zh) .phoneQuestion { display:none }
+ .originalQ { padding-top:5px }
+ .selectionStrip { font-size:13px }
 }

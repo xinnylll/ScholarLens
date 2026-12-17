@@ -12,7 +12,7 @@ const compiled = await build({
 })
 const files = {}
 for (const path of Object.keys(compiled.metafile.inputs)) {
-  if (!['<define:__PREVIEWS__>', '<define:__RECORDING__>'].includes(path) && !/^(pages\/|node_modules\/|src\/(Files\.tsx|types\.ts|files\.css|Lens\.tsx|Review\.tsx|metrics\.ts|review\.css)$)/.test(path)) {
+  if (!['<define:__PREVIEWS__>', '<define:__RECORDING__>'].includes(path) && !/^(pages\/|node_modules\/|src\/(Files\.tsx|types\.ts|files\.css|Lens\.tsx|Review\.tsx|reviewLanguage\.ts|metrics\.ts|review\.css)$)/.test(path)) {
     throw Error('Unexpected browser dependency ' + path)
   }
 }

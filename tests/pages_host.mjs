@@ -8,10 +8,11 @@ export const prefix = '/ScholarLens/'
 export const production = 'https://xinnylll.github.io' + prefix
 export const artifacts = '.local/pages-tests'
 export const manifest = JSON.parse(readFileSync('docs/browser/manifest.json', 'utf8'))
-export const recordedPath = 'agent-runs/v3-20261218/'
+export const recordedPath = 'agent-runs/v4-20261218/'
 export const recording = JSON.parse(readFileSync('docs/'+recordedPath+'manifest.json','utf8'))
 export const files = new Set([recordedPath+'manifest.json',...Object.keys(recording.files).map(n=>recordedPath+n),
-  'index.html','third-party.md','browser/manifest.json',
+  'index.html','third-party.md','browser/manifest.json','results/v4-geometry.json',
+  ...['q2.png','receipts.json'].map(n=>'agent-runs/'+recording.inherited.release+'/'+n),
   ...Object.keys(manifest).map(name => 'browser/' + name)])
 const types = {'.png':'image/png', '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json',
   '.wasm': 'application/wasm', '.zip': 'application/zip', '.woff2': 'font/woff2'}

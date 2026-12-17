@@ -179,8 +179,43 @@ def assets(online):
     return files, template, hashes
 
 
+def comparison(before, after, turn):
+    """Present measurements from matching immutable archives at the same sizes."""
+    file = DOCS / "results" / "v4-geometry.json"
+    report = json.loads(file.read_bytes())
+    check(report["same_cohort_by_id"] and (report["before"], report["after"]) == (before.name, after.name),
+          "Wrong comparison source")
+
+    def snapshot(folder):
+        meta = folder / "manifest.json"
+        group = report["versions"][folder.name]
+        check(group["manifest_sha256"] == sha(meta.read_bytes()), "Stale geometry")
+        image = folder / f"q{turn}.png"
+        digest = json.loads(meta.read_bytes())["files"][image.name]
+        check(not image.is_symlink() and sha(image.read_bytes()) == digest, "Mismatched comparison image")
+        url = "./" + image.relative_to(DOCS).as_posix() + "?v=" + digest[:16]
+        views = {}
+        for view in group["views"]:
+            if view["q"] != turn:
+                continue
+            size = view["width"], view["height"]
+            check(size not in views and 0 <= view["component_share"] <= 1, "Invalid layout record")
+            views[size] = dict(width=size[0], height=size[1], share=view["component_share"],
+                               names=len(view["direct_names"]), scroll=view["horizontal_scroll_px"],
+                               crossings=view["edge_crossings"], occlusions=view["node_edge_occlusion"],
+                               labelEdges=view["label_edge_occlusion"], ambiguity=view["ambiguity"])
+        return url, views
+
+    old_image, old = snapshot(before)
+    new_image, new = snapshot(after)
+    check(old.keys() == new.keys() and len(new) == 3, "Mismatched comparison sizes")
+    return dict(turn=turn, before=old_image, after=new_image,
+                source="./" + file.relative_to(DOCS).as_posix() + "?v=" + sha(file.read_bytes())[:16],
+                views=[dict(before=old[k], after=new[k]) for k in new])
+
+
 def recording():
-    path = "v3-20261218"
+    path = "v4-20261218"
     folder = DOCS / "agent-runs" / path
     manifest = json.loads((folder / "manifest.json").read_bytes())
     check(manifest["mode"] == "recorded live", "Unexpected session source")
@@ -194,17 +229,35 @@ def recording():
         f = folder / name
         check(f.parent == folder and not f.is_symlink() and sha(f.read_bytes()) == digest,
               "Unexpected recording asset")
-    # The English guide belongs to this publication only. A fresh study needs a
-    # fresh translation. Numbers are inserted from the matching independent audit.
-    notes = json.loads((SOURCE / "recording.en.json").read_bytes())
-    check(len(notes) == len(manifest["turns"]), "Missing guide")
-    for turn, note in zip(manifest["turns"], notes, strict=True):
-        audit = json.loads((folder / f"q{turn}.audit.json").read_bytes())
-        check(audit["passed"] and audit["turn"] == turn
-              and audit["study_sha256"] == manifest["files"][f"q{turn}.json"] == note["study_sha256"],
-              "Recording, audit and translation must agree")
-        note["reading"] = note["reading"].format_map(audit["summary"])
-    return dict(manifest, path=path, notes=notes, attempts=json.loads((folder / "attempts.json").read_bytes()))
+    # Each explanation is bound to a specific program and independently
+    # recomputed summary. No translated text is injected into the frame.
+    guides = {}
+    for language in ("en", "zh"):
+        filename = SOURCE / f"recording.{language}.json"
+        notes = json.loads(filename.read_bytes())
+        check(len(notes) == len(turns), "Missing guide")
+        for turn, note in zip(turns, notes, strict=True):
+            audit = json.loads((folder / f"q{turn}.audit.json").read_bytes())
+            check(audit["passed"] and audit["turn"] == turn
+                  and audit["study_sha256"] == manifest["files"][f"q{turn}.json"] == note["study_sha256"],
+                  "Recording, audit and translation must agree")
+            note["reading"] = note["reading"].format_map(audit["summary"])
+        guides[language] = notes
+    ref = manifest["inherited"]
+    old = folder.parent / ref["release"]
+    check(old.parent == folder.parent and not old.is_symlink() and
+          sha((old / "manifest.json").read_bytes()) == ref["manifest_sha256"], "Unverified parent")
+    archived = json.loads((old / "manifest.json").read_bytes())["files"]
+    for name in ("q1.json", "q1.audit.json", "q1.embed.html", "q1.html", "attempts.json", "receipts.json"):
+        check(sha((old / name).read_bytes()) == archived[name], "Source archive changed")
+        if name.startswith("q1."):
+            check(archived[name] == manifest["files"][name], "Inherited figure changed")
+    prior = [a for a in json.loads((old / "attempts.json").read_bytes()) if a["turn"] == ref["turn"]]
+    attempts = json.loads((folder / "attempts.json").read_bytes())
+    check(not any(a["turn"] == ref["turn"] for a in attempts), "Inherited calls counted again")
+    return dict(manifest, path=path, notes=guides["en"], chinese=guides["zh"], attempts=attempts,
+                parent_attempts=prior, parent_receipts=archived["receipts.json"],
+                proof=comparison(old, folder, 2))
 
 
 def build(online=False, check_only=False):

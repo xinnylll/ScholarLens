@@ -12,14 +12,14 @@ The [browser check](../engine/verify/metrics/footprint.mjs) identifies connected
 
 ## Scope and provenance
 
-* [Q1](agent-runs/v4-20261218/q1.html) reuses the accepted v3 result and its selection byte for byte. The original data, audit, screenshots and HTML are unaltered. Three selected rows correspond to 2022, 2023 and 2024. There is no new request or charge recorded for Q1.
-* [Q2](agent-runs/v4-20261218/q2.html) runs the new prompts on that selection. The [independent audit](agent-runs/v4-20261218/q2.audit.json) ranks authors by distinct selected papers, breaking ties by author ID. Fifty authors are retained. The cutoff is eight papers. Another 18 authors had eight papers and fell outside the selected list. The network is induced on these 50 authors. Nine have no coauthor in the list, which says nothing about coauthors outside it.
-* [Q3](agent-runs/v4-20261218/q3.html) uses the accepted Q2 as its only parent. No new SQL ran. Both complete ordered tables, all computed fields, operator settings and row-level sources match exactly. [Inspect the audit](agent-runs/v4-20261218/q3.audit.json).
-* [The separate question](agent-runs/v4-20261218/q4.html) was [fixed in advance](../tests/intent-extra.json). It starts with the same open article snapshot, with no previous answer or selected rows. The agent received the question, schema and ordinary analysis context. Reference values were kept out of the request.
+* [Q1](https://xinnylll.github.io/ScholarLens/agent-runs/v4-20261218/q1.html) reuses the accepted v3 result and its selection byte for byte. The original data, audit, screenshots and HTML are unaltered. Three selected rows correspond to 2022, 2023 and 2024. There is no new request or charge recorded for Q1.
+* [Q2](https://xinnylll.github.io/ScholarLens/agent-runs/v4-20261218/q2.html) runs the new prompts on that selection. The [independent audit](agent-runs/v4-20261218/q2.audit.json) ranks authors by distinct selected papers, breaking ties by author ID. Fifty authors are retained. The cutoff is eight papers. Another 18 authors had eight papers and fell outside the selected list. The network is induced on these 50 authors. Nine have no coauthor in the list, which says nothing about coauthors outside it.
+* [Q3](https://xinnylll.github.io/ScholarLens/agent-runs/v4-20261218/q3.html) uses the accepted Q2 as its only parent. No new SQL ran. Both complete ordered tables, all computed fields, operator settings and row-level sources match exactly. [Inspect the audit](agent-runs/v4-20261218/q3.audit.json).
+* [The separate question](https://xinnylll.github.io/ScholarLens/agent-runs/v4-20261218/q4.html) was [fixed in advance](../tests/intent-extra.json). It starts with the same open article snapshot, with no previous answer or selected rows. The agent received the question, schema and ordinary analysis context. Reference values were kept out of the request.
 
 ## Collaboration layout
 
-[Original figure](agent-runs/v3-20261218/q2.html) · [New figure](agent-runs/v4-20261218/q2.html) · [Measurements](results/v4-geometry.json)
+[Original figure](https://xinnylll.github.io/ScholarLens/agent-runs/v3-20261218/q2.html) · [New figure](https://xinnylll.github.io/ScholarLens/agent-runs/v4-20261218/q2.html) · [Measurements](results/v4-geometry.json)
 
 | Original capture | New capture |
 | --- | --- |
@@ -43,7 +43,7 @@ The new initial view has no overlapping nodes or clipped labels at the three sta
 
 ## Same data, revised layout
 
-[Inspect the ring](agent-runs/v4-20261218/q3.html) · [Read the run and repair trace](agent-runs/v4-20261218/q3.json)
+[Inspect the ring](https://xinnylll.github.io/ScholarLens/agent-runs/v4-20261218/q3.html) · [Read the run and repair trace](agent-runs/v4-20261218/q3.json)
 
 The Planner chose radial bundling on the measured hierarchy. In the accepted attempt the first 390 × 844 drawing occupied 28.95% of the plot by the bounding-box measure. The browser returned a repair request containing the observed dimensions. The model generated a new program that reached 65.39%. The archive includes both verification events and the intervening repair. The retained program matches the last Visualization response.
 
@@ -57,7 +57,7 @@ The first comparison column is across releases. The remaining columns compare th
 
 ## Independent question
 
-[Open the interactive result](agent-runs/v4-20261218/q4.html) · [Inspect all ten groups](agent-runs/v4-20261218/q4.audit.json)
+[Open the interactive result](https://xinnylll.github.io/ScholarLens/agent-runs/v4-20261218/q4.html) · [Inspect all ten groups](agent-runs/v4-20261218/q4.audit.json)
 
 How concentrated are citations to papers published in 2022? Rank all 437 papers by their citation count at the snapshot date, breaking ties by ascending paper ID. End group *k* at rank ⌈437 *k* / 10⌉. Include papers with zero citations. The first 44 papers (10.07%) account for 5,329 of 13,554 citations (39.32%). These are cumulative counts for papers published in 2022. The citing papers may be from other years.
 

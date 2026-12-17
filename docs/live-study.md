@@ -1,14 +1,14 @@
-# A three-turn study with a live model
+# Original v3 study with a live model
 
-[Open the interactive session](https://xinnylll.github.io/ScholarLens/) · [Original questions](../tests/intent-questions.json) · [Run manifest](agent-runs/v3-20261218/manifest.json) · [Verification code](../tests/live_audit.py)
+[Current study](revised-study.md) · [Original first figure](agent-runs/v3-20261218/q1.html) · [Original network](agent-runs/v3-20261218/q2.html) · [Original revision](agent-runs/v3-20261218/q3.html) · [Original questions](../tests/intent-questions.json) · [Run manifest](agent-runs/v3-20261218/manifest.json) · [Verification code](../tests/live_audit.py)
 
 On 18 December 2026 in China, the article workflow used the 168hours gateway with `gpt-6.2-sol` and v3 prompts on a [fixed set of 2,601 OpenAlex TVCG articles](../data/snapshot.json). The questions describe tasks without naming algorithms. The model selected techniques, wrote queries and generated the interactive figures. The host executed the declared operators, checked the marks in Chrome and returned errors for repair.
 
-**What the public page does.** It replays the three accepted results. Select marks and open **View rows** to inspect the records. **Data & SQL**, **Code** and **Activity** show the actual tables, queries, program, alternatives, warnings and repairs. The English reading notes use numbers from the matching audit. The original questions, captions and figures remain available in Chinese. Changing the selection here only inspects a result. To ask a new question or recompute a follow-up, [run the local application](../README.md#run-it-locally).
+The [public reader](https://xinnylll.github.io/ScholarLens/) now replays the original Q1 with the v4 follow-up, revision and an independent question. This document describes the three earlier results linked above. Select marks and open **View rows** to inspect the records. **Data & SQL**, **Code** and **Activity** show the actual tables, queries, program, alternatives, warnings and repairs. Both languages use numbers from the matching audit. The original questions, captions and figures remain available in Chinese. Changing the selection here only inspects a result. To ask a new question or recompute a follow-up, [run the local application](../README.md#run-it-locally).
 
 ## 1. Did cross-institution collaboration change?
 
-[Explore turn 1](https://xinnylll.github.io/ScholarLens/#turn-1) · [Run](agent-runs/v3-20261218/q1.json) · [Audit](agent-runs/v3-20261218/q1.audit.json) · [Standalone HTML](https://xinnylll.github.io/ScholarLens/agent-runs/v3-20261218/q1.html)
+[Run](agent-runs/v3-20261218/q1.json) · [Audit](agent-runs/v3-20261218/q1.audit.json) · [Standalone HTML](https://xinnylll.github.io/ScholarLens/agent-runs/v3-20261218/q1.html)
 
 **The 2024 estimate was 2.39 percentage points lower than in 2019.** The independent-groups Newcombe 95% interval for 2024 minus 2019 spans **−8.53 to +4.00 percentage points**. It includes zero, so the endpoint contrast leaves the direction unresolved. This comparison does not test a monotonic trend.
 
@@ -27,7 +27,7 @@ The Planner chose a point-and-interval design. Chrome found that the first imple
 
 ## 2. Which authors connect groups in the selected years?
 
-[Explore turn 2](https://xinnylll.github.io/ScholarLens/#turn-2) · [Run](agent-runs/v3-20261218/q2.json) · [Audit](agent-runs/v3-20261218/q2.audit.json) · [Standalone HTML](https://xinnylll.github.io/ScholarLens/agent-runs/v3-20261218/q2.html)
+[Run](agent-runs/v3-20261218/q2.json) · [Audit](agent-runs/v3-20261218/q2.audit.json) · [Standalone HTML](https://xinnylll.github.io/ScholarLens/agent-runs/v3-20261218/q2.html)
 
 The recorded selection, rows 3, 4 and 5 of `annual`, means **2022–2024**. This query includes papers with unresolved affiliations. It ranks authors by distinct paper count, breaking ties by author ID. The top 50 include authors with no ties to the others. The cutoff was eight papers and excluded 18 others with the same count. Each of the 78 undirected links counts distinct shared papers.
 
@@ -39,7 +39,7 @@ The force layout can be dense around the center and several community colors are
 
 ## 3. Can the same ties be regrouped?
 
-[Explore turn 3](https://xinnylll.github.io/ScholarLens/#turn-3) · [Run](agent-runs/v3-20261218/q3.json) · [Audit](agent-runs/v3-20261218/q3.audit.json) · [Standalone HTML](https://xinnylll.github.io/ScholarLens/agent-runs/v3-20261218/q3.html)
+[Run](agent-runs/v3-20261218/q3.json) · [Audit](agent-runs/v3-20261218/q3.audit.json) · [Standalone HTML](https://xinnylll.github.io/ScholarLens/agent-runs/v3-20261218/q3.html)
 
 The Planner selected the second of five retrieved cards, hierarchical edge bundling. It used the previous Louvain groups as a hierarchy. This revision ran no SQL. The audit compared the ordered tables cell by cell, including IDs, weights and supporting paper lists. Both fingerprints are `00d31b4afe1c9ef7`.
 

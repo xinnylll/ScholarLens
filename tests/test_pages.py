@@ -115,6 +115,26 @@ class PagesTests(unittest.TestCase):
         for n, note in enumerate(session["notes"], start=1):
             self.assertEqual(note["study_sha256"], session["files"][f"q{n}.json"])
             self.assertNotIn("{", note["reading"])
+        self.assertEqual(session["standalone"], [4])
+        self.assertEqual(session["turns"], [1,2,3,4])
+        self.assertEqual([n["study_sha256"] for n in session["chinese"]],
+                         [n["study_sha256"] for n in session["notes"]])
+        self.assertTrue(all("{" not in n["reading"] for n in session["chinese"]))
+        self.assertEqual({a["turn"] for a in session["parent_attempts"]}, {1})
+        self.assertEqual({a["turn"] for a in session["attempts"]}, {2,3,4})
+        proof = session["proof"]
+        self.assertEqual(proof["turn"], 2)
+        self.assertIn(session["inherited"]["release"], proof["before"])
+        self.assertIn(session["path"], proof["after"])
+        self.assertEqual(len(proof["views"]),3)
+        for pair in proof["views"]:
+            before, after = pair["before"], pair["after"]
+            self.assertEqual([before["width"],before["height"]],[after["width"],after["height"]])
+            self.assertLess(before["share"],.30)
+            self.assertGreaterEqual(after["share"],.30)
+            self.assertEqual(before["names"],0)
+            self.assertGreaterEqual(after["names"],2)
+            self.assertEqual(after["scroll"],0)
         with TemporaryDirectory() as tmp, patch("scripts.pages.SOURCE", Path(tmp)):
             path = Path(tmp) / "recording.en.json"
             notes = json.loads((ROOT / "pages" / path.name).read_bytes())
@@ -124,6 +144,13 @@ class PagesTests(unittest.TestCase):
                 recording()
             path.write_text("[]", "utf8")
             with self.assertRaisesRegex(ValueError, "Missing guide"):
+                recording()
+            path.write_bytes((ROOT / "pages" / path.name).read_bytes())
+            chinese = path.with_name("recording.zh.json")
+            notes = json.loads((ROOT / "pages" / chinese.name).read_bytes())
+            notes.reverse()
+            chinese.write_text(json.dumps(notes), "utf8")
+            with self.assertRaisesRegex(ValueError, "translation"):
                 recording()
 
     def test_runtime_rejects_unknown_source_or_sri(self):

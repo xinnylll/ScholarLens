@@ -35,23 +35,6 @@ async function waitForPaint(page) {
   }
   throw Error('Blank rendering after resize')
 }
-// The middle of a curved band’s bounding box can be an author, not the band.
-// Locate an interior point in frame coordinates and move the real pointer to it.
-async function targetBand(page, path) {
-  const offset=await path.evaluate(el=>{
-    const b=el.getBoundingClientRect()
-    for(let y=Math.ceil(b.top+2);y<b.bottom-2;y+=2) {
-      for(let x=Math.ceil(b.left+2);x<b.right-2;x+=2) {
-        if([0,2,-2].every(t=>document.elementFromPoint(x+t,y)===el && document.elementFromPoint(x,y+t)===el))
-          return {x:x-b.left,y:y-b.top}
-      }
-    }
-  })
-  const box=await path.boundingBox()
-  assert(offset && box,'No unoccluded point on the community band')
-  await page.mouse.move(box.x+offset.x,box.y+offset.y)
-}
-
 const report = []
 await session(live, async(p,ctx,url)=>{
   const errors=[],unexpected=[],seen=[]
@@ -72,15 +55,36 @@ await session(live, async(p,ctx,url)=>{
   const response=await p.goto(url,{timeout:90000})
   assert.equal(digest(await response.body()),digest(readFileSync('docs/index.html')))
   const tab=label=>p.getByRole('button',{name:label,exact:true})
+  async function touchVisible(locator) {
+    await locator.scrollIntoViewIfNeeded()
+    // Let the outer and sandbox frames finish scrolling before a real touch.
+    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+    await locator.tap()
+  }
   // Chrome can emit a resize in nested frames during full-page screenshots.
   // Capture active controls at their actual viewport to avoid resetting the drawing.
   const screenshot=async (label,fullPage=false)=>p.screenshot({path:join(dir,label+'.png'),fullPage,animations:'disabled'})
+  await p.locator('.recordViewer').waitFor()
+  assert.equal(await p.locator('html').getAttribute('lang'),'zh-CN')
+  assert.equal(await p.locator('.turnLink').count(),recording.turns.length)
+  const switches=p.locator('.sessionLanguage')
+  const english=async()=>{
+    await switches.click()
+    await p.locator('html[lang="en"]').waitFor()
+    assert.equal(new URL(p.url()).searchParams.get('lang'),'en')
+  }
+  const chinese=async()=>{
+    await switches.click()
+    await p.locator('html[lang="zh-CN"]').waitFor()
+    assert.equal(new URL(p.url()).searchParams.has('lang'),false)
+  }
   for(const turn of recording.turns){
     const name='q'+turn
     const doc=JSON.parse(readFileSync('docs/'+recordedPath+name+'.json','utf8'))
     const audit=JSON.parse(readFileSync('docs/'+recordedPath+name+'.audit.json','utf8'))
     if(turn>1)await p.locator('.turnLink').nth(turn-1).click()
-    const outer=p.frameLocator('iframe[title="Recorded figure '+turn+'"]')
+    await p.locator('.savedFigure iframe[title="录制图表 '+turn+'"]').waitFor()
+    const outer=p.frameLocator('.savedFigure iframe')
     const child=outer.frameLocator('iframe')
     const marks=child.locator('[data-mark]')
     await marks.first().waitFor({state:'attached',timeout:60000})
@@ -89,17 +93,27 @@ await session(live, async(p,ctx,url)=>{
     assert.equal(await outer.locator('iframe').getAttribute('sandbox'),'allow-scripts')
     assert.equal(await p.locator('.originalQ p').textContent(),doc.question)
     assert.equal(await p.locator('.recFinding [lang=zh]').textContent(),doc.caption)
+    assert(/[一-龥]/.test(await p.locator('.reading').innerText()))
+    assert.equal(await p.locator('.conversation .independent a').getAttribute('href'),'#turn-4')
+    await p.setViewportSize({width:1440,height:900})
+    await waitForPaint(p)
+    await p.evaluate(()=>window.scrollTo(0,0))
+    await screenshot(name+'-zh-1440',true)
+    await english()
     const summary=await p.locator('.reading').innerText()
     if(turn===1) {
       for(const point of [audit.summary.annual.at(0),audit.summary.annual.at(-1)])
         assert(summary.includes((100*point.success/point.total).toFixed(2)+'%'))
+    } else if(turn===4){
+      assert(summary.includes((100*audit.summary.bins[0].share).toFixed(2)+'%'))
+      assert.equal(await p.locator('.recordMeta span').textContent(),'Independent run')
     } else {
       assert(summary.includes(audit.summary.authors+' authors'))
       assert(summary.includes(audit.summary.pairs+' '+(turn===2?'coauthor ':'')+'pairs'))
       if(turn===2)assert(summary.includes(audit.summary.leaders[0].name))
       if(turn===3)await p.locator('.metric-highlights').waitFor()
     }
-    for(const [width,height] of [[1440,900],[900,760],[390,844],[360,800]]){
+    for(const [width,height] of [[1440,900],[900,760],[390,844],[360,800],[320,740]]){
       await p.setViewportSize({width,height})
       await p.evaluate(()=>document.fonts.ready)
       await child.locator('#chart').evaluate(async e=>{
@@ -114,6 +128,28 @@ await session(live, async(p,ctx,url)=>{
       assert.equal(await marks.count(),audit.marks)
       assert.equal(await p.locator('[role=alert]').count(),0)
       await screenshot(name+'-'+width,true)
+      await chinese()
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Chinese page overflow '+width)
+      await screenshot(name+'-zh-'+width,true)
+      await english()
+      if(turn===2||turn===3){
+        const spec=doc.operators.find(o=>o.op==='graph.louvain')
+        const people=doc.tables[spec.table].map(n=>n.author_name)
+        const labels=await child.locator('svg text').evaluateAll(els=>els.filter(e=>{
+          const b=e.getBoundingClientRect()
+          const m=e.getScreenCTM()
+          const px=parseFloat(getComputedStyle(e).fontSize)*Math.hypot(m.c,m.d)
+          return px>=11 && b.width>0 && b.height>0 && b.top>=-1 && b.left>=-1 &&
+            b.bottom<=innerHeight+1 && b.right<=innerWidth+1
+        }).map(e=>e.textContent.trim()))
+        const count=new Set(labels.filter(v=>people.includes(v))).size
+        assert(count>=2,'Missing direct names Q'+turn+' at '+width)
+        const overflow=await child.locator('#chart').evaluate(root=>[root,...root.querySelectorAll('*')].filter(el=>
+          el.clientWidth>0 && (el===root || /auto|scroll/.test(getComputedStyle(el).overflowX)))
+          .reduce((worst,el)=>Math.max(worst,el.scrollWidth-el.clientWidth),0))
+        assert(overflow<=3,'Overflowing legend '+width+' '+overflow)
+        console.log('Page Q'+turn,width,'visible names',count,'horizontal scroll',overflow)
+      }
       if(width===390){
         await p.waitForTimeout(300)
         const m=marks.first()
@@ -123,12 +159,13 @@ await session(live, async(p,ctx,url)=>{
         await p.keyboard.press('Enter')
         await p.locator('.selectionStrip > button').waitFor({state:'detached'})
         if(turn===1) {
-          await m.tap()
+          await touchVisible(m)
           await p.locator('.selectionStrip > button').waitFor()
-          await p.locator('.selectionStrip > button').tap()
+          await touchVisible(p.locator('.selectionStrip > button'))
+          await p.locator('.savedTable tbody tr').first().waitFor()
           assert.equal(await p.locator('.savedTable tbody tr').count(),1)
-          await tab('Figure').tap()
-          await m.tap()
+          await touchVisible(tab('Figure'))
+          await touchVisible(m)
           await p.locator('.selectionStrip > button').waitFor({state:'detached'})
         }
         await p.evaluate(()=>window.scrollTo(0,0))
@@ -169,60 +206,161 @@ await session(live, async(p,ctx,url)=>{
       await screenshot('real-selection')
     }
     if(turn===2) {
-      const name=doc.tables.active_authors[0].name
-      const input=child.getByRole('searchbox')
-      await input.fill(name)
-      await child.locator('button').filter({hasText:name}).first().click()
+      const spec=doc.operators.find(o=>o.op==='graph.louvain')
+      const nodes=doc.tables[spec.table], edges=doc.tables[spec.edges]
+      const who=audit.summary.leaders[0]
+      const person=nodes.find(n=>n.author_id===who.id)
+      const circles=child.locator('circle[data-mark]')
+      const visible=()=>circles.evaluateAll(els=>els.filter(el=>getComputedStyle(el).opacity==='1').map(el=>el.dataset.mark).sort())
+      const buttons=child.getByRole('button',{name:/高亮群体/})
+      assert.equal(await buttons.count(),audit.summary.communities)
+      // Read each chip by ID. Related colors do not need to be distinguished by eye.
+      for(const id of new Set(nodes.map(n=>n.community))) {
+        const group=buttons.and(child.locator('[aria-label^="高亮群体 '+id+'（"]'))
+        const members=nodes.flatMap((n,i)=>n.community===id?[spec.table+':'+i]:[]).sort()
+        await group.click()
+        assert.equal(await group.getAttribute('aria-pressed'),'true')
+        assert.deepEqual(await visible(),members)
+        await group.click()
+        assert.equal((await visible()).length,nodes.length)
+      }
+      const input=child.locator('input')
+      await input.fill(who.name)
+      const ref=spec.table+':'+nodes.indexOf(person)
+      assert.deepEqual(await visible(),[ref])
+      await child.locator('select').selectOption(who.id)
       await p.getByText('1 selected · View rows',{exact:true}).waitFor()
-      assert.equal(await child.locator('[data-mark="active_authors:0"].sl-selected').count(),1)
-      const graph=child.locator('svg g').first()
-      const initial=await graph.getAttribute('transform')
-      await child.getByRole('button',{name:'放大',exact:true}).click()
-      assert.notEqual(await graph.getAttribute('transform'),initial)
-      await screenshot('find-and-zoom')
+      const picked=child.locator('[data-mark="'+ref+'"]')
+      assert(await picked.evaluate(e=>e.classList.contains('sl-selected')))
+      const external=nodes.filter(n=>n.community!==person.community).map(n=>n.author_id)
+      const expected=edges.flatMap((e,i)=>
+        (e.source===who.id&&external.includes(e.target)||e.target===who.id&&external.includes(e.source))?
+          [spec.edges+':'+i]:[]).sort()
+      assert.equal(expected.length,who.outside_collaborators)
+      const highlights=()=>child.locator('line[data-mark]').evaluateAll(els=>els.filter(el=>
+        el.getAttribute('stroke')==='#a04c39'&&Number(el.getAttribute('stroke-opacity'))>.9).map(el=>el.dataset.mark).sort())
+      assert.deepEqual(await highlights(),expected)
+      await screenshot('name-search')
+      await p.locator('.sessionLanguage').click()
+      await p.getByText('1 项已选 · 查看原始行',{exact:true}).waitFor()
+      assert.deepEqual(await highlights(),expected)
+      assert.equal(await input.inputValue(),who.name)
+      await screenshot('locate-author')
+      await p.locator('.sessionLanguage').click()
+      assert.equal(await child.locator('select').inputValue(),who.id)
+      await tab('Reset view').click()
+      await picked.waitFor({state:'attached'})
+      await p.locator('.selectionStrip > button').waitFor({state:'detached'})
+      await picked.click()
+      await p.getByText('1 selected · View rows',{exact:true}).waitFor()
+      await p.locator('.selectionStrip > button').click()
+      assert.equal(await p.locator('.savedTable tbody th').first().textContent(),String(nodes.indexOf(person)))
+      await tab('Figure').click()
+      const comparison=p.locator('.reflow')
+      await comparison.locator('summary').click()
+      const proof=JSON.parse(readFileSync('docs/results/v4-geometry.json','utf8'))
+      for(const anchor of await comparison.locator('a img').all()){
+        await anchor.scrollIntoViewIfNeeded()
+        await anchor.evaluate(el=>el.decode())
+        assert.deepEqual(await anchor.evaluate(el=>[el.naturalWidth,el.naturalHeight]),[1100,700])
+      }
+      const views=v=>proof.versions[v].views.filter(d=>d.q===turn)
+      for(const view of views(proof.after)) {
+        const {width,height}=view
+        await comparison.locator('select').selectOption({label:width+' × '+height})
+        const prior=views(proof.before).find(v=>v.width===width&&v.height===height)
+        for(const [j,v] of [prior,view].entries()) {
+          assert.deepEqual(await comparison.locator('tbody td:nth-child('+(j+2)+')').allTextContents(),[
+            (100*v.component_share).toFixed(1)+'%',String(v.direct_names.length),v.horizontal_scroll_px+' px',
+            String(v.edge_crossings),String(v.node_edge_occlusion),String(v.label_edge_occlusion),(100*v.ambiguity).toFixed(2)+'%'])
+        }
+      }
+      await comparison.locator('select').selectOption({index:0})
+      await screenshot('layout-readback',true)
+      await p.setViewportSize({width:360,height:800})
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+      await p.setViewportSize({width:1440,height:900})
+      await comparison.locator('summary').click()
+    }
+    if(turn===3){
+      const spec=doc.operators.find(o=>o.op==='graph.louvain')
+      const nodes=doc.tables[spec.table], edges=doc.tables[spec.edges]
+      const paths=child.locator('path[data-mark]')
+      const geometry=()=>paths.evaluateAll(list=>list.map(e=>[e.dataset.mark,e.getAttribute('d')]))
+      const before=await geometry()
+      assert.equal(before.length,edges.length)
+      const toggle=child.getByRole('button',{name:'直线',exact:true})
+      await toggle.click()
+      const direct=await geometry()
+      assert.deepEqual(before.map(v=>v[0]),direct.map(v=>v[0]))
+      assert(before.every(([,d],i)=>d!==direct[i][1]&&direct[i][1].includes('L')))
+      assert.equal(await toggle.getAttribute('aria-pressed'),'true')
+      await screenshot('direct')
+      await child.getByRole('button',{name:'捆绑',exact:true}).click()
+      assert.deepEqual(await geometry(),before)
+      const highlighted=()=>paths.evaluateAll(els=>els.filter(e=>Number(e.getAttribute('opacity'))>.95)
+        .map(e=>e.dataset.mark).sort())
+      const ids=()=>child.locator('.sl-selected').evaluateAll(els=>els.map(e=>e.dataset.mark).sort())
+      const incident=key=>edges.flatMap((e,i)=>e.source===key||e.target===key?[spec.edges+':'+i]:[]).sort()
+      const leader=audit.summary.leaders[0]
+      const ref=spec.table+':'+nodes.findIndex(n=>n.author_id===leader.id)
+      const target=child.locator('[data-mark="'+ref+'"]')
+      await target.hover()
+      assert.deepEqual(await highlighted(),incident(leader.id))
+      await toggle.hover()
+      await target.focus()
+      assert.deepEqual(await highlighted(),incident(leader.id))
+      await paths.first().focus()
+      assert.deepEqual(await highlighted(),[await paths.first().getAttribute('data-mark')])
+      let checked=0
+      for(const group of doc.hierarchy.children) {
+        const badge=child.getByRole('button',{name:'群'+group.key,exact:true})
+        const members=new Set(group.children.map(c=>c.key))
+        const expected=group.children.map(c=>spec.table+':'+c.index).sort()
+        const external=edges.flatMap((e,i)=>members.has(e.source)!==members.has(e.target)?[spec.edges+':'+i]:[]).sort()
+        await badge.focus()
+        await p.keyboard.press('Enter')
+        await p.getByText(expected.length+' selected · View rows',{exact:true}).waitFor()
+        assert.deepEqual(await ids(),expected)
+        assert.equal(await badge.getAttribute('aria-pressed'),'true')
+        assert.deepEqual(await highlighted(),external)
+        checked+=external.length
+        if(leader.community===group.key)await screenshot('highlight-group')
+        await badge.click()
+        await p.locator('.selectionStrip > button').waitFor({state:'detached'})
+        assert.deepEqual(await highlighted(),[])
+      }
+      assert.equal(checked,2*audit.summary.cross_group_pairs)
+      console.log('Both endpoints verified for',checked/2,'cross-community ties')
       await tab('Reset view').click()
       await child.locator('[data-mark]').first().waitFor({state:'attached'})
       await p.locator('.selectionStrip > button').waitFor({state:'detached'})
     }
-    if(turn===3){
-      const paths=child.locator('path[data-mark]')
-      const geometry=()=>paths.evaluateAll(list=>list.map(e=>[e.dataset.mark,e.getAttribute('d')]))
-      const before=await geometry()
-      assert.equal(before.length,doc.tables.coauthor_links.length)
-      const toggle=child.getByRole('button',{name:'直连对照'})
-      await toggle.click()
-      const direct=await geometry()
-      assert.deepEqual(before.map(v=>v[0]),direct.map(v=>v[0]))
-      assert(before.every(([k,path],i)=>path!==direct[i][1]&&direct[i][1].includes('L')))
-      await screenshot('direct')
-      await child.getByRole('button',{name:'恢复束线'}).click()
-      assert.deepEqual(await geometry(),before)
-      const group=doc.hierarchy.children[0]
-      const band=child.getByRole('button',{name:'高亮社群 '+group.key+' 的跨群合作',exact:true})
-      const members=new Set(group.children.map(c=>c.key))
-      const external=doc.tables.coauthor_links.flatMap((e,i)=>
-        members.has(e.source)!==members.has(e.target)?['coauthor_links:'+i]:[]).sort()
-      const highlighted=()=>paths.evaluateAll(els=>els
-        .filter(e=>Number(e.getAttribute('opacity'))>.95).map(e=>e.dataset.mark).sort())
-      assert(external.length>0 && external.length<before.length)
-      await targetBand(p,band.locator('path'))
-      assert.deepEqual(await highlighted(),external)
-      // Leave the band inside the SVG. Chromium retains :hover in an inactive nested frame.
-      const svg=await child.locator('svg').first().boundingBox()
-      await p.mouse.move(svg.x+9,svg.y+9)
-      assert.deepEqual(await highlighted(),[])
-      await band.focus()
-      await p.keyboard.press('Enter')
-      const ids=group.children.map(c=>'active_authors:'+c.index).sort()
-      await p.getByText(ids.length+' selected · View rows',{exact:true}).waitFor()
-      assert.deepEqual(await child.locator('.sl-selected').evaluateAll(els=>els.map(e=>e.dataset.mark).sort()),ids)
-      assert.equal(await band.getAttribute('aria-pressed'),'true')
-      assert.deepEqual(await highlighted(),external)
-      console.log('Matched',ids.length,'members and',external.length,'cross-community links by ID')
-      await screenshot('highlight-group')
-      await tab('Reset view').click()
-      await child.locator('[data-mark]').first().waitFor({state:'attached'})
-      await p.locator('.selectionStrip > button').waitFor({state:'detached'})
+    if(turn===4){
+      assert.equal(doc.parent,null)
+      assert.deepEqual(doc.selection,{})
+      assert.equal(await p.locator('.revision').count(),0)
+      const table=doc.design.marks[0].table
+      const rows=doc.tables[table], all=[]
+      const box=child.locator('textarea[readonly]')
+      for(const [i,r] of rows.entries()) {
+        const bar=child.locator('[data-mark="'+table+':'+i+'"]')
+        if(i===0)await bar.click()
+        else{
+          await bar.focus()
+          await p.keyboard.press(i%2?'Enter':'Space')
+        }
+        await box.waitFor()
+        assert.equal(await box.getAttribute('aria-label'),'第 '+r.tier+' 档的论文 ID，按排名排列')
+        const shown=(await box.inputValue()).split('\n')
+        assert.deepEqual(shown,JSON.parse(r.paper_ids))
+        assert.equal(shown.length,r.paper_count)
+        all.push(...shown)
+        if(!i)await screenshot('article-ids')
+      }
+      assert.equal(new Set(all).size,audit.summary.papers)
+      assert.equal(all.length,audit.summary.papers)
+      console.log('All',all.length,'ordered article IDs verified in the independent question')
     }
     if(turn===3) {
       const previous=JSON.parse(readFileSync('docs/'+recordedPath+'q2.json','utf8'))
@@ -237,8 +375,8 @@ await session(live, async(p,ctx,url)=>{
         const values=label=>layout.getByRole('row',{name:new RegExp('^'+label)}).locator('td').allTextContents()
         for(const [label,k] of [['Edge crossings','edge_crossings'],['Node–edge occlusions','node_edge_occlusion']]){
           const cells=await values(label)
-          assert.deepEqual(cells.slice(0,2),[String(old[k]),String(n[k])])
-          assert.equal(Number(cells[2].replace('−','-')),n[k]-old[k])
+          assert.deepEqual(cells.slice(0,2).map(s=>s.replaceAll(',','')),[String(old[k]),String(n[k])])
+          assert.equal(Number(cells[2].replace('−','-').replaceAll(',','')),n[k]-old[k])
         }
         assert.equal((await values('Ambiguous length'))[1],parseFloat((n.ambiguity*100).toFixed(2))+'%')
         assert.equal(await layout.locator('.ink-check b').first().innerText(),parseFloat((n.ink_pixels/old.ink_pixels).toFixed(3))+'×')
@@ -270,6 +408,7 @@ await session(live, async(p,ctx,url)=>{
       await offline.keyboard.press('Enter')
       await offline.frameLocator('iframe').locator('.sl-selected').first().waitFor({state:'attached'})
     }finally{await offline.close()}
+    if(turn!==recording.turns.at(-1))await chinese()
     report.push({turn,marks:audit.marks,offline:true,sha256:recording.files[name+'.html']})
     console.log('Recorded turn',turn,'verified original question,',audit.marks,'marks, selected row, program, activity, portable figure')
   }

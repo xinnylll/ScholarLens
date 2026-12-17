@@ -18,6 +18,7 @@ The HTTP test uses the same snapshot initialization as the shared startup endpoi
 A separate capacity test checks the browser limit and both table bounds at the reader.
 The default Pages route replays audited article studies from docs/agent-runs/.
 It reuses the comparison component after checking the parent, source rows and settings.
+The reader matches both guides to recording digests and links a paired geometry report.
 The recordings and bilingual reading guides never enter fresh-question retrieval.
 The Planner gets supported tags and channel keys. Visualization and the parser read
 the same renderer policy. Neither capability list chooses a drawing technique.

@@ -5,22 +5,34 @@
     "title": "Cross-institution collaboration",
     "question": "Did the share of cross-institution papers change from 2019 to 2024 beyond sampling error?",
     "guide": "Each green dot represents one year. Shift-click the last three dots to inspect the rows used in the follow-up.",
-    "reading": "The share among classifiable papers was {annual[0][rate]:.2%} in {annual[0][year]} and {annual[5][rate]:.2%} in {annual[5][year]}. The blue 95% interval for the difference spans zero. Both an increase and a decrease are plausible. Missing affiliations could bias the comparison."
+    "reading": "The share among classifiable papers was {annual[0][rate]:.2%} in {annual[0][year]} and {annual[5][rate]:.2%} in {annual[5][year]}. The blue 95% interval for the difference spans zero. Both an increase and a decrease are plausible. Missing affiliations could bias the comparison.",
+    "tip": "Select a mark to inspect its row. Shift-click to add another."
   },
   {
-    "study_sha256": "692e34d7ffabf77c3d11ea27deda9adce390fdd87bdb040a4499bd7a74a5797f",
+    "study_sha256": "60b4b1892c4ea746a2edbc8f4fdd403d5f5ca8fd57883941ac777faf03821e52",
     "label": "Follow up",
-    "title": "Coauthorship in selected years",
-    "question": "In the years I selected, how do prolific authors collaborate? Who connects different groups?",
-    "guide": "Select a name in the ranked list and zoom with +. Color indicates community. Larger dots mean higher betweenness.",
-    "reading": "For {selected_years[0]}–{selected_years[2]}, the network includes {authors} authors and {pairs} coauthor pairs. {leaders[0][name]} reaches {leaders[0][other_groups]} other communities through {leaders[0][outside_collaborators]} collaborators. The ranking uses direct reach first, then betweenness."
+    "title": "Who connects different groups?",
+    "question": "In the selected years, how do prolific authors collaborate? Who connects different groups?",
+    "guide": "Search by name, then choose the author in the dropdown to emphasize their cross-group ties. Use numbered filters to isolate a community. Click a node to inspect its row.",
+    "reading": "In {selected_years[0]}–{selected_years[2]}, the top {authors} authors by publication count form {pairs} coauthor pairs. {leaders[0][name]} reaches {leaders[0][other_groups]} other communities through {leaders[0][outside_collaborators]} collaborators. The ranking uses direct reach first, then betweenness. The {isolates} authors in the bottom strip have no coauthors within this list.",
+    "tip": "Choose an author or a group number to trace ties."
   },
   {
-    "study_sha256": "7c13f396df3fa2bd7e95cf553f91f41991d0d0fb5bbfb11113a4c32d6d332996",
+    "study_sha256": "9a9c546f13f30c4c9798344807718fdd6524445c821ae8d309baae81468645c7",
     "label": "Revise",
     "title": "The same ties, regrouped",
     "question": "Keep the same authors and ties. Can we make connections between groups easier to see?",
-    "guide": "Hover over a colored band to trace ties across groups. Use 直连对照 to see straight links and 恢复束线 to restore the bundles.",
-    "reading": "The revision reuses all {authors} authors and {pairs} pairs. Of these pairs, {cross_group_pairs} connect different communities. Compare the two saved layouts below. A lower obstruction count can come with more crossings."
+    "guide": "Choose a group number to emphasize its cross-group ties. Hover or focus an author to trace all their ties. Switch between 直线 (straight) and 捆绑 (bundled) to check endpoints.",
+    "reading": "The revision reuses all {authors} authors and {pairs} pairs, including {cross_group_pairs} cross-group pairs. The ring has fewer node–edge overlaps and more crossings. Compare the measurements below.",
+    "tip": "Choose a group or switch to straight links."
+  },
+  {
+    "study_sha256": "b1b3e142eb1db21edc3aa7988127816b8c726a29f98553c778bb4cb566adb7aa",
+    "label": "New",
+    "title": "How concentrated are citations?",
+    "question": "Split the papers published in 2022 into ten groups by citation rank. How much does the leading group contribute?",
+    "guide": "Click a bar, or focus it with Tab and press Enter, to open a copyable list of all paper IDs in rank order.",
+    "reading": "The {papers} papers published in {year} received {citations:,} citations by the snapshot date. The first {bins[0][count]} papers account for {bins[0][citations]:,} citations ({bins[0][share]:.2%}). Publication year defines the cohort. Citations can come from later years.",
+    "tip": "Choose a bar to see the ranked paper IDs."
   }
 ]

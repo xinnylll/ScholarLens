@@ -215,7 +215,10 @@ function App() {
   }, [])
   const files = route === '#files'
   useEffect(() => {
-    document.title = files ? 'ScholarLens · File explorer' : 'ScholarLens · Recorded agent session'
+    if (files) {
+      document.documentElement.lang = 'en'
+      document.title = 'ScholarLens · File explorer'
+    }
   }, [files])
   return <>
     {!files && <Recorded route={route} home={home} />}

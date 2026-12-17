@@ -298,3 +298,13 @@ Use a two-stage prepare and publish protocol. The page passes structured data to
 **Choice and reason.** Keep the same parser and budget. Send the Planner the existing tag and channel sets and the shape of observable calls. Give Visualization the same identifier and element creation lists as the TypeScript parser, together with the mark click contract. Keep short parent programs whole on a revision. For longer ones pass the parent mark contract and algorithm description, avoiding a partial program that can omit interaction logic and bias the new layout. A separate control can use `pick`. A registered click already selects a row and stops propagation. The browser reports the measured box and plot dimensions once per failing size and collapses duplicate contract messages to fit the diagnostic limit. No technique or study answer is encoded. Preserve earlier versions by commit and prompt digest.
 
 **Rollback.** Restore the two lists in `scripts/js-policy.mjs` from `0b50309` and restore that revision’s generation payloads. Existing programs and their selection handlers are unchanged.
+
+## Keep the reviewed figure and localize its reader
+
+**Problem.** The old shell opened in English around Chinese labels. The node caption also suggested a click that the host intercepts for selection. Small embedded panels could shrink labels below the visual check.
+
+**Options.** Edit the archived code, replace it with a new client drawing, or give each immutable result a verified guide and allocate more plot space.
+
+**Choice and reason.** Keep every exported program and question unchanged. Start the reader in Chinese with a switch to English, preserving the live frame, selected rows and URL fragment. Bind both sets of notes to the audited result digests. Tell readers which controls actually provide highlighting. Use the full phone width where needed. Compare the original and current figures with a separate, inspectable table of same-size Chrome measurements, including unfavorable changes. This comparison is separate from the in-session Q2 to Q3 comparison.
+
+**Rollback.** Restore the previous Pages entry and browser assets, build inputs and reader tests from `1b71b35`. Preserve both archives and ledgers.
