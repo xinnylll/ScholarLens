@@ -1,0 +1,71 @@
+{
+  "passed": true,
+  "turn": 2,
+  "attempt": 3,
+  "study_sha256": "60b4b1892c4ea746a2edbc8f4fdd403d5f5ca8fd57883941ac777faf03821e52",
+  "snapshot": "82afdee63308041cdf5919004b4da8ef63f073fae42002e83d3461fd55710092",
+  "display_sha256": "457a596b26c1973305a10b17d0a8665242804cb6232f057cabab97f8442ed5ef",
+  "selection": {},
+  "marks": 128,
+  "viewports": 3,
+  "summary": {
+    "selected_years": [
+      2022,
+      2023,
+      2024
+    ],
+    "authors": 50,
+    "pairs": 78,
+    "communities": 19,
+    "components": 14,
+    "cutoff": 8,
+    "tied_excluded": 18,
+    "direct_bridges": 21,
+    "isolates": 9,
+    "seed": 42,
+    "modularity": 0.5713060138980239,
+    "cross_group_pairs": 28,
+    "leaders": [
+      {
+        "name": "Zhutian Chen",
+        "id": "A5082790087",
+        "betweenness": 0.07663165915716937,
+        "community": 5,
+        "outside_collaborators": 5,
+        "other_groups": 4
+      },
+      {
+        "name": "Huamin Qu",
+        "id": "A5091466289",
+        "betweenness": 0.08902693111876786,
+        "community": 1,
+        "outside_collaborators": 8,
+        "other_groups": 3
+      },
+      {
+        "name": "Yingcai Wu",
+        "id": "A5073986937",
+        "betweenness": 0.07937096916688753,
+        "community": 6,
+        "outside_collaborators": 6,
+        "other_groups": 3
+      },
+      {
+        "name": "Hanspeter Pfister",
+        "id": "A5043151044",
+        "betweenness": 0.05330905630650529,
+        "community": 5,
+        "outside_collaborators": 5,
+        "other_groups": 3
+      },
+      {
+        "name": "Benjamin Bach",
+        "id": "A5048194226",
+        "betweenness": 0.05024092970521542,
+        "community": 2,
+        "outside_collaborators": 3,
+        "other_groups": 3
+      }
+    ]
+  }
+}

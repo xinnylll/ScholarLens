@@ -235,9 +235,9 @@ def footprint(scene, doc, view):
                 direct_names=sorted(names), horizontal_scroll_px=scene["horizontal"])
 
 
-def verify(study, scratch):
+def verify(study, scratch, turns=(1, 2, 3)):
     base, receipt = {}, []
-    for q in (1, 2, 3):
+    for q in turns:
         doc = read(study / f"q{q}.json")
         names = [mark["table"] for mark in doc["design"]["marks"]]
         bindings = {f"{t}:{i}" for t in names for i in range(len(doc["tables"][t]))}
@@ -250,7 +250,9 @@ def verify(study, scratch):
             layout = labels(frame)
             compare(view["layout"], layout)
             record = dict(q=q, width=width, height=height, marks=len(bindings), **layout)
-            if q > 1:
+            if "horizontal_scroll_px" in view["layout"]:
+                check(frame["horizontal"] == view["layout"]["horizontal_scroll_px"], "overflow")
+            if q in (2, 3):
                 values = network(frame, doc["tables"], doc.get("network"))
                 if q == 2:
                     base[width] = values
@@ -264,15 +266,15 @@ def verify(study, scratch):
                         m.get("labelField") for m in doc["design"]["marks"])):
                     record.update(footprint(frame, doc, view))
             receipt.append(record)
-    check(len(receipt) == 9, "three views for all three questions")
-    print("Three new SVG readings at each of three sizes matched the saved comparison values.")
+    check(len(receipt) == 3*len(turns), "three views per question")
+    print(len(receipt), "independent browser readings matched the stored measurements.")
     return receipt
 
 
-def audit_layout(study):
+def audit_layout(study, turns=(1, 2, 3)):
     env = {k: v for k, v in os.environ.items() if not re.search(
         r"auth|key|cookie|pass(word)?|token|endpoint|secret|provider|trace|debug", k, re.I)}
     with TemporaryDirectory(prefix="svg-readback-", dir=".local") as tmp:
-        subprocess.run(["node", "tests/layout-capture.mjs", str(study), tmp],
+        subprocess.run(["node", "tests/layout-capture.mjs", str(study), tmp, *map(str, turns)],
                        check=True, timeout=90, env=env)
-        return verify(study, Path(tmp))
+        return verify(study, Path(tmp), turns)

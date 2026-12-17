@@ -1,0 +1,128 @@
+{
+  "passed": true,
+  "turn": 4,
+  "attempt": 3,
+  "study_sha256": "b1b3e142eb1db21edc3aa7988127816b8c726a29f98553c778bb4cb566adb7aa",
+  "snapshot": "82afdee63308041cdf5919004b4da8ef63f073fae42002e83d3461fd55710092",
+  "display_sha256": "a562d09705602246f20b823d69392711ff9e3ed098dfd4658c26c580db317201",
+  "selection": {},
+  "marks": 10,
+  "viewports": 3,
+  "summary": {
+    "year": 2022,
+    "papers": 437,
+    "citations": 13554,
+    "bins": [
+      {
+        "index": 1,
+        "start": 1,
+        "end": 44,
+        "count": 44,
+        "citations": 5329,
+        "share": 0.39316806846687324,
+        "cumulative": 0.39316806846687324,
+        "high": 462,
+        "low": 67
+      },
+      {
+        "index": 2,
+        "start": 45,
+        "end": 88,
+        "count": 44,
+        "citations": 2309,
+        "share": 0.17035561457872214,
+        "cumulative": 0.5635236830455954,
+        "high": 67,
+        "low": 43
+      },
+      {
+        "index": 3,
+        "start": 89,
+        "end": 132,
+        "count": 44,
+        "citations": 1674,
+        "share": 0.12350597609561753,
+        "cumulative": 0.687029659141213,
+        "high": 42,
+        "low": 32
+      },
+      {
+        "index": 4,
+        "start": 133,
+        "end": 175,
+        "count": 43,
+        "citations": 1233,
+        "share": 0.09096945551128818,
+        "cumulative": 0.7779991146525012,
+        "high": 32,
+        "low": 26
+      },
+      {
+        "index": 5,
+        "start": 176,
+        "end": 219,
+        "count": 44,
+        "citations": 1020,
+        "share": 0.07525453740593183,
+        "cumulative": 0.853253652058433,
+        "high": 26,
+        "low": 20
+      },
+      {
+        "index": 6,
+        "start": 220,
+        "end": 263,
+        "count": 44,
+        "citations": 791,
+        "share": 0.05835915596871772,
+        "cumulative": 0.9116128080271506,
+        "high": 20,
+        "low": 16
+      },
+      {
+        "index": 7,
+        "start": 264,
+        "end": 306,
+        "count": 43,
+        "citations": 590,
+        "share": 0.04352958536225469,
+        "cumulative": 0.9551423933894053,
+        "high": 16,
+        "low": 12
+      },
+      {
+        "index": 8,
+        "start": 307,
+        "end": 350,
+        "count": 44,
+        "citations": 398,
+        "share": 0.029364025379961634,
+        "cumulative": 0.984506418769367,
+        "high": 12,
+        "low": 7
+      },
+      {
+        "index": 9,
+        "start": 351,
+        "end": 394,
+        "count": 44,
+        "citations": 202,
+        "share": 0.014903349564704146,
+        "cumulative": 0.9994097683340711,
+        "high": 7,
+        "low": 1
+      },
+      {
+        "index": 10,
+        "start": 395,
+        "end": 437,
+        "count": 43,
+        "citations": 8,
+        "share": 0.0005902316659288771,
+        "cumulative": 1.0,
+        "high": 1,
+        "low": 0
+      }
+    ]
+  }
+}

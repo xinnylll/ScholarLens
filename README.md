@@ -22,7 +22,7 @@ The public page replays a recorded `gpt-6.2-sol` session. Select a mark to inspe
 | [Verifier](scripts/preflight.mjs) and [Reviewer](engine/prompts/reviewer.v4.md) | Chrome checks marks, encodings, interactions and layout at three sizes. An undersized dominant component can trigger a new rendering. The Reviewer can request a repair. |
 | [Follow-up](engine/agents.py) | Selected row indices constrain new queries. A layout-only change reuses the prior tables. |
 
-The v4 prompts were written after the [v3 study](docs/live-study.md). They generalize the measurement instructions and request legible names, viewport fitting and compact keys. The article workflow keeps replay separate from fresh questions. The [pinned OpenAlex snapshot](data/snapshot.json) contains 2,601 TVCG articles from 2019–2024. [Evaluation](docs/evaluation.md) covers measurements, failed attempts and limits.
+The v4 prompts were written after the [v3 study](docs/live-study.md). The [follow-up study](docs/revised-study.md) reran the two dependent layouts and an independent question. They generalize the measurement instructions and request legible names, viewport fitting and compact keys. The article workflow keeps replay separate from fresh questions. The [pinned OpenAlex snapshot](data/snapshot.json) contains 2,601 TVCG articles from 2019–2024. [Evaluation](docs/evaluation.md) covers measurements, failed attempts and limits.
 
 ## Run it locally
 

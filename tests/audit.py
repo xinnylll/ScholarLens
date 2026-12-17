@@ -131,8 +131,11 @@ if __name__ == "__main__":
     if options.live_archive is not None:
         if options.intent is not None:
             parser.error("Choose a single study to audit")
-        from tests.live_audit import public_audit
-
+        manifest = json.loads((options.live_archive / "manifest.json").read_bytes())
+        if manifest.get("protocol") == "followup-1":
+            from tests.revision_audit import public_audit
+        else:
+            from tests.live_audit import public_audit
         public_audit(options.live_archive)
         if options.geometry:
             from tests.live_audit import rendered_geometry

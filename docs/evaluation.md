@@ -4,7 +4,13 @@ The saved outputs are a small, deliberately inspected case study. These are func
 
 [Workflow tests](../tests/test_workflow.py) check that the correct agent receives each mark, query and renderer capability. [Syntax tests](../tests/ast.mjs) exercise every identifier in the shared policy, the local document methods, the original 30 rejection cases and seven earlier renderers.
 
-## Recorded agent study, 18 December 2026
+## Follow-up and independent question, 18 December 2026
+
+The [new release](revised-study.md) preserves Q1 from the original study and includes three freshly metered results. Nine attempts took 43 requests with 343,005 reported tokens. Three attempts were accepted, six failed. See the [attempt log](agent-runs/v4-20261218/attempts.json) for each outcome. All requests reported token usage. Monetary cost was unavailable.
+
+Run `python -m tests.audit --live-archive docs/agent-runs/v4-20261218 --geometry` to check results and all twelve rendered views. Use `python -m tests.recorded_geometry docs/agent-runs/v4-20261218` for the matched comparison with the preceding nine views. [The independent measurements](results/v4-geometry.json) include the component area, direct labels, overflow, occlusions, crossings and ambiguity. [Mutation tests](../tests/test_revision_archive.py) cover changed tables, labels, geometry, receipts and source identity. The [historical source check](../tests/recorded_sources.py) uses Git objects from a complete checkout.
+
+## Original recorded agent study, 18 December 2026
 
 [Open the public session](https://xinnylll.github.io/ScholarLens/) or read the [three questions, results and attempt ledger](live-study.md). The v3 prompts, retrieved techniques, SQL, deterministic operators, generated code and repairs were exercised with a real provider. The three accepted results came from multiple revisions. Of 27 provider requests, 25 returned HTTP 200 and two returned HTTP 500. The gateway reported 169,942 tokens. No monetary amount was available. Both failures have unknown usage.
 

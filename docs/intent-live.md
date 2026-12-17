@@ -43,3 +43,14 @@ The [packager](../scripts/release_intent.py) writes a fresh version under `docs/
 The opt-in follow-up protocol can start from a verified first turn. Run `python -m scripts.fork_intent --from-release v3-20261218 --study live-example-followup` offline. It validates the entire original archive, copies only the first study and audit byte-for-byte, and records the manifest and selection fingerprints in a fresh directory. This step does not create provider receipts. It refuses an existing study directory. Historical charges stay in the original ledger.
 
 For the new study use the same authorized invocation with the new label and turn 2. Independently verify the result before turn 3. Slot 4 contains [a separate question](../tests/intent-extra.json) about citation concentration. It can run alone, shares the new ledger and never receives a parent, earlier tables or a selection. The ordinary three-question mock study remains unchanged. All questions are fixed before execution. No reference answer is supplied to the agents.
+
+### Accept and publish a verified follow-up
+
+Use the matching audit for the [published follow-up](revised-study.md). The example commands below are offline. Substitute the study directory and observed attempt number only after inspecting the browser result. `--capture` opens the generated frame in an isolated browser. To preserve artifacts, accept a result once. If another model returns different columns, mappings or wording, develop an independent audit for that evidence before acceptance.
+
+```sh
+python -m tests.revision_audit --study live-example-followup --turn 2 --attempt 3 --capture
+python -m tests.revision_audit --study live-example-followup --turn 2 --attempt 3 --accept
+```
+
+Accept the verified second result before the dependent third turn. Apply the same checks to the standalone question. Keep the previous release in the same parent directory. In a clone with the referenced commits, `python -m scripts.release_revision --study live-example-followup --release v5-20261219` packages an unused release name after checking the source, parent, receipts, final programs, display records and summaries. It refuses an existing destination. The sample name does not identify a published release.

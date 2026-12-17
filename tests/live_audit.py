@@ -471,7 +471,9 @@ def rendered_geometry(home):
 
     with TemporaryDirectory(dir=".local") as root:
         folder = Path(root)
-        for i in (1,2,3):
+        turns = read(home / "manifest.json")["turns"]
+        check(turns in ([1,2,3], [1,2,3,4]), "complete figure inventory")
+        for i in turns:
             doc = home / f"q{i}.json"
             (folder / doc.name).write_bytes(doc.read_bytes())
             page = (home / f"q{i}.embed.html").read_text("utf8")
@@ -480,7 +482,7 @@ def rendered_geometry(home):
             html = unescape(payload[0])
             check(read(doc)["code"] in html, "recorded program missing in embedded view")
             (folder / f"q{i}.frame").write_text(html, "utf8", newline="\n")
-        return audit_layout(folder)
+        return audit_layout(folder, turns)
 
 
 def main():

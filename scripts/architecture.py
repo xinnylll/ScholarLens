@@ -21,6 +21,8 @@ It reuses the comparison component after checking the parent, source rows and se
 The recordings and bilingual reading guides never enter fresh-question retrieval.
 The Planner gets supported tags and channel keys. Visualization and the parser read
 the same renderer policy. Neither capability list chooses a drawing technique.
+The follow-up archive inherits its first selection by hash. Its independent question
+starts from the shared snapshot without a parent. Both audits run outside the agents.
 The separate Pages file route runs a WebAssembly worker in place of the loopback server.
 It shares analysis.py, encoding.py, render.js and the source index. A browser-only
 binding and sample interaction check gates publication to that tab's FileStore.
