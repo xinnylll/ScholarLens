@@ -1,0 +1,302 @@
+{
+  "series": {
+    "label": "Change over time",
+    "priority": 80,
+    "keywords": [
+      "trend",
+      "time",
+      "annual",
+      "monthly",
+      "earliest",
+      "latest",
+      "change",
+      "over time",
+      "变化",
+      "时间",
+      "趋势",
+      "每月",
+      "年度",
+      "逐年"
+    ],
+    "abstract": [
+      "temporal",
+      "table"
+    ],
+    "tasks": [
+      "trend"
+    ],
+    "roles": [
+      [
+        "Time",
+        "date"
+      ],
+      [
+        "Measure",
+        "number?"
+      ]
+    ],
+    "stats": [
+      "mean",
+      "sum",
+      "median",
+      "count"
+    ]
+  },
+  "compare": {
+    "label": "Compare groups",
+    "priority": 62,
+    "keywords": [
+      "compare",
+      "comparison",
+      "group",
+      "average",
+      "mean",
+      "median",
+      "sum",
+      "total",
+      "rank",
+      "highest",
+      "lowest",
+      "比较",
+      "对比",
+      "分组",
+      "各",
+      "平均",
+      "总和",
+      "中位数",
+      "最高",
+      "最低"
+    ],
+    "abstract": [
+      "table"
+    ],
+    "tasks": [
+      "compare",
+      "rank"
+    ],
+    "roles": [
+      [
+        "Group",
+        "label"
+      ],
+      [
+        "Measure",
+        "number"
+      ]
+    ],
+    "stats": [
+      "mean",
+      "median",
+      "sum"
+    ]
+  },
+  "counts": {
+    "label": "Count records",
+    "priority": 42,
+    "keywords": [
+      "frequency",
+      "how many",
+      "counts",
+      "count",
+      "most common",
+      "记录数",
+      "数量",
+      "多少",
+      "频数",
+      "计数"
+    ],
+    "abstract": [
+      "table"
+    ],
+    "tasks": [
+      "rank",
+      "compare"
+    ],
+    "roles": [
+      [
+        "Group",
+        "label"
+      ]
+    ],
+    "stats": []
+  },
+  "pairs": {
+    "label": "Paired measurements",
+    "priority": 70,
+    "keywords": [
+      "correlate",
+      "correlation",
+      "relationship",
+      "paired",
+      "vs",
+      "versus",
+      "scatter",
+      "相关",
+      "关系",
+      "散点",
+      "关联"
+    ],
+    "abstract": [
+      "multivariate",
+      "table"
+    ],
+    "tasks": [
+      "relationship"
+    ],
+    "roles": [
+      [
+        "First measure",
+        "number"
+      ],
+      [
+        "Second measure",
+        "number"
+      ],
+      [
+        "Color",
+        "category?"
+      ]
+    ],
+    "stats": []
+  },
+  "distribution": {
+    "label": "Distribution",
+    "priority": 50,
+    "keywords": [
+      "distribution",
+      "spread",
+      "histogram",
+      "range",
+      "分布",
+      "直方图",
+      "范围"
+    ],
+    "abstract": [
+      "table",
+      "multivariate"
+    ],
+    "tasks": [
+      "distribution",
+      "summarize"
+    ],
+    "roles": [
+      [
+        "Measure",
+        "number"
+      ]
+    ],
+    "stats": []
+  },
+  "rates": {
+    "label": "Proportion with 95% interval",
+    "priority": 95,
+    "keywords": [
+      "proportion",
+      "rate",
+      "success",
+      "wilson",
+      "confidence",
+      "占比",
+      "置信区间",
+      "成功率",
+      "比例",
+      "转化率"
+    ],
+    "abstract": [
+      "table",
+      "temporal"
+    ],
+    "tasks": [
+      "uncertainty",
+      "compare"
+    ],
+    "roles": [
+      [
+        "Group",
+        "label"
+      ],
+      [
+        "Successes",
+        "number"
+      ],
+      [
+        "Trials",
+        "number"
+      ]
+    ],
+    "stats": []
+  },
+  "connections": {
+    "label": "Undirected connections",
+    "priority": 98,
+    "keywords": [
+      "connections",
+      "graph",
+      "ties",
+      "network",
+      "communities",
+      "bridge",
+      "edge",
+      "网络",
+      "连接",
+      "社群",
+      "群体",
+      "桥梁"
+    ],
+    "abstract": [
+      "network"
+    ],
+    "tasks": [
+      "topology",
+      "bridges"
+    ],
+    "roles": [
+      [
+        "Endpoint A",
+        "label"
+      ],
+      [
+        "Endpoint B",
+        "label"
+      ],
+      [
+        "Strength",
+        "number?"
+      ]
+    ],
+    "stats": []
+  },
+  "crosstab": {
+    "label": "Cross-tabulate counts",
+    "priority": 48,
+    "keywords": [
+      "cooccurrence",
+      "crosstab",
+      "cross-tabulate",
+      "contingency",
+      "heatmap",
+      "交叉表",
+      "交叉统计",
+      "热力图"
+    ],
+    "abstract": [
+      "multivariate",
+      "table"
+    ],
+    "tasks": [
+      "compare",
+      "overview"
+    ],
+    "roles": [
+      [
+        "Columns",
+        "label"
+      ],
+      [
+        "Rows",
+        "label"
+      ]
+    ],
+    "stats": []
+  }
+}

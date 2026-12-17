@@ -44,3 +44,13 @@ The work stays on `codex/scholarlens-p0`. Every numbered step is a separate comm
 **Decision and reason.** Use the Python reader and pin openpyxl, et-xmlfile, defusedxml and xlrd. Use an allowlist of environment variables, pass bytes on stdin, never resolve a submitted filename as a path, and return scalar values only. Preserve row addresses and original cells. Reject duplicate headers and mixed scales instead of choosing a value arbitrarily. Ask for a visible sheet when more than one is available. A timeout limits hangs. Process separation is not an OS sandbox.
 
 **Rollback.** Disable the file entry point and remove the reader and its four pins. Article SQL, its cache and existing studies have no dependency on file values.
+
+## Review-time files · local analysis
+
+**Question.** How can unrelated datasets produce different results without a model call or a saved answer?
+
+**Options.** Send sample records to a remote agent, require every field to be assigned first, or score compatible measurements using column types, observed cardinalities and optional intent words.
+
+**Decision and reason.** Rank the methods declared in `engine/files/methods.yaml`. Compare measurements on the same record in stable column order, avoid ranking correlations by effect size, and state the scope of each statistic. Offer a type override and manual assignments. Preserve original source indices outside the exported tables. All counts, extrema, endpoint changes, correlations, binomial intervals and network findings depend on computed rows. Large results pool records explicitly. A graph uses an undirected projection with positive strengths, components, seeded Louvain and normalized minimum-hop betweenness. Statistical and graph operators use the existing registry.
+
+**Rollback.** Remove the separate local planner, aggregation functions and method data together. The existing article planner and its SQL runner do not import their logic.

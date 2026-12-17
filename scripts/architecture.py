@@ -4,6 +4,7 @@ Regeneration uses requirements-figure.txt and the installed npm lockfile offline
 The application itself does not import either optional font dependency.
 Option A describes the article workflow. The separate engine/files/reader.py input
 boundary feeds value-only tables into engine/files/profile.py outside that scope.
+The local planner and measures retain a separate source index for each result row.
 """
 
 from base64 import b64encode
