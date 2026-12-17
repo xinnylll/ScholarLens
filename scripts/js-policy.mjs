@@ -75,6 +75,7 @@ export function validateRenderer(code) {
     ts.forEachChild(node,constants)
   }
   constants(file)
+  const indexLines = new Set()
   function visit(node) {
     function reject(message) {
       const {line} = file.getLineAndCharacterOfPosition(node.getStart(file))
@@ -104,7 +105,9 @@ export function validateRenderer(code) {
           reject('Dynamic method calls are not available')
         if (!(ts.isIdentifier(key) || ts.isNumericLiteral(key) || ts.isPropertyAccessExpression(key) ||
              ts.isBinaryExpression(key) && [K.MinusToken,K.PercentToken,K.PlusToken].includes(key.operatorToken.kind)
-             && ts.isNumericLiteral(key.right))) reject('Use a plain row index')
+             && ts.isNumericLiteral(key.right))) {
+          indexLines.add(file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1)
+        }
       }
     }
     if (ts.isBindingElement(node) && node.propertyName && ts.isStringLiteral(node.propertyName) &&
@@ -114,6 +117,11 @@ export function validateRenderer(code) {
     ts.forEachChild(node, visit)
   }
   visit(file)
+  if (indexLines.size) {
+    const lines = [...indexLines].slice(0, 10).join(', ')
+    throw Error('Use a plain row index on lines ' + lines +
+      '. Use rows[i] with a simple integer variable. No nested arithmetic, calls or conditionals inside []. Check all subscripts.')
+  }
 }
 
 if (process.argv[2] === '--check') {

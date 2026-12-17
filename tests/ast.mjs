@@ -24,6 +24,15 @@ for (const src of ['function render(', 'function render(){}; run()', 'function r
   assert.throws(()=>validateRenderer(src))
 validateRenderer('function render({tables}){ for(let i=0;i<tables.rows.length;i++) { const p=tables.rows[i] } }')
 validateRenderer('function render(){/* fetch document */ const label="window" }')
+assert.throws(() => validateRenderer([
+  'function render({tables}) {',
+  '  const items=tables.data',
+  '  const a=items[pickIndex()]',
+  '  const b=items[flag ? 0 : 1]',
+  '  const c=items[n % items.length]',
+  '}',
+].join('\n')), /plain row index on lines 3, 4, 5.*rows\[i\]/)
+validateRenderer('function render({tables}){const a=tables.data; const i=2 % a.length; const item=a[i]}')
 const saved = readdirSync('evidence/gallery').filter(n=>n.endsWith('.json'))
 assert.equal(saved.length,7)
 for (const path of saved) validateRenderer(JSON.parse(readFileSync('evidence/gallery/'+path,'utf8')).code)
