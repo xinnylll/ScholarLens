@@ -16,3 +16,7 @@ An authorized run generated invalid subscripts on three consecutive render attem
 ## Review context amendment
 
 Pass the existing database dictionary to the Reviewer. A real review requested a distinct key the database already guarantees, because only the earlier roles received the source constraints. Test for the same dictionary and join caveats in both messages. Keep the review decision, public samples, call limits and independent validation unchanged.
+
+## Planner validation amendment
+
+A real plan proposed a new table with a reserved source name. Provide the source-name list and the existing identifier grammar before generation. If a plan fails validation, let the Planner see the rejected contract and the bounded diagnostic once. Charge this repair against the same per-run limits and test that invalid plans never reach SQL. Clarification requests and transport errors stop immediately. The operator chooses when to use a separately authorized continuation.

@@ -143,6 +143,33 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(fix["objective"], ANNUAL)
         self.assertEqual(result["calls"], 5)
 
+    def test_planner_can_correct_an_invalid_output_name_before_sql(self):
+        conflict = deepcopy(ANNUAL)
+        conflict["design"]["marks"][0]["table"] = "authors"
+        result, sent, _ = self.invoke([conflict, ANNUAL, ANALYSIS, CODE, REVIEW])
+        first, corrected, analyst = [json.loads(c.kwargs["json"]["messages"][1]["content"])
+                                     for c in sent.call_args_list[:3]]
+        self.assertIn("authors", first["reserved_source_names"])
+        self.assertEqual(corrected["rejected_plan"], conflict)
+        self.assertIn("output table name", corrected["fix"])
+        self.assertEqual(analyst["plan"], ANNUAL)
+        self.assertNotIn("rejected_plan", analyst)
+        repairs = [item for item in result["trace"] if item["node"] == "Repair"]
+        self.assertEqual([e["stage"] for e in repairs], ["plan"])
+
+    def test_planner_repair_is_bounded_and_clarifications_do_not_retry(self):
+        clarify = {"mode": "clarify", "scope": "Which dataset?"}
+        with patch("engine.agents.query") as sql:
+            with patch("engine.agents.requests.post", side_effect=[reply({}), reply({})]) as post:
+                with self.assertRaises(ValueError):
+                    Run("Ask").run()
+                self.assertEqual(post.call_count, 2)
+            with patch("engine.agents.requests.post", return_value=reply(clarify)) as post:
+                with self.assertRaisesRegex(Stopped, "Which dataset"):
+                    Run("Ask").run()
+                post.assert_called_once()
+            sql.assert_not_called()
+
     def test_planner_rejects_incomplete_contract(self):
         for field in ("options", "rationale", "selected", "primitives", "marks"):
             bad = deepcopy(ANNUAL)

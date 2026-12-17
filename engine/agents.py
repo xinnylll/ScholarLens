@@ -9,7 +9,7 @@ from .serialization import dump, fingerprint
 from .compute import catalog, execute, hierarchy
 from .design import validate_plan, validate_inputs
 from .vis.dependencies import available, required
-from .data import RELATIONS, projections
+from .data import RELATIONS, TABLES, projections
 from .vis.profile import DataProfiler
 from .vis.retrieval import retrieve, shortlist
 from .vis.ir import choose, compile_ir
@@ -155,6 +155,32 @@ class Run:
             return raw
         return json.loads(raw)
 
+    def plan(self, context, cards, libraries):
+        request = {**context, "reserved_source_names": TABLES}
+        for correction in range(2):
+            proposal = self.ask("Planner", PLAN, request)
+            try:
+                validate_plan(proposal)
+                if proposal["mode"] == "clarify":
+                    raise Stopped(proposal["scope"])
+                design = proposal["design"]
+                card = choose(design, cards)
+                packages = required(design)
+                if not packages.keys() <= libraries.keys():
+                    raise ValueError("Planner requested unavailable libraries. Check local bundles.")
+                if proposal["mode"] == "reuse":
+                    if not self.previous:
+                        raise ValueError("Cannot reuse rows without a parent analysis")
+                    validate_inputs(proposal, self.previous, self.parent.get("lineage", []))
+                return proposal, card, packages
+            except ValueError as error:
+                feedback = str(error)[:450]
+                self.trace.append(dict(run_id=self.id, node="Repair", stage="plan", error=feedback))
+                if correction:
+                    raise
+                self.event("Planner", "Repair requested", feedback, stage="plan")
+                request = {**request, "fix": feedback, "rejected_plan": proposal}
+
     def run(self):
         if not self.question:
             raise ValueError("Enter a question")
@@ -181,25 +207,16 @@ class Run:
             "previous_tables": summarize({"prev_" + k: r for k, r in self.previous.items()}, 1),
             "selection": summarize({"picked_" + k: r for k, r in self.focus.items()}, 3),
         }
-        plan = self.ask("Planner", PLAN, base)
-        validate_plan(plan)
-        if plan["mode"] == "clarify":
-            raise Stopped(plan["scope"])
+        plan, card, packages = self.plan(base, cards, libraries)
         base["plan"] = plan
         self.event("Planner", "Set analysis scope", plan["scope"])
         design = plan["design"]
-        card = choose(design, cards)
-        packages = required(design)
-        if not packages.keys() <= libraries.keys():
-            raise ValueError("Planner requested unavailable libraries. Check local bundles.")
         self.event("Planner", "Select a design", design["rationale"], design=design)
         self.trace.append(dict(run_id=self.id, node="Planner decision", design=design,
                                card=card, candidates=candidates))
         # Only the selected contract is needed by later roles.
         del base["techniques"]
         reuse = plan["mode"] == "reuse"
-        if reuse and not self.previous:
-            raise ValueError("Cannot reuse rows without a parent analysis")
         tables = self.previous if reuse else None
         projection = prev.get("projection") if reuse else None
         operators = prev.get("operators", []) if reuse else []
@@ -211,7 +228,6 @@ class Run:
         if reuse:
             if fingerprint(tables) != prev["fingerprint"]:
                 raise ValueError("Previous table fingerprint changed")
-            validate_inputs(plan, tables, lineage)
             tree = hierarchy(prev, design.get("hierarchy"))
             self.event("Analyst", "Reuse verified rows", fingerprint(tables))
             if tree:
