@@ -174,3 +174,13 @@ The work stays on `codex/scholarlens-p0`. Every numbered step is a separate comm
 **Decision and reason.** Isolate the capacity check. Require the successful upload followed by exactly two 400 responses from the file endpoint and the corresponding UI message. Only allow matching Chromium resource messages from that endpoint during the deliberate overflow phase. Reject other failures. Ensure an excessive byte count never leaves the picker and verify the previous study and row mapping on reload.
 
 **Rollback.** Remove the optional check. General success tests retain their existing zero-error assertions.
+
+## Running file tests independently
+
+**Question.** Five HTTP tests depended on earlier test modules preparing the article snapshot used by the common startup response. The isolated run opened an empty SQLite file. One browser screenshot also captured the moment when nested frames were repainting after a layout change.
+
+**Options.** Document an ordering dependency, fake the shared startup data, or explicitly prepare the same snapshot as the application. Capture the comparison by elapsed time or verify what appeared.
+
+**Decision and reason.** Make the HTTP module prepare the snapshot before it starts a server, as the other modules do. Keep the real startup response. Verify both visible comparison lines on the desktop capture after the frame layout has settled. The visible lines supplement the per-mark, source and interaction checks.
+
+**Rollback.** Remove the extra test preparation and screenshot assertions. This only affects the test harness.

@@ -14,6 +14,7 @@ The offline figure index is a distribution of checked outputs with no input to t
 The reviewer entry point binds the same local server with all provider settings removed.
 File intent preserves the selected columns, period, aggregation, scope and extremum direction.
 The paired-input example verifies two original exports outside the application.
+The HTTP test uses the same snapshot initialization as the shared startup endpoint.
 A separate capacity test checks the browser limit and both table bounds at the reader.
 """
 

@@ -16,6 +16,12 @@ from engine.files.store import FileStore
 from tests.test_file_input import workbook
 
 
+def setUpModule():
+    # The shared startup response includes article counts even in a file-only session.
+    # Prepare them before the first SQLite read, independently of test discovery order.
+    server.prepare()
+
+
 class Client:
     def __init__(self, port):
         self.port = port

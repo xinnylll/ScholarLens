@@ -24,6 +24,8 @@ The [input generator](../tests/file_examples.py) prepares nine files locally. Th
 
 Files appear under `.local/file-review`. The `inputs` folder contains the tables, `screens` the browser captures, `figures` the offline HTML files, and `records` the downloaded JSON. `review.json` summarizes the runs. `audit.json` contains hashes and warnings. An opaque ID, creation time and CSP nonce can change between runs. The checker binds the numerical results to the actual input digest.
 
+The file API tests can run before the general suite on a fresh build. Use `python -m unittest tests.test_file_server` to exercise the shared startup response and file sessions with the local snapshot. No prior article study is required.
+
 ## Public data
 
 The [source notes and licenses](../tests/fixtures/files/README.md) identify the two original CSV snapshots and the NetworkX 3.5 graph. The following are observed values from this fixture set.
@@ -90,6 +92,8 @@ python -m tests.portable .local/review-bundle.zip
 Open the extracted `index.html` or the Windows package's `Examples/index.html`. Select **One-cell test** to inspect the source row and both monthly sums. Each plot preserves its own axis from the download. Compare numbers above each figure. The example page uses no server or network. For a new calculation, open **Start ScholarLens.cmd**, then drop a table into the upload dialog.
 
 The same provider-free launcher is available from source through `sh run.sh review` on macOS/Linux and `.\run.cmd review` on Windows. Both support a second argument `--check`. These source commands need a supported Python, Node, npm and a local Chrome installation. Initial dependency setup uses PyPI and npm.
+
+The desktop comparison test also checks screenshots while the source table is open and after it closes. For each two-point synthetic line, it samples 101 positions between the endpoints and requires the expected teal stroke near at least 98 of them. This detects an empty painted frame even when the points already exist in the DOM. It is specific to the two controls.
 
 ## Input boundaries
 

@@ -1,10 +1,61 @@
 // Exercise actual local files, with both the index and every nested figure offline.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
-import {readFileSync, mkdirSync} from 'node:fs'
+import {readFileSync, mkdirSync, writeFileSync} from 'node:fs'
 import {resolve, join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {createHash} from 'node:crypto'
+
+// Nested frames can have a correct DOM before their pixels reach the screenshot.
+// For the two-observation controls, sample the actual stroke between the dots.
+async function capturePair(page, name, state) {
+  const path = '.local/gallery-checks/' + name + '-' + state + '.png'
+  if (name !== 'desktop') return page.screenshot({path, animations:'disabled'})
+  const segments = []
+  for (const i of [0, 1]) {
+    const points = page.frameLocator('iframe').nth(i).frameLocator('iframe').locator('[data-mark]')
+    await points.last().waitFor({state:'visible'})
+    await points.last().evaluate(async () => {
+      await document.fonts.ready
+      // Let the nested frame finish layout and paint, then let its parent composite it.
+      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done))))
+    })
+    const a = await points.first().boundingBox(), b = await points.last().boundingBox()
+    assert.ok(a && b && a.x < b.x && (i === 0 ? a.y > b.y : a.y < b.y))
+    segments.push([a, b])
+  }
+  const png = await page.screenshot({fullPage:state === 'rows', animations:'disabled'})
+  const hits = await page.evaluate(async ({bytes, segments}) => {
+    const image = new Image()
+    image.src = 'data:image/png;base64,' + bytes
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = image.naturalWidth
+    canvas.height = image.naturalHeight
+    const ctx = canvas.getContext('2d', {willReadFrequently:true})
+    ctx.drawImage(image, 0, 0)
+    return segments.map(([a, b]) => {
+      let count = 0
+      for (let k = 0; k <= 100; k++) {
+        const t = k / 100
+        const x = Math.round((a.x + a.width/2)*(1-t) + (b.x + b.width/2)*t)
+        const y = Math.round((a.y + a.height/2)*(1-t) + (b.y + b.height/2)*t)
+        // Allow antialiasing within two CSS pixels of the teal line.
+        const rgba = ctx.getImageData(x-2, y-2, 5, 5).data
+        for (let n = 0; n < rgba.length; n += 4) {
+          if (rgba[n] < 80 && rgba[n+1]-rgba[n] > 75 && rgba[n+2]-rgba[n] > 65) {
+            count++
+            break
+          }
+        }
+      }
+      return count
+    })
+  }, {bytes:png.toString('base64'), segments})
+  assert.ok(hits.every(n => n >= 98), state + ' painted samples out of 101: ' + hits)
+  console.log('Desktop comparison', state, 'painted samples of 101', hits)
+  writeFileSync(path, png)
+}
 
 const base=resolve(process.argv[2])
 const read=key=>JSON.parse(readFileSync(join(base,key+'.json'),'utf8'))
@@ -98,10 +149,10 @@ try {
       assert.equal(await p.locator('mark').textContent(),'120 → 0')
       assert.equal(await p.locator('table tr').count(),7)
       assert.equal(await p.evaluate(()=>document.body.scrollWidth>innerWidth+1),false)
-      await p.screenshot({path:'.local/gallery-checks/'+name+'-rows.png',fullPage:name==='desktop',animations:'disabled'})
+      await capturePair(p, name, 'rows')
       await p.locator('summary').click()
       await p.evaluate(()=>window.scrollTo(0,0))
-      await p.screenshot({path:'.local/gallery-checks/'+name+'-change.png',fullPage:name==='desktop',animations:'disabled'})
+      await capturePair(p, name, 'change')
       await p.locator('header a').click()
       await p.locator('nav button').first().waitFor({state:'attached'})
       console.log(name,'One edit, both interactive figures, opposite changes, original downloads and input hashes passed.')

@@ -39,3 +39,7 @@ Pair the original HTML downloads from the same question over two same-name CSVs.
 ## File-size boundary checks
 
 Generate one 50,000 × 5 test table directly in the browser driver. Independently map every row to the expected monthly total. Exercise a real selection and verify the leading-zero identifier in the source viewer. Check three independent refusals for one extra row, two extra cells and one extra byte. Require the expected small HTTP errors only during those deliberate tests. Reopen the accepted study and compare all membership indexes after the errors.
+
+## Fresh checkout and redraw checks
+
+Run the file HTTP tests before any article tests in a new source extraction. Initialize the shared read-only snapshot before the first request. Verify the full suite afterwards. On the comparison page, inspect actual image pixels along each expected segment after expanding and collapsing the table. Require both endpoints to be visible in the render frames, matching the signed changes. Verify offline files and the two standard regression suites. No change to calculations, released figures, server routes or application state.
