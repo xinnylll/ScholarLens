@@ -157,6 +157,14 @@ class MeteredRun(Run):
                   row.get("finish_reason") or "", flush=True)
 
 
+def revision():
+    # The JS launcher removes credential-like variables, including GIT_CONFIG_KEY_n.
+    # Do not pass incomplete Git config pairs or provider settings to Git.
+    env = {k: v for k, v in os.environ.items() if k.upper() in
+           {"PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "HOME", "USERPROFILE", "TEMP", "TMP", "TMPDIR"}}
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, env=env).strip()
+
+
 def attempt(home, turn):
     prepare()
     meter = Meter(home)
@@ -173,6 +181,7 @@ def attempt(home, turn):
                 raise Stopped("A browser selection is required")
     if not all(os.getenv(k) for k in ("SL_MODEL", "SL_ENDPOINT", "OPENAI_API_KEY")):
         raise Stopped("Missing live credentials or target")
+    base_revision = revision()
     number, folder = meter.begin(turn)
     run = MeteredRun(meter, turn, number, parent, selection)
     # Keep credentials only in the configured provider client. No inherited
@@ -182,7 +191,7 @@ def attempt(home, turn):
             del os.environ[k]
     meta = dict(mode="live", started=now(), run_id=run.id, turn=turn, attempt=number,
                 model=run.config["model"], snapshot=META["sha256"], prompt_version=PROMPT_VERSION,
-                revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+                revision=base_revision,
                 engine_sha256=digest((ROOT / "engine/agents.py").read_bytes()),
                 prompts={p.name: digest(p.read_bytes()) for p in sorted((ROOT / "engine/prompts").glob("*.v3.md"))})
     write(folder / "attempt.json", meta)

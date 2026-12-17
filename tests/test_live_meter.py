@@ -10,7 +10,7 @@ from unittest.mock import patch
 import requests
 
 from engine.agents import Stopped
-from scripts.intent_live import LIMIT, Meter, MeteredRun, read
+from scripts.intent_live import LIMIT, Meter, MeteredRun, read, revision
 
 
 class StudyMeterTests(unittest.TestCase):
@@ -19,6 +19,14 @@ class StudyMeterTests(unittest.TestCase):
         self.meter = Meter(self.home)
         self.enterContext(patch.dict(os.environ, dict(OPENAI_API_KEY="private-placeholder",
             SL_PROVIDER="openai", SL_ENDPOINT="https://gateway.example/v1", SL_MODEL="listed-model")))
+
+    def test_version_check_drops_partial_git_config_and_credentials(self):
+        with patch.dict(os.environ, {"GIT_CONFIG_COUNT": "3", "GIT_CONFIG_VALUE_1": "private-placeholder"}):
+            with patch("scripts.intent_live.subprocess.check_output", return_value="abc123\n") as git:
+                self.assertEqual(revision(), "abc123")
+                env = git.call_args.kwargs["env"]
+                self.assertFalse(any(k.startswith("GIT_CONFIG_") for k in env))
+                self.assertNotIn("OPENAI_API_KEY", env)
 
     def test_attempts_do_not_reset_when_the_command_restarts(self):
         for i in range(3):
