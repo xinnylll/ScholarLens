@@ -93,7 +93,7 @@ export function Activity({ steps, study }: { steps: Step[]; study?: Study }) {
           expanded={!!design}>
           {design ? <Decision design={design} /> : <Missing />}
         </Stage>
-        <Stage title="Computation" name="计算" count={outputs.length ? outputs.length + ' operations' :
+        <Stage title="Computation" name="计算" count={outputs.length ? outputs.length + (outputs.length === 1 ? ' operation' : ' operations') :
           analysis.length ? analysis.length + ' events' : <Missing />}>
           {analysis.length ? <Timeline steps={analysis} /> : <Missing />}
         </Stage>

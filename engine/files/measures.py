@@ -168,13 +168,18 @@ def grouped(intent):
     label_y = description(stat, y)
     summaries = [(k, summarize([v for _, v in data], stat), [i for i, _ in data])
                  for k, data in groups.items()]
-    summaries.sort(key=lambda r: (-r[1], str(r[0])))
+    focus = intent.config.get("focus", "highest")
+    direction = 1 if focus == "lowest" else -1
+    summaries.sort(key=lambda r: (direction * r[1], str(r[0])))
     notes = []
     total_groups = len(summaries)
     limit = 14
     if total_groups > limit:
-        # Pool by sample size, before inspecting the outcome. Never add means together.
-        ordered = sorted(groups, key=lambda k: (-len(groups[k]), str(k)))
+        # Keep extreme values when the question explicitly asks for a rank.
+        # Otherwise pool by sample size, independently of the measured value.
+        by_value = focus == "lowest" or "highest" in intent.matches
+        ordered = ([r[0] for r in summaries] if by_value else
+                   sorted(groups, key=lambda k: (-len(groups[k]), str(k))))
         keep = set(ordered[:limit-1])
         summaries = [r for r in summaries if r[0] in keep]
         other = [v for k in ordered[limit-1:] for v in groups[k]]
@@ -182,28 +187,39 @@ def grouped(intent):
         while name in groups:
             name = "·" + name
         summaries.append((name, summarize([v for _, v in other], stat), [i for i, _ in other]))
-        notes.append(f"Showing the {limit-1} most frequent labels, with ties sorted by label. "
+        criterion = focus + " values" if by_value else "most frequent labels"
+        notes.append(f"Showing the {limit-1} {criterion}, with ties sorted by label. "
                      "All remaining records are pooled and recalculated as Other.")
     rows, refs = [], []
     for j, (k, v, ids) in enumerate(summaries):
         rows.append(dict(label=label(k), value=v, n=len(ids), position=len(summaries)-j))
         refs.append(ids)
     lead = rows[0]
-    ties = sum(r["value"] == lead["value"] for r in rows[:limit-1 if notes else None])
+    individual = rows[:-1] if notes else rows
+    peak = max(r["value"] for r in individual)
+    ties = sum(r["value"] == lead["value"] for r in individual)
     qualifier = "separately shown " if notes else ""
     measure = fmt(lead["value"], unit)
     if total_groups == 1:
         caption = f"{compact(lead['label'])} is the only observed group. {label_y} is {measure}."
     elif ties == len(rows) and not notes:
-        caption = f"All {ties:,} groups have the same {label_y.lower()} of {measure}."
+        caption = (f"All {ties:,} groups have the same number of records ({measure} each)." if stat == "count"
+                   else f"All {ties:,} groups have the same {label_y.lower()} of {measure}.")
+    elif stat == "count":
+        adjective = "fewest" if focus == "lowest" else "most"
+        subject = f"{ties:,} {qualifier}groups tie for" if ties > 1 else f"{compact(lead['label'])} has"
+        caption = f"{subject} the {adjective} records ({measure}" + (" each)." if ties > 1 else ").")
+        if notes and ties == 1:
+            caption = f"Among {qualifier}groups, " + caption
     elif ties > 1:
-        caption = f"{ties:,} {qualifier}groups tie for the highest {label_y.lower()} at {measure}."
+        caption = f"{ties:,} {qualifier}groups tie for the {focus} {label_y.lower()} at {measure}."
     else:
-        caption = (f"Among {qualifier}groups, {compact(lead['label'])} has the highest "
-                   f"{label_y.lower()} at {measure} ({lead['n']:,} source rows).")
+        caption = (f"Among {qualifier}groups, {compact(lead['label'])} has the {focus} "
+                   f"{label_y.lower()} at {measure} ({plural(lead['n'], 'source row')}).")
     return simple(f"{label_y} by {x.name}", f"Group by {x.name} and calculate {label_y.lower()} on complete records.",
                   caption, rows, refs, "ranked", dict(x=x.name, y=label_y, unit=unit),
-                  dict(groups=total_groups, peakShown=lead["value"], tiesShown=ties), notes=notes)
+                  dict(groups=total_groups, peakShown=peak, tiesShown=sum(r["value"] == peak for r in individual),
+                       focus=focus, highlighted=lead["value"], highlightedTies=ties), notes=notes)
 
 
 def distribution(intent):
@@ -227,7 +243,9 @@ def distribution(intent):
                          position=len(groups)-len(rows), n=len(ids)))
         refs.append(ids)
     mid = median(values)
-    caption = (f"Median {x.name} is {fmt(mid, x.unit)} across {len(values):,} records. "
+    stat = intent.config.get("stat") or "median"
+    center = summarize(values, stat)
+    caption = (f"{description(stat, x)} is {fmt(center, x.unit)} across {plural(len(values), 'record')}. "
                f"Observed values range from {fmt(low, x.unit)} to {fmt(high, x.unit)}.")
     method = (f"{bins} equal-width bins by Sturges’ rule (minimum 4, maximum 32). "
               "Bins include the left endpoint. Only the last includes the right endpoint. "
@@ -236,7 +254,8 @@ def distribution(intent):
         method += " Show the occupied intervals as individual counts."
     return simple(f"Distribution of {x.name}", method, caption, rows, refs,
                   "bins" if len(rows) >= 3 else "ranked", dict(x=x.name, y="Records", xUnit=x.unit),
-                  dict(min=low, max=high, median=mid, mean=fsum(values)/len(values), bins=bins))
+                  dict(min=low, max=high, median=mid, mean=fsum(values)/len(values), bins=bins,
+                       statistic=stat, summary=center))
 
 
 def pairs(intent):
@@ -315,12 +334,16 @@ def crosstab(intent):
     if len(rows) == 1:
         rows[0].update(label=f"{rows[0]['column']} / {rows[0]['row']}", position=1)
     peak = max(r["value"] for r in rows)
-    ties = sum(r["value"] == peak for r in rows)
+    focus = intent.config.get("focus", "highest")
+    extreme = "minimum observed" if focus == "lowest" else "maximum"
+    score = min(r["value"] for r in rows) if focus == "lowest" else peak
+    ties = sum(r["value"] == score for r in rows)
     return simple(f"{y.name} by {x.name}", "Count complete rows by label combination. Blank cells have zero records.",
                   f"{len(rows):,} observed combinations across {len(records):,} records. "
-                  f"The maximum count is {peak:,} in {plural(ties, 'combination')}.", rows, refs,
+                  f"The {extreme} count is {score:,} in {plural(ties, 'combination')}.", rows, refs,
                   "cells" if len(rows) > 1 else "ranked", dict(x=x.name, y=y.name if len(rows)>1 else "Records"),
-                  dict(nonempty=len(rows), peak=peak, ties=ties))
+                  dict(nonempty=len(rows), peak=peak, ties=sum(r["value"] == peak for r in rows),
+                       focus=focus, highlighted=score, highlightedTies=ties))
 
 
 def rates(intent):
@@ -341,18 +364,22 @@ def rates(intent):
     operators = [dict(op="proportion.wilson", table="observations", success="successes", total="trials")]
     result = execute({"observations": rows}, operators)
     out = result.tables["observations"]
-    peak = max(out, key=lambda row: row["rate"])
+    focus = intent.config.get("focus", "highest")
+    extreme = min if focus == "lowest" else max
+    peak = extreme(out, key=lambda row: row["rate"])
+    maximum = max(r["rate"] for r in out)
     ties = sum(r["rate"] == peak["rate"] for r in out)
-    prefix = "The highest observed proportion" if len(out) > 1 else "The observed proportion"
+    prefix = f"The {focus} observed proportion" if len(out) > 1 else "The observed proportion"
     caption = (f"{prefix} is {fmt(peak['rate']*100, '%')} for {compact(peak['label'])} "
                f"({peak['successes']:,} of {peak['trials']:,}, 95% Wilson interval "
                f"{fmt(peak['low95']*100, '%')} to {fmt(peak['high95']*100, '%')}).")
     if ties > 1:
-        caption += f" {ties} groups tie for the maximum."
+        caption += f" {ties} groups tie for the {focus} proportion."
     return simple(f"{y.name} / {z.name} by {x.name}",
                   f"Sum counts within {x.name}. Compute the proportion and a 95% Wilson interval for each group.",
                   caption, out, refs, "interval", dict(x=x.name, y="Proportion", fraction=True),
-                  dict(groups=len(out), peak=peak["rate"], ties=ties), operators=operators,
+                  dict(groups=len(out), peak=maximum, ties=sum(r["rate"] == maximum for r in out),
+                       focus=focus, highlighted=peak["rate"], highlightedTies=ties), operators=operators,
                   lineage=result.lineage, trace=result.trace,
                   notes=["Intervals assume independent binary trials. Overlap is not a test of group differences."])
 
@@ -426,4 +453,8 @@ OPERATIONS = {"compare": grouped, "counts": grouped, "series": series, "pairs": 
 
 
 def calculate(intent):
-    return OPERATIONS[intent.config["method"]](intent).validate(intent)
+    result = OPERATIONS[intent.config["method"]](intent).validate(intent)
+    if intent.summary_only:
+        result.caption = "Descriptive summary only. " + result.caption
+        result.facts["summaryOnly"] = True
+    return result

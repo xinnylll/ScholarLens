@@ -65,7 +65,19 @@
       "总和",
       "中位数",
       "最高",
-      "最低"
+      "最低",
+      "fewest",
+      "smallest",
+      "largest",
+      "最小",
+      "最大",
+      "最少",
+      "最多",
+      "均值",
+      "总额",
+      "总计",
+      "合计",
+      "求和"
     ],
     "abstract": [
       "table"
@@ -88,6 +100,10 @@
       "mean",
       "median",
       "sum"
+    ],
+    "focus": [
+      "highest",
+      "lowest"
     ]
   },
   "counts": {
@@ -103,7 +119,13 @@
       "数量",
       "多少",
       "频数",
-      "计数"
+      "计数",
+      "fewest records",
+      "most records",
+      "几条",
+      "条数",
+      "记录最少",
+      "记录最多"
     ],
     "abstract": [
       "table"
@@ -118,7 +140,11 @@
         "label"
       ]
     ],
-    "stats": []
+    "stats": [],
+    "focus": [
+      "highest",
+      "lowest"
+    ]
   },
   "pairs": {
     "label": "Paired measurements",
@@ -185,7 +211,11 @@
         "number"
       ]
     ],
-    "stats": []
+    "stats": [
+      "median",
+      "mean",
+      "sum"
+    ]
   },
   "rates": {
     "label": "Proportion with 95% interval",
@@ -224,7 +254,11 @@
         "number"
       ]
     ],
-    "stats": []
+    "stats": [],
+    "focus": [
+      "highest",
+      "lowest"
+    ]
   },
   "connections": {
     "label": "Undirected connections",
@@ -297,6 +331,10 @@
         "label"
       ]
     ],
-    "stats": []
+    "stats": [],
+    "focus": [
+      "highest",
+      "lowest"
+    ]
   }
 }

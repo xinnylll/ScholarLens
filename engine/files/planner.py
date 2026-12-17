@@ -24,7 +24,17 @@ STATS = {
     "sum": ["sum", "total", "合计", "总和", "总计", "求和", "总额"],
     "median": ["median", "中位数"],
     "mean": ["mean", "average", "avg", "平均", "均值"],
-    "count": ["count", "counts", "how many", "多少", "数量", "计数", "记录数"],
+    "count": ["count", "counts", "how many", "多少", "几条", "条数", "数量", "计数", "记录数",
+              "fewest records", "most records", "记录最少", "记录最多"],
+}
+PERIODS = {
+    "year": ("annual", "annually", "yearly", "per year", "by year", "each year", "每年", "按年", "年度", "逐年"),
+    "month": ("monthly", "per month", "by month", "each month", "每月", "每个月", "按月", "月度", "逐月"),
+    "day": ("daily", "per day", "by day", "each day", "按天", "每日", "每天", "逐日", "按日"),
+}
+FOCUS = {
+    "lowest": ("lowest", "smallest", "fewest", "least", "minimum", "最低", "最少", "最小"),
+    "highest": ("highest", "largest", "most", "maximum", "最高", "最多", "最大"),
 }
 
 
@@ -32,14 +42,46 @@ def normalize(text):
     return unicodedata.normalize("NFKC", text).casefold()
 
 
-def mentions(text, term):
-    if not term:
-        return False
+def pattern(term):
     key = re.escape(normalize(term))
     if term.isascii():
         key = key.replace("_", r"[_ -]")
-        return re.search(r"(?<![a-z0-9])" + key + r"(?![a-z0-9])", text) is not None
-    return key in text
+        return r"(?<![a-z0-9])" + key + r"(?![a-z0-9])"
+    return key
+
+
+def mentions(text, term):
+    return bool(term and re.search(pattern(term), text))
+
+
+def cues(text, fields):
+    # Longest match first. A field named total_cost does not request a sum.
+    # Keep column order for default roles rather than optimizing an outcome.
+    found = set()
+    for field in sorted(fields, key=lambda f: -len(f.name)):
+        text, n = re.subn(pattern(field.name), " ", text)
+        if n:
+            found.add(field.index)
+    return text, [f for f in fields if f.index in found]
+
+
+def matches(text, categories):
+    return [name for name, terms in categories.items() if any(mentions(text, term) for term in terms)]
+
+
+def mentions_subset(text, groups):
+    """Flag recognizable filter syntax. Only an actual selection can narrow scope."""
+    if re.search(r"[<>=≤≥]|(?:^|\D)(?:1[0-9]{3}|2[0-9]{3})(?![0-9])", text):
+        return True
+    for field in groups:
+        if field.distinct > 80:
+            continue
+        for item in set(field.values) - {None}:
+            # Avoid treating a single code or a common word as a requested filter.
+            term = normalize(item)
+            if len(term) >= (3 if term.isascii() else 2) and mentions(text, term):
+                return True
+    return False
 
 
 def role_name(field):
@@ -61,6 +103,7 @@ class Intent:
     basis: str
     warnings: list[str]
     matches: list[str]
+    summary_only: bool = False
 
     @property
     def spec(self):
@@ -82,7 +125,7 @@ class Intent:
 def plan(source, question="", config=None, indices=None):
     require(isinstance(question, str) and len(question) <= 600, "Keep the file question under 600 characters.")
     config = {} if config is None else config
-    require(isinstance(config, dict) and config.keys() <= {"method", "stat", "period", "types", *ROLES},
+    require(isinstance(config, dict) and config.keys() <= {"method", "stat", "period", "focus", "types", *ROLES},
             "Use only the available method and field controls.")
     requested = config.get("method", "auto")
     require(isinstance(requested, str) and requested in {*METHODS, "auto"}, "Choose a supported analysis.")
@@ -95,7 +138,11 @@ def plan(source, question="", config=None, indices=None):
     used = [f for f in fields if any(f.values[i] is not None for i in indices)]
     require(used, "All cells are missing for this selection. Check the data or select more rows.")
     present = {f.index: len({f.values[i] for i in indices} - {None}) for f in used}
-    named = [f for f in used if mentions(text, f.name)]
+    words, named = cues(text, used)
+    periods = matches(text, PERIODS)
+    emphasis = matches(words, FOCUS)
+    require(requested != "auto" or len(periods) < 2, "Choose one time period per analysis.")
+    require(requested != "auto" or len(emphasis) < 2, "Choose highest or lowest for one analysis.")
     # Preserve input order for equally good measurements. Never pick the most extreme result.
     used.sort(key=lambda f: (f not in named, present[f.index] == 1))
     def of_type(k):
@@ -109,10 +156,26 @@ def plan(source, question="", config=None, indices=None):
     groups.sort(key=lambda f: (f not in named, present[f.index] == 1, present[f.index] > 14))
     ordinary = groups + time + of_type("text") + of_type("identifier") + numeric
     ordinary += [f for f in used if f not in ordinary]
-    requested_stats = [k for k, terms in STATS.items() if any(mentions(text, w) for w in terms)]
-    hits = {k: [w for w in item["keywords"] if mentions(text, w)] for k, item in METHODS.items()}
+    ordinary.sort(key=lambda f: f not in named)
+    requested_stats = matches(words, STATS)
+    hits = {k: [w for w in item["keywords"] if mentions(words, w)] for k, item in METHODS.items()}
+    # Specific grains and counts override generic grouping words such as "各".
+    if periods:
+        hits["series"].append(periods[0])
+    named_measure = [f for f in numeric if f in named]
+    named_labels = [f for f in named if f.kind != "number"]
+    single = (len(named_measure) == 1 or len(numeric) == 1 and not named) and not named_labels
+    scalar = (single and bool(requested_stats) and "count" not in requested_stats and not periods
+              and not hits["series"] and not hits["pairs"]
+              and not any(mentions(words, w) for w in ("by", "per", "across", "compare", "group", "比较", "分组", "各")))
+    if scalar:
+        hits["distribution"].append(requested_stats[0])
+    if emphasis:
+        hits["compare"].append(emphasis[0])
     options = []
     warnings = []
+    summary_only = False
+    guidance = ""
 
     def offer(key, bindings, reason, delta=0, automatic=True):
         spec = METHODS[key]
@@ -127,12 +190,21 @@ def plan(source, question="", config=None, indices=None):
         if key == "series" and not bindings[1]:
             stat = "count"
         defaults = dict(method=key, stat=stat, **{k: f.index if f else None for k, f in zip(ROLES, bindings)})
-        active = [w for w in hits[key] if not any(normalize(w) == normalize(f.name) for f in named)]
+        focus = spec.get("focus", [])
+        if focus:
+            defaults["focus"] = emphasis[0] if emphasis else focus[0]
+        active = list(dict.fromkeys(hits[key]))
         weight = 200 if active else 0
+        if key == "series" and (periods or hits[key] or (bindings[0] in named and requested_stats and not emphasis)):
+            weight += 260
+        elif key == "counts" and ("count" in requested_stats or active) and not hits["crosstab"]:
+            weight += 180
+        elif key == "distribution" and scalar:
+            weight += 120
         weight += sum(24 for f in bindings if f and f in named)
         score = spec["priority"] + delta + weight
         options.append(dict(method=key, label=spec["label"], reason=reason, defaults=defaults,
-                            roles=spec["roles"], stats=stats, score=score, automatic=automatic,
+                            roles=spec["roles"], stats=stats, focus=focus, score=score, automatic=automatic,
                             signals=active))
 
     if time:
@@ -183,8 +255,23 @@ def plan(source, question="", config=None, indices=None):
     if requested == "auto":
         choice = next((o for o in options if o["automatic"] or o["signals"]), None)
         require(choice, "No compatible method for this selection. Check the detected fields.")
-        if text and not choice["signals"] and not named and not requested_stats:
-            warnings.append("No supported method or column matched this question. Showing an automatic summary.")
+        restricted = any(mentions(words, w) for w in (
+            "predict", "prediction", "forecast", "causal", "why", "filter", "where", "only",
+            "预测", "因果", "为什么", "未来", "筛选", "仅看", "只看", "只统计"))
+        summary_only = bool(text) and (
+            restricted or mentions_subset(words, groups) or not choice["signals"] and not named and not requested_stats
+            or periods and choice["method"] != "series"
+            or emphasis and not choice["focus"] and choice["method"] != "distribution"
+            or hits["series"] and not time
+            or bool(hits["pairs"]) and len(numeric) < 2)
+        if summary_only:
+            guidance = "No supported interpretation for the full question. The summary uses the current row scope."
+        elif text and not named and choice["signals"]:
+            guidance = "No exact field name matched. Check the automatically chosen columns."
+        if guidance:
+            warnings.append(guidance)
+        if choice["method"] == "pairs" and named_labels:
+            warnings.append("Correlation uses all complete pairs in scope. Color groups do not get separate scores.")
         if text:
             warnings.append("Questions match field names and analysis keywords only. Check the chosen fields. "
                             "Filters, causal claims and predictions are outside this mode.")
@@ -206,10 +293,9 @@ def plan(source, question="", config=None, indices=None):
             "Remove unused field assignments.")
     stats = choice["stats"]
     require(chosen["stat"] in (stats or [None]), "Choose a compatible calculation.")
+    require(chosen.get("focus") in (choice["focus"] or [None]), "Choose a supported comparison direction.")
     if chosen["method"] == "series":
-        period = next((key for key, words in {"year": ("annual", "annually", "yearly", "每年", "年度", "逐年"),
-                       "month": ("monthly", "每月", "按月"), "day": ("daily", "按天", "每日")}.items()
-                       if any(mentions(text, w) for w in words)), "auto")
+        period = periods[0] if periods else "auto"
         chosen["period"] = config.get("period", period)
         require(chosen["period"] in ("auto", "year", "month", "day"), "Choose a supported time period.")
         if chosen["stat"] == "count":
@@ -219,8 +305,11 @@ def plan(source, question="", config=None, indices=None):
     else:
         chosen.pop("period", None)
     if chosen["stat"] == "sum":
-        units = [fields[i].unit for i in used_ids]
-        require("%" not in units, "Percentages should not be added. Choose mean or median.")
+        measure = next(fields[chosen[k]] for k, (_, need) in zip(ROLES, choice["roles"])
+                       if need.removesuffix("?") == "number")
+        require(measure.unit != "%", "Percentages should not be added. Choose mean or median.")
     basis = (choice["reason"] if requested == "auto" and not set(ROLES).intersection(config) else
              "Using the selected calculation and field assignments.")
-    return Intent(fields, indices, chosen, options, basis, warnings, choice["signals"])
+    if guidance:
+        basis = guidance + " " + basis
+    return Intent(fields, indices, chosen, options, basis, warnings, choice["signals"], summary_only)

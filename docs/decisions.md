@@ -144,3 +144,13 @@ The work stays on `codex/scholarlens-p0`. Every numbered step is a separate comm
 **Decision and reason.** Keep clean profiles and every per-view rendering and interaction check. Give the fixed file renderer a 50-second overall process budget. File contents cannot set this value. Generated programs retain 18 seconds. A timeout rejects the study and offers a retry. The test client waits long enough to receive the actual server result.
 
 **Rollback.** Restore the shared 18-second limit and remove the file-only flag. Numerical checks and all visual thresholds are unchanged.
+
+## Review-time files · conflicting question cues
+
+**Question.** Exploratory checks found that a Chinese monthly sum could select a comparison, the word 各 could outrank a request to count, and the group caption always reported the highest group even for a minimum question.
+
+**Options.** Require manual controls for every query, use a remote interpreter or handle a small, inspectable vocabulary before ranking compatible operations.
+
+**Decision and reason.** Recognize field names first, with the longest spelling taking precedence. Give explicit time grains and record counts priority over generic grouping. Keep the comparison direction in the study settings and compute tied extrema over actual values. For a single named measurement, allow an overall mean, sum or median alongside its distribution. Flag recognizable unsupported prompts and value filters with a visible summary qualification. Row selection remains the supported way of narrowing the scope. A heuristic vocabulary cannot detect every unsupported question. Manual choices stay available.
+
+**Rollback.** Revert the intent options, measurement changes and highlight control together. Removing the additional question checks does not alter stored articles or the file parser.

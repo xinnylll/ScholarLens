@@ -119,6 +119,7 @@ export type FileConfig = {
   y?: number | null
   z?: number | null
   period?: string
+  focus?: string
   types?: Record<string, string>
 }
 export type FileField = {
@@ -138,6 +139,7 @@ export type FileField = {
 export type FileChoice = {
   method: string
   label: string
+  focus?: string[]
   defaults: FileConfig
   roles: [string, string][]
   stats: string[]

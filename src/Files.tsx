@@ -416,6 +416,14 @@ export function FilePanel({ info, study, selection, startRows, excluded, close, 
                   </select>
                 </label>
               )}
+              {!!choice.focus?.length && (
+                <label className="fileLabel">Highlight
+                  <select aria-label="Highlight" disabled={busy} value={config.focus || choice.focus[0]}
+                    onChange={e => setConfig({ ...config, focus:e.target.value })}>
+                    {choice.focus.map(k => <option key={k} value={k}>{label(k)}</option>)}
+                  </select>
+                </label>
+              )}
               {choice.roles[0][1] === 'date' && (
                 <label className="fileLabel">Time period
                   <select disabled={busy} value={config.period || 'auto'} onChange={e => setConfig({ ...config, period:e.target.value })}>

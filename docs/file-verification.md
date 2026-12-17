@@ -69,3 +69,9 @@ python -m tests.portable .local/ScholarLens-Windows-x64.zip
 ```
 
 Only test a ZIP you have just built locally. The test verifies the archive manifest, extracts it under a new path with spaces and Chinese characters, invokes the launcher in self-check mode, then runs the bundled interpreter with a Windows system-only PATH. It checks that inherited test settings do not enable a model. In each browser, a new profile opens the picker and uploads six tables covering all five file extensions. The test checks input hashes, inferred method, numerical caption, marks, interaction and deletion. No application request may leave the loopback server. The local tests use Chrome and Edge on the same Windows host. This does not test a separate physical computer, a managed university machine, macOS or Linux.
+
+## Same name, different results
+
+Run `npm run check:questions`. An independent synthetic table called 月度记录.csv has six observations, a date, a region and two measures. The test uploads two versions with the same name. In version B, one sales value is 0 instead of 120. The question 按月统计销售额总和 is identical. The browser shows 180 to 250 in A and 180 to 130 in B. The previous study keeps the earlier figures. The checker computes each displayed observation from its matching source records and inspects the exported JSON. Two offline figures, six study records, associated screenshots and both copies of the CSV are written to `.local/file-questions`.
+
+The first table also yields the lowest mean sales in 东区 (10 from one record) and the highest in 南区 (90 from two). Counts by region are 3, 2 and 1. A forecast request is explicitly marked as a descriptive summary only. Use point selection to narrow rows. Keyword matching has limited coverage, so inspect the selected fields and scope even when a question appears to match.
