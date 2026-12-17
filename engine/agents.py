@@ -2,7 +2,7 @@
 
 import json, os, time, uuid, hashlib, subprocess, threading, re
 import requests
-from .data import ROOT, STATE, META, profile, query, checked_rows, summarize, NOTES
+from .data import ROOT, STATE, META, profile, query, query_policy, checked_rows, summarize, NOTES
 from .frame import frame, validate
 from .chat import collect
 from .serialization import dump, fingerprint
@@ -273,6 +273,7 @@ class Run:
                         ANALYST,
                         {
                             **base,
+                            "query_policy": query_policy(),
                             "priorSQL": prev.get("queries"),
                             "fix": feedback,
                             "previousAttempt": queries,

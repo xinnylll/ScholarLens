@@ -82,6 +82,31 @@ class WorkflowTests(unittest.TestCase):
         self.assertNotIn("unit-only", json.dumps(result))
         return result, http, browser
 
+    def test_query_capabilities_and_sanitized_denials_are_available_to_analyst(self):
+        import sqlite3
+        from engine.data import SAFE_FUNCTIONS, query
+
+        recursive = ("WITH RECURSIVE private_marker(x) AS (SELECT 1 UNION ALL "
+                     "SELECT x + 1 FROM private_marker WHERE x < 4) SELECT * FROM private_marker")
+        for statement, message in ((recursive, "Recursive queries"),
+                                   ("SELECT random() AS private_marker", "Function is not authorized"),
+                                   ("SELECT * FROM sqlite_master", "Read is not authorized")):
+            with self.subTest(statement=statement), self.assertRaisesRegex(sqlite3.DatabaseError, message) as error:
+                query({"output":statement})
+            self.assertNotIn("private_marker", str(error.exception))
+        rows = query({"numbers":"WITH sample AS (SELECT 3 AS v UNION ALL SELECT 2) "
+                                 "SELECT row_number() OVER (ORDER BY v) AS n, v FROM sample ORDER BY v"})
+        self.assertEqual(rows["numbers"], [{"n":1,"v":2},{"n":2,"v":3}])
+        rejected = dict(ANALYSIS, queries={"counts":recursive})
+        result, http, _ = self.invoke([ANNUAL, rejected, ANALYSIS, CODE, REVIEW])
+        attempts = [json.loads(c.kwargs["json"]["messages"][1]["content"]) for c in http.call_args_list]
+        self.assertEqual(attempts[1]["query_policy"]["functions"], sorted(SAFE_FUNCTIONS))
+        self.assertIn("non-recursive", attempts[1]["query_policy"]["statements"])
+        self.assertIn("Recursive queries", attempts[2]["fix"])
+        self.assertNotIn("private_marker", attempts[2]["fix"])
+        self.assertNotIn("private_marker", json.dumps(result))
+        self.assertEqual(result["queries"], ANALYSIS["queries"])
+
     def test_reviewer_receives_the_same_source_constraints_as_the_analyst(self):
         _, http, _ = self.invoke([ANNUAL, ANALYSIS, CODE, REVIEW])
         payloads = [json.loads(c.kwargs["json"]["messages"][1]["content"]) for c in http.call_args_list]

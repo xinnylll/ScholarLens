@@ -278,3 +278,13 @@ Use a two-stage prepare and publish protocol. The page passes structured data to
 **Choice and reason.** Clarify bounded array iteration for every task. Preserve a short rejected renderer whole. For a long renderer provide only the five lines around a parser location, each at most 300 characters, or request a rebuild with the same contract and diagnostics. The full table schema, objective and failure remain available. The Reviewer still gets the normal evidence. The two earlier attempts keep their original revision and prompt digests at `4786405`. The updated v4 Visualization prompt is separately identified by its SHA-256.
 
 **Rollback.** Restore the Visualization prompt and repair payload from `4786405`. The older study, ledger and archived results require no edit.
+
+## Read-only SQL feedback
+
+**Problem.** The first independent run received three identical SQLite authorization errors. Its trace retained the error category and prompt hashes, so the rejected statement cannot be identified retrospectively. A local recursive query reproduced the same generic diagnostic.
+
+**Options.** Broaden SQL access, retry without more information, or expose the existing capabilities and name the reason for a refusal.
+
+**Choice and reason.** Give the Analyst the function allowlist and the non-recursive query contract before it writes SQL. Report a fixed reason for a denied recursive step, function, read or operation on repair. Keep the same callback decisions, time, row and memory limits. Do not export rejected statements or change the question.
+
+**Rollback.** Remove the capability field and reattach the original authorizer directly. Accepted records have no dependency on future database settings.

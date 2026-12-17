@@ -157,6 +157,16 @@ SAFE_FUNCTIONS = set(
 )
 
 
+def query_policy():
+    """Describe the existing read-only interface. No generated SQL is executed here."""
+    return {
+        "statements": "One SELECT per output, non-recursive WITH and window functions allowed.",
+        "relations": "Read only the supplied tables and previously completed named outputs.",
+        "limits": "Recursive common table expressions, metadata queries and extensions are denied.",
+        "functions": sorted(SAFE_FUNCTIONS),
+    }
+
+
 def authorize(op, x, y, db, src):
     if op == sql.SQLITE_SELECT:
         return sql.SQLITE_OK
@@ -165,6 +175,33 @@ def authorize(op, x, y, db, src):
     if op == sql.SQLITE_FUNCTION and str(y).lower() in SAFE_FUNCTIONS:
         return sql.SQLITE_OK
     return sql.SQLITE_DENY
+
+
+def restricted_statement(db, statement):
+    """Return actionable, fixed diagnostics without disclosing the rejected SQL."""
+    denied = None
+
+    def inspect(op, x, y, database, source):
+        nonlocal denied
+        decision = authorize(op, x, y, database, source)
+        if decision == sql.SQLITE_DENY and denied is None:
+            denied = op
+        return decision
+
+    db.set_authorizer(inspect)
+    try:
+        return db.execute(statement)
+    except sql.DatabaseError:
+        if denied == sql.SQLITE_RECURSIVE:
+            raise sql.DatabaseError("Recursive queries are disabled. Use a non-recursive WITH or window "
+                                    "functions over the supplied rows.") from None
+        if denied == sql.SQLITE_FUNCTION:
+            raise sql.DatabaseError("Function is not authorized. Use only functions in query_policy.") from None
+        if denied == sql.SQLITE_READ:
+            raise sql.DatabaseError("Read is not authorized. Use only the supplied relations.") from None
+        if denied is not None:
+            raise sql.DatabaseError("Operation is not authorized. Use a read-only SELECT.") from None
+        raise
 
 
 # Audited, immutable relational inputs for this dataset. Only server-side
@@ -214,8 +251,7 @@ def query(queries, previous=None, selection=None, stop=lambda: False, *, project
                 r"^\s*(SELECT|WITH)\b", statement, re.I
             ):
                 raise ValueError("Expected a single SELECT or WITH query")
-            db.set_authorizer(authorize)
-            cur = db.execute(statement)
+            cur = restricted_statement(db, statement)
             cols = [f[0] for f in cur.description]
             if len(set(s.lower() for s in cols)) != len(cols):
                 raise ValueError("Duplicate output columns")
