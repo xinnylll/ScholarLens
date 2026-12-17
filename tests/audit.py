@@ -122,7 +122,11 @@ def legacy():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--intent", nargs="?", const="latest", help="Audit a mock study folder")
+    parser.add_argument("--geometry", action="store_true",
+                        help="Reopen mock frames and independently recompute visible layout metrics")
     options = parser.parse_args()
+    if options.geometry and options.intent is None:
+        parser.error("--geometry requires --intent")
     if options.intent is None:
         legacy()
     else:
@@ -137,3 +141,7 @@ if __name__ == "__main__":
         else:
             folder = Path(options.intent)
         audit(folder)
+        if options.geometry:
+            from tests.layout_reference import audit_layout
+
+            audit_layout(folder)

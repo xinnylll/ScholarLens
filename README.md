@@ -2,7 +2,7 @@
 
 **Explore research through conversation and interactive figures.** A local, single-user research workbench built for WHALES Lab Project 1. Ask a question, inspect the SQL and generated figure, select a mark, then use that exact selection in the next question.
 
-[Watch the 3:34 narrated demo](docs/ScholarLens-Demo.mp4) · [Read the test report](docs/evaluation.md) · [Architecture PDF](docs/figures/scholarlens-option-a.pdf) · [Chinese walkthrough](docs/interview-zh.md)
+[Watch the 3:34 narrated demo](docs/ScholarLens-Demo.mp4) · [Read the test report](docs/evaluation.md) · [P0 run report (中文)](docs/overnight-report.md) · [Architecture PDF](docs/figures/scholarlens-option-a.pdf) · [Chinese walkthrough](docs/interview-zh.md)
 
 ![A coauthor network and a hierarchical layout linked by a shared selection](evidence/screens/compare.png)
 

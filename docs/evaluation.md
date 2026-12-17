@@ -2,6 +2,8 @@
 
 The saved outputs are a small, deliberately inspected case study. These are functional checks and independent reference calculations. They do not measure general model accuracy or human task speed.
 
+The [P0 run report](overnight-report.md) lists the staged commits and current reproducibility checks. For a separate browser reading of the displayed SVG diagnostics run `python -m tests.audit --intent --geometry` after the rehearsal. It compares nine renders with independent Python measurements including a sweep for crossings, pixel-center sets for ink and shortest-path stress from Floyd–Warshall. The two methods use the same Chrome path API. `npm run test:review -- --linked` followed by `python -m tests.overnight_audit --linked --git` changes the year selection, checks linked evidence IDs and rechecks the saved files against the snapshot and the Git baseline.
+
 ## Deterministic analysis checks
 
 Run `python -m unittest discover -s tests` and `node tests/browser.mjs` after building. The [operator tests](../tests/test_compute.py) check the Wilson and Newcombe endpoints, trend score and undefined outcomes. They enumerate simple paths on a small graph and check the 42-author fixture against independently computed all-pairs path counts. Group labels use sorted identifiers, NetworkX 3.5 and seed 42. Outcomes describe this graph only. Community assignments are algorithmic estimates.
@@ -40,7 +42,7 @@ The radial grouping makes authors with the same home contiguous. The concentrati
 
 ## Reproduce
 
-Run `.\run.cmd test` in Windows PowerShell. See [the execution log](../evidence/browser-log.txt), [reference computation](../tests/audit.py) and [test code](../tests/test_engine.py). Seven Python tests cover SQL boundaries, empty outputs, selection validation, cancellation, timeout, denied JavaScript and two injected repair scenarios. The timeout and cancellation checks set the internal clock or flag in a unit test. They do not exercise an actual six-minute wait or prove upstream cancellation of a billable API call. Browser tests use an isolated local history database.
+Run `.\run.cmd test` in Windows PowerShell. See [the execution log](../evidence/browser-log.txt), [reference computation](../tests/audit.py) and [test code](../tests/test_engine.py). The seven original Python tests cover SQL boundaries, empty outputs, selection validation, cancellation, timeout, denied JavaScript and two injected repair scenarios. The timeout and cancellation checks set the internal clock or flag in a unit test. They do not exercise an actual six-minute wait or prove upstream cancellation of a billable API call. Browser tests use an isolated local history database.
 
 `node tests/offline.mjs` checks the standalone files. `npm run live` issues fresh requests and can incur charges. It requires a configured model and a built app. First activate the project virtual environment. The included browser captures show the saved run, including waits shortened for the [video](ScholarLens-Demo.mp4). The recorded model outputs are stochastic.
 
@@ -94,6 +96,8 @@ The equal-width ink ratio is 2.608 and the weighted ratio is 2.256. Fewer paths 
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Authors | 559.92 ms | 111 | 894.8 ms | 122.93 | 8.3 ms |
 | Papers | 248.21 ms | 111 | 889.7 ms | 123.64 | 8.2 ms |
+
+A [separate software WebGL check](results/overnight-checks.json) used the same frame and scripted camera movements with SwiftShader. It recorded 2.84–3.00 FPS for the authors and 5.29–5.56 FPS for the citations. A fixed delay before the subsequent picking test had timed out on the first software trial. Sampling the camera until it was stable verified the intended node after zoom. The picking check happens after the FPS window. Run `node tests/benchmark-scale.mjs --software` after the default benchmark to produce a separate local file. This diagnostic requires an available SwiftShader backend.
 
 This short hardware-specific trace does not predict performance on another browser or GPU. Dense positions overlap. Raster coverage uses registered shapes and sample hits. SVG-only path metrics and pixel-by-pixel encoding audits remain unavailable for these surfaces. The selected population has a fixed snapshot scope. Ordinary generated SQL still tops out at 3,000 rows per table. Full directed analytics and full-population betweenness are outside this benchmark.
 

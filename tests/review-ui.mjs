@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { ready } from './ui.mjs'
@@ -193,6 +193,67 @@ try {
     assert.equal((await fields('Edge crossings'))[2], '—')
     await button('Compare').click()
     console.log('Guard checked', String(expected))
+  }
+  if (process.argv.includes('--linked')) {
+    // Also exercise a changed cohort in the application, starting from a
+    // browser selection. The separate Python audit checks every resulting row.
+    await p.setViewportSize({width:1560, height:980})
+    await open(q2)
+    await compare()
+    const left = p.frameLocator('iframe').first()
+    const marks = left.locator('[data-mark]')
+    await left.locator('.sl-selected').first().waitFor()
+    assert.equal(await marks.count(), q1.tables.annual.length)
+    assert.equal(await left.locator('.sl-selected').count(), await marks.count())
+    const index = Number((await marks.last().getAttribute('data-mark')).split(':').at(-1))
+    await marks.last().click()
+    await p.waitForFunction(id => localStorage.analysis !== id || !!document.querySelector('.warning'),
+      q2.id, {timeout:36000})
+    assert.equal(await p.locator('.warning').count(), 0)
+    await ready(p, 2)
+    const uid = await p.evaluate(() => localStorage.analysis)
+    // Keep the original response bytes. JSON.stringify turns 0.0 into 0
+    // and would break the server's ordered table fingerprint on replay.
+    const response = await p.request.get(url + 'api/version/' + uid)
+    assert.equal(response.status(), 200)
+    const bytes = await response.body()
+    const result = JSON.parse(bytes.toString('utf8'))
+    assert.equal(result.linkedFrom, q2.id)
+    assert.equal(result.parent, q1.id)
+    assert.equal(result.calls, 0)
+    assert.equal(result.tokens, 0)
+    assert.equal(result.code, q2.code)
+    assert.deepEqual(result.selection.annual, q2.selection.annual.filter(i => i !== index))
+    assert.notEqual(q2.fingerprint, result.fingerprint)
+    assert.deepEqual(result.queries, q2.queries)
+    assert(result.history.some(e => e.measurement?.seed === 42))
+    assert.equal(result.checks.views.length, 3)
+    const years = result.selection.annual.map(i => q1.tables.annual[i].year)
+    const target = '.local/replay-check'
+    mkdirSync(target, {recursive:true})
+    writeFileSync(join(target, 'q2.json'), bytes)
+    writeFileSync(join(target, 'selected.json'), JSON.stringify(years))
+    await capture('rerun')
+    await button('Compare').click()
+    await open(q3)
+    await compare()
+    const node = p.frameLocator('iframe').last().locator('circle[data-mark]').first()
+    const key = await node.getAttribute('data-mark')
+    await node.focus()
+    await node.press('Enter')
+    const selected = left.locator('.sl-selected').first()
+    await selected.waitFor()
+    assert.equal(await selected.getAttribute('data-mark'), key)
+    await p.locator('.choice').click()
+    await p.locator('.record').first().waitFor()
+    const records = await p.locator('.record').count()
+    const person = q3.tables.people[Number(key.split(':').at(-1))]
+    assert.equal(records, person.papers)
+    const ids = await p.locator('.record').evaluateAll(rows =>
+      rows.map(row => row.querySelector('small').textContent.split('·').at(-1).trim()))
+    assert.deepEqual(ids.sort(), JSON.parse(person.paper_ids).sort())
+    await capture('linked-evidence')
+    console.log('Edited years', years, 'zero calls', result.fingerprint, 'linked row', key, 'papers', records)
   }
   assert.deepEqual(external, [])
   assert.deepEqual(errors, [])

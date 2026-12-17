@@ -1,0 +1,209 @@
+"""Compare the stored diagnostics with a new reading of the SVG in Chrome.
+
+The browser supplies the same arc-length samples mandated by the protocol.
+All measurements below are independent of the production JavaScript metrics.
+This reference is limited to the three scripted examples.
+"""
+
+from collections import defaultdict
+from itertools import combinations
+from math import cos, floor, fsum, hypot, radians, sqrt
+import os
+from pathlib import Path
+import re
+import subprocess
+from tempfile import TemporaryDirectory
+from typing import NamedTuple
+
+from tests.intent_audit import check, near, read
+
+
+class Section(NamedTuple):
+    edge: int
+    ends: frozenset
+    start: complex
+    vector: complex
+    length: float
+    stroke: float
+
+    def distance(self, point):
+        # Resolve the query into longitudinal and normal components.
+        relative = (point - self.start) / self.vector
+        beyond = max(-relative.real, 0, relative.real - 1)
+        return hypot(beyond, relative.imag) * self.length
+
+
+def cross(a, b):
+    return (a.conjugate() * b).imag
+
+
+def crossings(segments):
+    """Sweep along x and count pairs once, even if curves meet repeatedly."""
+    def span(s):
+        a, b = s.start, s.start + s.vector
+        return min(a.real, b.real), max(a.real, b.real), min(a.imag, b.imag), max(a.imag, b.imag), s
+
+    active, pairs = [], set()
+    for left, right, top, bottom, s in sorted(map(span, segments), key=lambda a: a[0]):
+        active = [a for a in active if a[0] >= left - 1e-6]
+        for _, low, high, t in active:
+            if low > bottom + 1e-6 or high < top - 1e-6 or not s.ends.isdisjoint(t.ends):
+                continue
+            area = cross(s.vector, t.vector)
+            if abs(area) < 1e-7:
+                continue
+            gap = t.start - s.start
+            if (-1e-7 <= cross(gap, t.vector) / area <= 1 + 1e-7
+                    and -1e-7 <= cross(gap, s.vector) / area <= 1 + 1e-7):
+                pairs.add(frozenset((s.edge, t.edge)))
+        active.append((right, top, bottom, s))
+    return len(pairs)
+
+
+def ink(segments, width, height):
+    """Check disk-swept segments only at pixel centers, using two sets."""
+    fixed, weighted = set(), set()
+    for s in segments:
+        margin = max(0.75, s.stroke / 2)
+        end = s.start + s.vector
+        xs = sorted([s.start.real, end.real])
+        ys = sorted([s.start.imag, end.imag])
+        for x in range(max(0, floor(xs[0] - margin)), min(width, floor(xs[1] + margin) + 1)):
+            for y in range(max(0, floor(ys[0] - margin)), min(height, floor(ys[1] + margin) + 1)):
+                distance = s.distance(complex(x + 0.5, y + 0.5))
+                if distance <= 0.75:
+                    fixed.add((x, y))
+                if distance <= s.stroke / 2:
+                    weighted.add((x, y))
+    return len(fixed), len(weighted)
+
+
+def stress(coords, pairs):
+    """Floyd–Warshall followed by normalized residuals from a one-parameter fit."""
+    ids = list(coords)
+    n = len(ids)
+    idx = {key: i for i, key in enumerate(ids)}
+    steps = [[0 if i == j else n for j in range(n)] for i in range(n)]
+    for a, b in pairs:
+        i, j = idx[a], idx[b]
+        steps[i][j] = steps[j][i] = 1
+    for k in range(n):
+        for row in steps:
+            for j in range(n):
+                row[j] = min(row[j], row[k] + steps[k][j])
+    data = [(abs(coords[ids[i]][0] - coords[ids[j]][0]), steps[i][j])
+            for i, j in combinations(range(n), 2) if steps[i][j] < n]
+    scale = fsum(r*d for r, d in data) / fsum(d*d for _, d in data)
+    return sqrt(fsum((r-scale*d)**2 for r, d in data) / fsum(r*r for r, _ in data))
+
+
+def labels(scene):
+    def area(rect):
+        x, y, right, bottom = rect
+        return (right - x) * (bottom - y)
+
+    boxes = scene["labels"]
+    clipped = sum(x < -3 or y < -3 or r > scene["width"] + 3 or b > scene["height"] + 3
+                  for x, y, r, b in boxes)
+    overlap = 0
+    for a, b in combinations(boxes, 2):
+        w = max(0, min(a[2], b[2]) - max(a[0], b[0]))
+        h = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+        overlap += w*h > 0.15 * min(area(a), area(b))
+    return dict(labels=len(boxes), clipped=clipped, label_overlap=overlap)
+
+
+def network(scene, tables):
+    coords, cells, paths, detour = {}, defaultdict(list), [], []
+    pairs = [(row["source"], row["target"]) for row in tables["ties"]]
+    for mark in scene["marks"]:
+        key, row = mark["key"].split(":")
+        i = int(row)
+        if key == "people":
+            x, y, r, b = mark["bounds"]
+            coords[tables[key][i]["id"]] = (complex(x + r, y + b) / 2, min(r-x, b-y) / 2)
+            continue
+        samples = [complex(x, y) for x, y in mark["points"]]
+        segments = [Section(i, frozenset(pairs[i]), p, q-p, abs(q-p), mark["width"])
+                    for p, q in zip(samples, samples[1:]) if p != q]
+        whole = fsum(s.length for s in segments)
+        detour.append(whole / abs(samples[-1] - samples[0]))
+        offset = 0
+        for s in segments:
+            half = offset + s.length / 2
+            if min(half, whole - half) >= 8:
+                mid = s.start + s.vector / 2
+                cells[floor(mid.real / 8), floor(mid.imag / 8)].append(len(paths))
+            offset += s.length
+            paths.append(s)
+
+    shared = set()
+    for members in cells.values():
+        for i, j in combinations(members, 2):
+            p, q = paths[i], paths[j]
+            if p.ends.isdisjoint(q.ends) and abs((p.vector / p.length / (q.vector / q.length)).real) >= cos(radians(15)):
+                shared.update([i, j])
+    eligible = fsum(paths[i].length for members in cells.values() for i in members)
+    ambiguous = fsum(paths[i].length for i in shared)
+
+    node_hits, label_hits = set(), set()
+    overlaps = sum(abs(a - b) < r + s for (a, r), (b, s) in combinations(coords.values(), 2))
+    for s in paths:
+        mid = s.start + s.vector / 2
+        for node, (point, radius) in coords.items():
+            limit = radius + s.stroke / 2
+            if node not in s.ends and abs(mid - point) <= limit + s.length / 2 and s.distance(point) < limit:
+                node_hits.add((node, s.edge))
+        for i, (x, y, r, b) in enumerate(scene["labels"]):
+            if x < mid.real < r and y < mid.imag < b:
+                label_hits.add((i, s.edge))
+    fixed, weighted = ink(paths, scene["width"], scene["height"])
+    return dict(edge_crossings=crossings(paths), node_edge_occlusion=len(node_hits),
+                node_overlap=overlaps, label_edge_occlusion=len(label_hits),
+                eligible_length=eligible, ambiguous_length=ambiguous, ambiguity=ambiguous/eligible,
+                detour=fsum(detour)/len(detour), stress=stress(coords, pairs),
+                ink_pixels=fixed, weighted_pixels=weighted)
+
+
+def compare(view, result):
+    for field, value in result.items():
+        near(view.get(field), value, f"{field} readback, expected {value}")
+
+
+def verify(study, scratch):
+    base, receipt = {}, []
+    for q in (1, 2, 3):
+        doc = read(study / f"q{q}.json")
+        bindings = {f"{t}:{i}" for t in (["annual"] if q == 1 else ["people", "ties"])
+                    for i in range(len(doc["tables"][t]))}
+        for view in doc["checks"]["views"]:
+            width, height = view["width"], view["height"]
+            frame = read(scratch / f"{q}-{width}.json")
+            check((frame["width"], frame["height"]) == (width, height), "viewport")
+            check({m["key"] for m in frame["marks"]} == bindings, "all bindings in fresh DOM")
+            check(len(frame["marks"]) == len(bindings) == view["visible"] == view["marks"], "visible marks")
+            layout = labels(frame)
+            compare(view["layout"], layout)
+            record = dict(q=q, width=width, height=height, marks=len(bindings), **layout)
+            if q > 1:
+                values = network(frame, doc["tables"])
+                if q == 2:
+                    base[width] = values
+                else:
+                    values["ink_ratio"] = values["ink_pixels"] / base[width]["ink_pixels"]
+                    values["weighted_ink_ratio"] = values["weighted_pixels"] / base[width]["weighted_pixels"]
+                compare(view["network"], values)
+                record.update(values)
+            receipt.append(record)
+    check(len(receipt) == 9, "three views for all three questions")
+    print("Three new SVG readings at each of three sizes matched the saved comparison values.")
+    return receipt
+
+
+def audit_layout(study):
+    env = {k: v for k, v in os.environ.items() if not re.search(
+        r"auth|key|cookie|pass(word)?|token|endpoint|secret|provider|trace|debug", k, re.I)}
+    with TemporaryDirectory(prefix="svg-readback-", dir=".local") as tmp:
+        subprocess.run(["node", "tests/layout-capture.mjs", str(study), tmp],
+                       check=True, timeout=90, env=env)
+        return verify(study, Path(tmp))
