@@ -31,6 +31,21 @@ class LocalDesignTests(unittest.TestCase):
                 code.add(spec["code"])
         self.assertEqual(len(code), 1)
 
+    def test_display_precision_preserves_raw_centrality_and_lineage(self):
+        data = next(d for k, _, d in cases() if k == "padded-ids")
+        intent = plan(data)
+        result = calculate(intent)
+        spec = compile_design(intent, result)
+        marks = spec["design"]["marks"]
+        column = marks[0]["channels"]["r"]
+        self.assertEqual(column, "display_betweenness")
+        self.assertEqual(result.lineage[-1]["display"]["source"], "betweenness")
+        self.assertEqual(result.trace[-1]["display"]["decimals"], 4)
+        for r in result.tables["entities"]:
+            self.assertEqual(r[column], round(r["betweenness"], 4))
+        self.assertAlmostEqual(result.facts["peak"], .43763528138528146, places=14)
+        self.assertNotEqual(round(result.facts["peak"], 4), result.facts["peak"])
+
     def test_new_compatible_card_needs_no_control_flow_change(self):
         data = read(".csv", b"x,y\n1,2\n4,5\n", None)
         intent = plan(data)

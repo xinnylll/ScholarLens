@@ -18,6 +18,10 @@ def cases():
     yield "ties", "connections", read(".json", json.dumps([
         dict(source=i, target=j, weight=d["weight"]) for i, j, d in graph.edges(data=True)
     ]).encode(), None)
+    yield "padded-ids", "connections", read(".json", json.dumps([
+        dict(source=f"P{i:02}", target=f"P{j:02}", weight=d["weight"])
+        for i, j, d in graph.edges(data=True)
+    ]).encode(), None)
     for key, method, rows in [
         ("negative", "compare", "Region,Cost\nEast,3\nSouth,-5\nWest,0\nWest,0\n"),
         ("counts", "counts", "Group\nalpha\nbeta\nalpha\ngamma\nbeta\nbeta\n"),

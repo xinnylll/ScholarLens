@@ -84,3 +84,13 @@ The work stays on `codex/scholarlens-p0`. Every numbered step is a separate comm
 **Decision and reason.** Keep the article workflow. Show file controls only when the backend declares file support. Use `/?upload=1` to open the local picker directly. Strip the flag after opening, preserve only an opaque study ID for refresh, and never put row or column values in a URL. Keep method, field types and row scope editable. Link both directions between rendered results and original records. The existing Worker has no file capability flag.
 
 **Rollback.** Hide the feature flag. The local client continues to support the original data source and saved studies.
+
+## Review-time files · independent runs and precision
+
+**Question.** Should a failing, sequential batch settle the result of other review inputs? The first script expected lowercase UI text. After correcting for CSS capitalization it encountered a download timeout. The second adjustment verified three downloads, then stopped on the graph. The branch returned to the green UI revision `0226b84`. Temporary diagnostics remained outside the tracked files.
+
+**Options.** Loosen the verifier, round away the underlying data, or separately declare the quantity the screen represents.
+
+**Decision and reason.** Keep strict channel verification. A different lexical ordering of the same graph gave scores 0.029987373737373736 and 0.02998737373737374. No browser radius can express this difference at these sizes. Preserve the raw values and derive a four-decimal display field. Record both the field mapping and operator provenance. Report separate input outcomes and perform numerical checks on downloaded results independently.
+
+**Rollback.** Revert the derived field, local binding and regression together. This restores rejection of the nearly tied graph. The original graph operator, article path and archived studies are unchanged.

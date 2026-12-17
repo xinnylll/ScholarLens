@@ -385,6 +385,15 @@ def connections(intent):
     ops = [dict(op="graph." + op, **roles) for op in ("components", "louvain", "betweenness")]
     result = execute({"entities": nodes, "links": links}, ops)
     out = result.tables["entities"]
+    # Preserve the exact analytical column. The screen has different precision
+    # from a double. A separate, traceable value avoids a false visual ordering.
+    for row in out:
+        row["display_betweenness"] = round(row["betweenness"], 4)
+    projection = dict(source="betweenness", field="display_betweenness", decimals=4)
+    lineage = next(o for o in result.lineage if o["op"] == "graph.betweenness")
+    lineage["fields"].append(projection["field"])
+    lineage["display"] = projection
+    next(o for o in result.trace if o["op"] == lineage["op"])["display"] = projection
     components = len({r["component"] for r in out})
     groups = len({r["community"] for r in out})
     peak = max(r["betweenness"] for r in out)
@@ -408,7 +417,8 @@ def connections(intent):
                   dict(nodes=len(nodes), links=len(links), components=components, groups=groups, peak=peak),
                   ops, result.lineage, result.trace, dict(roles, directed=False),
                   ["Direction is ignored. Selected endpoints show incident source rows. "
-                   "Group and bridge measures use the entire observed network."])
+                   "Group and bridge measures use the entire observed network.",
+                   "Size uses betweenness rounded to four decimals. The data table retains the original score."])
 
 
 OPERATIONS = {"compare": grouped, "counts": grouped, "series": series, "pairs": pairs,

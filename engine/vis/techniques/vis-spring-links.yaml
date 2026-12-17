@@ -32,7 +32,7 @@
           "tag": "circle",
           "channels": {
             "fill": "community",
-            "r": "betweenness"
+            "r": "display_betweenness"
           }
         },
         {

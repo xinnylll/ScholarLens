@@ -8,6 +8,7 @@ The local planner and measures retain a separate source index for each result ro
 File bindings use the same mark host and three-view verification as the article path.
 Their revisions remain in the loopback FileStore and bypass durable article history.
 The file panels share the article host's selection, compare and verification controls.
+File score display precision is recorded separately from the raw operator output.
 """
 
 from base64 import b64encode

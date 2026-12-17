@@ -227,7 +227,7 @@ function render({ container, tables, grammar, width, height, d3, mark, pick, rel
   }
   function tooltip(r) {
     const lines = []
-    const keys = new Set(['instant', 'gap', 'position', 'midpoint', 'colIndex', 'rowIndex', 'lower', 'upper'])
+    const keys = new Set(['instant', 'gap', 'position', 'midpoint', 'colIndex', 'rowIndex', 'lower', 'upper', 'display_betweenness'])
     const titlesByField = {first: titles.x, second: titles.y, date: titles.x, label: titles.x,
       value: spec.shade ? 'Records' : titles.y, group: titles.color, n: 'Source rows', column: titles.x,
       row: titles.y, id: 'Endpoint', community: 'Group', component: 'Component', degree: 'Neighbors',
