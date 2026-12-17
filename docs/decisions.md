@@ -268,3 +268,13 @@ Use a two-stage prepare and publish protocol. The page passes structured data to
 **Choice and reason.** Copy the exact verified first result and its audit as parent context. Only turns 2 and 3 inherit anything. Start the citation-distribution question without a parent, using the same accounting directory. Commit the question and tie policy before sending it. Compare every contributing ID and total with a separate calculation. The same data corpus limits what can be claimed about generalization.
 
 **Rollback.** Omit the offline fork and slot 4. The original three-turn driver and v3 files remain available.
+
+## Repair context during the v4 study
+
+**Problem.** The first two attempts both generated a counter loop rejected by the TypeScript check. Repeating a long previous program consumed the room needed by the last review. Reported totals crossed the application limit. Neither run was accepted.
+
+**Options.** Increase the application limit, relax the parser, or keep the safety and accounting limits and trim redundant repair context.
+
+**Choice and reason.** Clarify bounded array iteration for every task. Preserve a short rejected renderer whole. For a long renderer provide only the five lines around a parser location, each at most 300 characters, or request a rebuild with the same contract and diagnostics. The full table schema, objective and failure remain available. The Reviewer still gets the normal evidence. The two earlier attempts keep their original revision and prompt digests at `4786405`. The updated v4 Visualization prompt is separately identified by its SHA-256.
+
+**Rollback.** Restore the Visualization prompt and repair payload from `4786405`. The older study, ledger and archived results require no edit.

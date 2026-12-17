@@ -74,6 +74,18 @@ class MetricContracts(unittest.TestCase):
         self.assertIn("labelField", VIS)
         self.assertIn("language of the question", VIS)
 
+    def test_long_failed_renderer_is_not_repeated_or_silently_cut_in_half(self):
+        from engine.agents import repair_context
+        self.assertEqual(repair_context("short", "failure"), {"lastCode":"short"})
+        program = "\n".join(f"const item{i}={i}" for i in range(900))
+        result = repair_context(program, "Use a bounded counter loop on line 145")
+        self.assertIn("145 const item144=144", result["rejectedExcerpt"])
+        self.assertEqual(len(result["rejectedExcerpt"].splitlines()), 5)
+        self.assertNotIn("item148", result["rejectedExcerpt"])
+        self.assertNotIn("lastCode", result)
+        for warning in ("layout issue", "on line 0", "on line 989"):
+            self.assertIn("lastCodeOmitted", repair_context(program, warning))
+
     def test_measurements_survive_repair(self):
         failed = {"views": [{"width": 390, "issues": ["encoding"]}], "error": "390 binding error"}
         ok = {"views": [{"width": 390, "issues": []}], "visible": 6, "clipped": 0}

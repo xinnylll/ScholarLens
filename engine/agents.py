@@ -41,6 +41,23 @@ VIS = _prompt("visualization")
 REVIEW = _prompt("reviewer")
 
 
+def repair_context(program, feedback):
+    """Keep short renderers intact. Avoid echoing a long, truncated program."""
+    if len(program) <= 3800:
+        return {"lastCode": program}
+    # The parser reports one-based lines. Send just the diagnostic location
+    # and its neighbors. The full design, data sample and feedback stay in scope.
+    match = re.search(r"\bon lines? (\d{1,6})\b", feedback)
+    if match:
+        lines = program.splitlines()
+        number = int(match[1])
+        if 1 <= number <= len(lines):
+            start = max(0, number-3)
+            excerpt = [f"{i+1} {lines[i][:300]}" for i in range(start, min(len(lines), number+2))]
+            return {"rejectedExcerpt": "\n".join(excerpt)}
+    return {"lastCodeOmitted": "Long program. Rebuild from the contract and the measured problem."}
+
+
 class Stopped(Exception):
     pass
 
@@ -310,7 +327,7 @@ class Run:
                     ),
                 }
                 if old and attempt == 1:
-                    data["lastCode"] = old[:13000]
+                    data.update(repair_context(old, feedback))
                 if reuse and not old:
                     data["priorCode"] = prev["code"][:11000]
                 code = self.ask("Visualization", VIS, data, True)
