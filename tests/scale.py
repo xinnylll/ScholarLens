@@ -66,7 +66,7 @@ def responses(key):
 
 def study(key):
     with patch("engine.agents.configuration", return_value=(
-        dict(provider="mock", model="mock-population", live=True), "mock", "http://127.0.0.1/"
+        dict(provider="mock", model="mock-population", live=True), "local-scale-fixture-private", "http://127.0.0.1/"
     )), patch("engine.agents.requests.post", side_effect=replies(responses(key))) as mock:
         doc = Run(CASES[key]).run()
     assert mock.call_count == 4

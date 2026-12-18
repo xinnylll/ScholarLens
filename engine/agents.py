@@ -4,13 +4,14 @@ import json, os, time, uuid, hashlib, subprocess, threading, re
 import requests
 from .data import ROOT, STATE, META, profile, query, query_policy, checked_rows, summarize, NOTES
 from .frame import frame, validate
-from . import actions
+from . import actions, artifacts
 from .gates import contract, evaluate
 from .repairs import Repairs, apply_patch
 from .chat import collect
 from .invocation import Dialogue, sensitive
 from .serialization import dump, fingerprint
-from .compute import catalog, execute, hierarchy
+from .compute import catalog, hierarchy
+from .sandbox import execute
 from .design import mark_policy, validate_plan, validate_inputs
 from .vis.dependencies import available, required
 from .data import RELATIONS, TABLES, projections
@@ -102,6 +103,7 @@ class Run:
         self.trace = []
         self.events = []
         self.dialogues = {}
+        self.artifacts = {}
         self.repairs = Repairs()
         self.calls = 0
         self.tokens = 0
@@ -303,7 +305,7 @@ class Run:
         # Only feed the evidence this role uses. Keep complete measurements in the result.
         request = {
             "request": self.question, "scope": base["plan"], "dictionary": base["dictionary"],
-            "method": method, "queries": queries, "tables": summarize(tables, 3),
+            "method": method, "queries": queries, "tables": artifacts.context(tables, 3, self.artifacts),
             "selected": base["selection"], "operators": operators, "measurements": measurements,
             "code": code[:12700], "checks": review_checks(diagnostics), "status": gate["status"],
         }
@@ -323,19 +325,20 @@ class Run:
         candidates = shortlist(cards)
         self.trace.append(dict(run_id=self.id, node="DataProfiler", profile=inferred, candidates=candidates))
         base = {
-            "question": self.question,
+            "dictionary": NOTES,
             "catalog": source_catalog,
-            "data_profile": inferred,
-            "techniques": candidates,
             "operator_catalog": catalog(),
             "population_catalog": projections(),
             "libraries": libraries,
+            "data_profile": inferred,
+            "techniques": candidates,
             "prior_measurements": prev.get("operators", []),
             "prior_design": prev.get("design", {}).get("selected") if prev.get("design") else None,
-            "dictionary": NOTES,
             "prior": {k: prev.get(k) for k in ["title", "question", "scope", "method", "goal"]},
-            "previous_tables": summarize({"prev_" + k: r for k, r in self.previous.items()}, 1),
+            "previous_tables": {"prev_" + k: v for k, v in artifacts.context(
+                self.previous, 1, prev.get("artifacts")).items()},
             "selection": summarize({"picked_" + k: r for k, r in self.focus.items()}, 3),
+            "question": self.question,
         }
         plan, card, packages = self.plan(base, cards, libraries)
         base["plan"] = plan
@@ -359,7 +362,8 @@ class Run:
             if fingerprint(tables) != prev["fingerprint"]:
                 raise ValueError("Previous table fingerprint changed")
             tree = hierarchy(prev, design.get("hierarchy"))
-            self.event("Analyst", "Reuse verified rows", fingerprint(tables))
+            self.artifacts = artifacts.persist(tables)
+            self.event("Analyst", "Reuse verified rows", fingerprint(tables), artifacts=self.artifacts)
             if tree:
                 self.event(
                     "Analyst", "Reuse computed hierarchy",
@@ -388,7 +392,9 @@ class Run:
                     analysis = execute(raw, operators, check=self.check, projection=projection)
                     tables, lineage, measurements = analysis.tables, analysis.lineage, analysis.trace
                     validate_inputs(plan, tables, lineage)
-                    self.event("Analyst", "Query complete", method, rows={k: len(v) for k, v in tables.items()})
+                    self.artifacts = artifacts.persist(tables)
+                    self.event("Analyst", "Query complete", method, rows={k: len(v) for k, v in tables.items()},
+                               artifacts=self.artifacts)
                     for item in measurements:
                         self.trace.append(dict(run_id=self.id, node="Operator", **item))
                         self.event("Analyst", item["op"], item["method"], measurement=item)
@@ -402,6 +408,8 @@ class Run:
                         "request": self.question, "objective": plan, "renderer_policy": renderer_policy(),
                         "vis_ir": ir, "technique": card, "libraries": {k: libraries[k] for k in packages},
                         "method": method, "tables": {k: v["sample"] for k, v in summarize(tables, 5).items()},
+                        "table_ids": {k: a["id"] for k, a in self.artifacts.items()},
+                        "columns": {k: a["columns"] for k, a in self.artifacts.items()},
                         "counts": {k: len(v) for k, v in tables.items()}, "priorDesign": prev.get("algorithm"),
                         "measurements": measurements, "hierarchy": design.get("hierarchy"),
                     }
@@ -456,6 +464,7 @@ class Run:
                     selection=self.selection,
                     method=method,
                     tables=tables,
+                    artifacts=self.artifacts,
                     queries=queries,
                     code=code,
                     algorithm=code.splitlines()[0].lstrip("/ ")[:250],

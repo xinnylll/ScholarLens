@@ -10,7 +10,8 @@ from mimetypes import guess_type
 from .data import ROOT, STATE, DB, prepare, context, query, checked_rows
 from .agents import Run, dump, configuration, preflight, fingerprint, Stopped
 from .frame import frame, offline
-from .compute import execute
+from .sandbox import execute
+from .artifacts import persist
 from .design import validate_inputs
 from .gates import evaluate
 from .vis.ir import compile_ir
@@ -137,6 +138,7 @@ def rerun(child, base, selection, stop, notify):
         id=run_id,
         created=int(time.time()),
         tables=rows,
+        artifacts=persist(rows),
         vis_ir=ir,
         lineage=result.lineage,
         measurements=result.trace,
