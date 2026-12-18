@@ -299,6 +299,8 @@ main,
 .trace b {
   font-weight: 400;
 }
+.examples .minihead { display:flex; align-items:center; gap:6px; flex-wrap:wrap }
+.switchStudies { margin-left:auto; font-size:13px; padding:5px 6px; color:var(--deep); letter-spacing:normal; text-transform:none }
 .examples {
   border-top: 1px solid var(--rule);
   padding-top: 18px;

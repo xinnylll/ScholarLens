@@ -1,6 +1,7 @@
 """Loopback-only HTTP application with streamed job events and immutable revisions."""
 
 from contextlib import closing
+from hashlib import sha256
 import hmac
 import socket
 import argparse, json, os, re, sqlite3, threading, time, secrets, uuid
@@ -31,10 +32,45 @@ FILES = FileStore()
 SESSION_SECRET = secrets.token_bytes(32)
 
 
+def recorded_session(folder, snapshot):
+    """Load a reviewed session as a unit. Never use a recording as a provider fallback."""
+    path = folder / "manifest.json"
+    if not path.exists():  # Compact distributions may ship only the original gallery.
+        return []
+    manifest = json.loads(path.read_bytes())
+    if manifest["edition"] != folder.name or manifest["mode"] != "recorded live":
+        raise ValueError("Unexpected edition")
+    output = []
+    previous = None
+    for turn, item in enumerate(manifest["turns"], 1):
+        name = f"q{turn}.json"
+        raw = (folder / name).read_bytes()
+        if (item["turn"] != turn or manifest["evidence"][name] != manifest["files"][name]
+                or sha256(raw).hexdigest() != manifest["files"][name]):
+            raise ValueError("Recording integrity check failed")
+        study = json.loads(raw)
+        if (study.get("mock") or study["id"] != item["id"] or study["snapshot"] != snapshot
+                or study["parent"] != previous or study["fingerprint"] != fingerprint(study["tables"])
+                or study["gate"]["status"] not in {"pass", "soft_optimize"}):
+            raise ValueError("Unverified recording")
+        previous = study["id"]
+        output.append(dict(study, example=True, edition=folder.name))
+    return output
+
+
 def init():
     prepare()
     with closing(sqlite3.connect(STORE)) as c, c:
         c.execute("create table if not exists runs(id text primary key, doc text not null)")
+        try:
+            latest = recorded_session(ROOT / "runs" / "v5-20261219", context()["sha256"])
+        except (ValueError, TypeError, KeyError, OSError):
+            # A broken optional archive should not block new questions or personal history.
+            import warnings
+            warnings.warn("Skipped invalid recorded session. Verify with python -m scripts.release_contract")
+            latest = []
+        for study in latest:
+            c.execute("insert or ignore into runs values (?,?)", (study["id"], dump(study)))
         for path in sorted((ROOT / "evidence" / "gallery").glob("*.json")):
             d = json.loads(path.read_text("utf8"))
             if d.get("snapshot") == context()["sha256"]:
@@ -65,12 +101,13 @@ def summary():
             """SELECT id, json_extract(doc,'$.title'), json_extract(doc,'$.parent'),
                       json_extract(doc,'$.created'), json_extract(doc,'$.example'),
                       json_extract(doc,'$.fingerprint'), json_extract(doc,'$.archived'),
-                      json_extract(doc,'$.mock')
+                      json_extract(doc,'$.mock'), json_extract(doc,'$.edition')
                FROM runs ORDER BY 4 DESC"""
         ).fetchall()
     return [
-        dict(id=i, title=t, parent=p, created=x, example=bool(e), fingerprint=f, archived=bool(a), mock=bool(m))
-        for i, t, p, x, e, f, a, m in rows
+        dict(id=i, title=t, parent=p, created=x, example=bool(e), fingerprint=f, archived=bool(a),
+             mock=bool(m), edition=edition)
+        for i, t, p, x, e, f, a, m, edition in rows
     ]
 
 

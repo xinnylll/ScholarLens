@@ -68,6 +68,7 @@ function App() {
     [chat, setChat] = useState(false)
   const [expanded, expand] = useState(false)
   const [browse, setBrowse] = useState(false)
+  const [earlier, showEarlier] = useState(false)
   const [balance, setBalance] = useState(50)
   const [pending, setPending] = useState('')
   const [filePanel, setFilePanel] = useState<'' | 'upload' | 'settings' | 'rows' | 'excluded'>('')
@@ -110,6 +111,7 @@ function App() {
     if (stamp !== turn.current) return
     expand(false)
     setV(a)
+    if (a?.example) showEarlier(!a.edition)
     setPrior(b)
     setOther(a?.selection || {})
     localStorage.setItem('analysis', id || '')
@@ -129,7 +131,9 @@ function App() {
         id === ''
           ? ''
           : i.runs.find((r) => r.id === id)?.id ||
-              i.runs.filter((r) => !r.archived).sort((a, b) => b.created - a.created)[0]?.id,
+              i.runs.find((r) => !r.archived && !r.example && !r.mock)?.id ||
+              i.runs.find((r) => r.example && r.edition && !r.parent && !r.archived)?.id ||
+              i.runs.find((r) => !r.archived)?.id,
       )
     }
   }
@@ -267,6 +271,9 @@ function App() {
     examples = info.runs
       .filter((x) => x.example && !x.archived)
       .sort((a, b) => a.created - b.created)
+  const current = examples.filter((r) => r.edition)
+  const archive = examples.filter((r) => !r.edition)
+  const showArchive = earlier || !current.length
   const links = !!v && !!prior && /picked_/i.test(JSON.stringify(v.queries))
   const picked = v ? entries(sel, v.tables)[0] : undefined
   const idNames = new Map<string, string>()
@@ -424,8 +431,13 @@ function App() {
                 <div className="minihead">
                   <BookOpen />
                   Recorded studies
+                  {!!current.length && !!archive.length && (
+                    <button className="switchStudies" onClick={()=>showEarlier(!earlier)}>
+                      {earlier ? 'Latest recordings' : 'Earlier recordings'}
+                    </button>
+                  )}
                 </div>
-                {examples.map((ex, i) => (
+                {(showArchive ? archive : current).map((ex, i) => (
                   <button
                     key={ex.id}
                     className={v?.id === ex.id ? 'example active' : 'example'}

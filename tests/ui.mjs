@@ -44,6 +44,10 @@ export async function ready(p, n = 1) {
   return p.frames().slice(1)
 }
 export async function selectExample(p, i) {
+  // Legacy fixtures check their original paths and row labels byte-for-byte.
+  await p.locator('.examples').waitFor()
+  const archived = p.getByRole('button', {name:'Earlier recordings', exact:true})
+  if (await archived.count()) await archived.click()
   const li = p.locator('.example').nth(i)
   await li.click()
   await li.and(p.locator('.active')).waitFor()

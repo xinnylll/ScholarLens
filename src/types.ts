@@ -57,6 +57,7 @@ export type Brief = {
   id: string
   title: string
   example: boolean
+  edition?: string | null
   mock?: boolean
   archived?: boolean
   created: number
