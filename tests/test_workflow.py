@@ -150,6 +150,19 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(c["hierarchy"]["operator"], "graph.louvain")
         self.assertEqual(c["fingerprint"], b["fingerprint"])
         self.assertEqual(c["lineage"], b["lineage"])
+        review = json.loads(changes.call_args_list[-1].kwargs["json"]["messages"][1]["content"])
+        self.assertNotIn("operators", review)
+        self.assertEqual(review["inherited_from_parent"]["operators"], b["operators"])
+        proof = review["execution"]
+        self.assertEqual(proof, next(n["execution"] for n in c["trace"] if n["node"] == "Reuse"))
+        self.assertEqual((proof["new_queries"], proof["new_operators"]), (0, 0))
+        self.assertEqual(proof["tables_sha256"], {n:a["id"] for n,a in b["artifacts"].items()})
+        self.assertTrue(proof["identical_rows_and_order"])
+        self.assertEqual(proof["parent"], b["id"])
+        stale = deepcopy(b)
+        stale["artifacts"]["points"]["id"] = "sha256:" + "0" * 64
+        with self.assertRaisesRegex(ValueError, "Parent table digest"):
+            self.invoke([TREE], stale)
         self.assertEqual(b, before)
         with patch("engine.server.preflight", side_effect=fake_browser), patch(
             "engine.agents.requests.post", side_effect=AssertionError("must stay offline")

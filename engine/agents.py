@@ -333,6 +333,12 @@ class Run:
             "selected": base["selection"], "operators": operators, "measurements": measurements,
             "code": code[:12700], "checks": review_checks(diagnostics), "status": gate["status"],
         }
+        if base["plan"]["mode"] == "reuse":
+            # Distinguish provenance from actual executions. Previews cannot prove table equality.
+            request["inherited_from_parent"] = {
+                k: request.pop(k) for k in ("method", "operators", "measurements")
+            }
+            request["execution"] = self.reuse_proof
         if self.repairs.previous.get("stage") == "review":
             request["fix"] = self.repairs.previous["repair"]
         return self.ask("Reviewer", REVIEW, request, tool=actions.DELIVER)
@@ -390,6 +396,15 @@ class Run:
                 raise ValueError("Previous table fingerprint changed")
             tree = hierarchy(prev, design.get("hierarchy"))
             self.artifacts = self.measured("prepare", artifacts.persist, tables)
+            checksums = {name: info["id"] for name, info in self.artifacts.items()}
+            previous = prev.get("artifacts") or {}
+            if previous and checksums != {name: item["id"] for name, item in previous.items()}:
+                raise ValueError("Parent table digest mismatch")
+            self.reuse_proof = dict(
+                mode="reuse", parent=prev["id"], tables_sha256=checksums,
+                identical_rows_and_order=True, new_queries=0, new_operators=0,
+                verified_by="parent fingerprint and table digests" if previous else "parent fingerprint",
+            )
             self.event("Analyst", "Reuse verified rows", fingerprint(tables),
                        artifacts=self.artifacts, preview=summarize(tables, 2))
             if tree:
@@ -398,7 +413,7 @@ class Run:
                     f"{len(tree['children'])} groups from {tree['table']}.{tree['field']}",
                 )
             self.trace.append(dict(run_id=self.id, node="Reuse", parent=prev["id"],
-                                   fingerprint=prev["fingerprint"], measurements=measurements))
+                                   fingerprint=prev["fingerprint"], measurements=measurements, execution=self.reuse_proof))
         current = {"sql": None, "visual": None}
         stage = "visual" if reuse else "sql"
         while True:
