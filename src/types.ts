@@ -127,6 +127,36 @@ export function saveFile(name: string, body: string) {
 }
 export const entries = (s: Selection, t: Tables) =>
   Object.entries(s).flatMap(([k, a]) => a.map((i) => t[k]?.[i]).filter(Boolean))
+const rowNames = (row: Row) => Object.entries(row)
+  .filter(([key, value]) => /(^|_)name$/i.test(key) && typeof value === 'string' && value.trim())
+  .map(([, value]) => String(value).trim())
+const rowIds = (row: Row) => Object.values(row)
+  .filter((value): value is string => typeof value === 'string' && /^[A-Z][0-9]{6,}$/.test(value))
+
+export function selectionLabel(row: Row, tables: Tables) {
+  const names = new Set(rowNames(row))
+  const ids = new Set(rowIds(row))
+  if (!names.size && ids.size) {
+    // A row with multiple entities cannot safely label any one of their IDs.
+    const lookup = new Map<string, string | null>()
+    for (const rows of Object.values(tables))
+      for (const other of rows) {
+        const keys = rowIds(other)
+        if (keys.length !== 1 || !ids.has(keys[0])) continue
+        const values = rowNames(other)
+        if (values.length !== 1) continue
+        const prev = lookup.get(keys[0])
+        lookup.set(keys[0], prev === undefined || prev === values[0] ? values[0] : null)
+      }
+    for (const id of ids) {
+      const name = lookup.get(id)
+      if (name) names.add(name)
+    }
+  }
+  const text = Object.values(row).filter(x => typeof x === 'string' && !/^[A-Z]\d+|^https?:|^\[|^\{/.test(x))
+  return ([...names].join(' · ') || text.slice(0, 2).join(' · ') || String(Object.values(row)[0] ?? '')).slice(0, 65)
+}
+
 export const label = (v: string) => v.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase())
 export const count = (s: Selection) => Object.values(s).reduce((a, b) => a + b.length, 0)
 export async function get<T>(url: string): Promise<T> {

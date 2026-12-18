@@ -22,7 +22,7 @@ import { Figure } from './Figure'
 import { LinkedRows } from './LinkedRows'
 import { LiveRun, Suggestions } from './LiveRun'
 import { FileOverview, FilePanel, UploadDialog, selectedRows, request as fileRequest } from './Files'
-import { get, count, entries, label, saveFile } from './types'
+import { get, count, entries, selectionLabel, label, saveFile } from './types'
 import type { Study, Step, Info, Selection, FileJob } from './types'
 import '@fontsource-variable/manrope'
 import '@fontsource-variable/source-sans-3'
@@ -260,28 +260,7 @@ function App() {
   const showArchive = earlier || !current.length
   const links = !!v && !!prior && /picked_/i.test(JSON.stringify(v.queries))
   const picked = v ? entries(sel, v.tables)[0] : undefined
-  const idNames = new Map<string, string>()
-  if (picked && v)
-    for (const rows of Object.values(v.tables))
-      for (const row of rows) {
-        const name = Object.entries(row).find(([k]) => /(^|_)name$/i.test(k))?.[1]
-        if (name)
-          for (const x of Object.values(row))
-            if (typeof x === 'string' && /^[A-Z][0-9]{6,}$/.test(x)) idNames.set(x, String(name))
-      }
-  const desc = picked
-    ? (
-        Object.values(picked)
-          .map((x) => idNames.get(String(x)))
-          .filter(Boolean)
-          .join(' · ') ||
-        Object.values(picked)
-          .filter((x) => typeof x === 'string' && !/^[A-Z]\d+|^https?:|^\[|^\{/.test(x))
-          .slice(0, 2)
-          .join(' · ') ||
-        Object.values(picked).slice(0, 1).join('')
-      ).slice(0, 65)
-    : ''
+  const desc = picked && v && n === 1 && !file ? selectionLabel(picked, v.tables) : ''
   function chooseOther(s: Selection) {
     if (same) {
       setSel(s)

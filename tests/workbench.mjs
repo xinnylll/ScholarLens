@@ -23,6 +23,19 @@ await session(async p=>{
   await hide.evaluate(el=>el.remove())
   const [force]=await ready(p)
   assert.equal(await force.locator('[data-mark]').count(),128)
+  // Two links sharing a person must retain both of their own endpoint names.
+  const saved = await p.evaluate(()=>localStorage.getItem('analysis'))
+  const {tables} = await (await p.request.get('/api/version/'+saved)).json()
+  for(const [table,index] of [['ActiveCoauthorEdges',57],['ActiveCoauthorEdges',51],['ActiveAuthorNodes',1]]) {
+    const row=tables[table][index]
+    const expected=row.name || [row.source_name,row.target_name].join(' · ')
+    const ref=table+':'+index
+    await force.locator('[data-mark="'+ref+'"]').press('Enter')
+    await force.locator('[data-mark="'+ref+'"].sl-selected').waitFor({state:'attached'})
+    assert.equal(await p.locator('.selected button span').evaluate(el=>el.firstChild.textContent),expected)
+    await button('Clear selection').click()
+    await p.locator('.selected').waitFor({state:'hidden'})
+  }
   await p.setViewportSize({width:390,height:844})
   for (const text of ['Upload data','History','Compare','Export','Conversation']) {
     const target=button(text)
