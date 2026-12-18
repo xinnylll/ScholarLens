@@ -35,6 +35,7 @@ import {
 } from 'lucide-react'
 import { Inspect } from './Inspect'
 import { Figure } from './Figure'
+import { LinkedRows } from './LinkedRows'
 import { FileOverview, FilePanel, UploadDialog, selectedRows, request as fileRequest } from './Files'
 import { get, count, entries, label, saveFile } from './types'
 import type { Study, Step, Info, Selection, FileJob } from './types'
@@ -65,6 +66,8 @@ function App() {
     [menu, setMenu] = useState(false),
     [chat, setChat] = useState(false)
   const [expanded, expand] = useState(false)
+  const [browse, setBrowse] = useState(false)
+  const [balance, setBalance] = useState(50)
   const [pending, setPending] = useState('')
   const [filePanel, setFilePanel] = useState<'' | 'upload' | 'settings' | 'rows' | 'excluded'>('')
   const [fileMessage, setFileMessage] = useState('')
@@ -83,6 +86,8 @@ function App() {
     setMenu(false)
     setChat(false)
     setCompare(false)
+    setBrowse(false)
+    setBalance(50)
     setSteps([])
     setSel({})
     setOther({})
@@ -132,6 +137,7 @@ function App() {
     const esc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setDrawer('')
+        setBrowse(false)
         setFull(false)
         setMenu(false)
         setChat(false)
@@ -528,6 +534,13 @@ function App() {
               <>
                 {file && <button className="editFile" aria-label="Edit analysis" disabled={!!busy}
                   onClick={() => setFilePanel('settings')}><SlidersHorizontal /> <span>Edit analysis</span></button>}
+                {compare && prior && <label className="splitPanes">
+                  <span>Split</span>
+                  <input type="range" aria-label="Left chart width" min={32} max={68}
+                    value={balance} aria-valuetext={balance+' percent'}
+                    onChange={e=>setBalance(Number(e.target.value))} />
+                  <output>{balance}%</output>
+                </label>}
                 <button
                   className={'icontext ' + (compare ? 'on' : '')}
                   title="Compare with previous view"
@@ -545,6 +558,8 @@ function App() {
                   aria-label="Reset view"
                   onClick={() => {
                     setRev(rev + 1)
+                    setBalance(50)
+                    setBrowse(false)
                     setSel({})
                     setOther(v.selection)
                   }}
@@ -621,7 +636,7 @@ function App() {
               </div>
               <div className={'figures ' + (compare && prior ? 'double' : '')}>
                 {compare && prior && (
-                  <div className="pane">
+                  <div className="pane" style={{ flexGrow: balance }}>
                     <div className="comparetitle">{prior.title}</div>
                     <Figure
                       v={prior}
@@ -631,7 +646,7 @@ function App() {
                     />
                   </div>
                 )}
-                <div className="pane">
+                <div className="pane" style={{ flexGrow: compare && prior ? 100-balance : 1 }}>
                   {compare && (
                     <div className="comparetitle">
                       <Link2 />
@@ -648,6 +663,10 @@ function App() {
               {compare && prior && (
                 <Comparison key={v.id} before={prior} after={v} same={same} />
               )}
+              {!file && browse && <LinkedRows key={v.id}
+                tables={Object.fromEntries(Object.entries(v.tables)
+                  .filter(([name])=>!v.checks.byTable || v.checks.byTable[name]))}
+                selection={sel} select={setSel} />}
               <div className="footbar">
                 {n ? (
                   <button className="choice" onClick={evidence}>
@@ -663,6 +682,10 @@ function App() {
                 )}{' '}
                 {n > 0 && <button onClick={() => setSel({})}>Clear</button>}
                 <div className="spacer" />
+                {!file && <button className="rowsToggle" aria-pressed={browse}
+                  title="Filter and locate source rows in the chart" onClick={()=>setBrowse(!browse)}>
+                  <SlidersHorizontal /> Filter
+                </button>}
                 <button onClick={() => setDrawer('Data')}>
                   <Table2 /> Data
                 </button>

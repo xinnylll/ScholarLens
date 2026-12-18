@@ -947,3 +947,23 @@ dt {
   margin-top: 10px;
   padding-top: 9px;
 }
+
+/* Host controls resize the normal frame. Its renderer keeps the same data. */
+.splitPanes { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); padding-right:10px }
+.splitPanes input { width:clamp(76px,10vw,158px); accent-color:var(--deep); cursor:ew-resize }
+.splitPanes output { min-width:32px; font-variant-numeric:tabular-nums }
+.workspace > .linkedRows {
+  flex:0 1 auto; max-height:35vh; overflow:auto; margin:0 20px 8px;
+  display:flex; flex-direction:column;
+}
+.workspace > .linkedRows .linkedScroll { flex:1 1 auto; min-height:90px }
+.workspace > .linkedRows :is(.linkedTools,.linkedPages) { flex:none; padding:6px 10px; font-size:13px }
+.rowsToggle[aria-pressed=true] { color:#005c58; background:#dcf4ef }
+@media (max-width:1260px) {
+  .footbar .hint { display:none }
+}
+@media (max-width:860px) {
+  .splitPanes { display:none }
+  .workspace > .linkedRows { margin-inline:6px; max-height:38dvh }
+  .workspace > .linkedRows .linkedPages span:first-child { display:none }
+}
