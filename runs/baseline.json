@@ -1,0 +1,973 @@
+{
+  "mode": "historical-live",
+  "snapshot": "82afdee63308041cdf5919004b4da8ef63f073fae42002e83d3461fd55710092",
+  "releases": [
+    {
+      "release": "v3-20261218",
+      "path": "docs/agent-runs/v3-20261218",
+      "manifest_sha256": "4af670052982a8f6c7bbffed02c5a55910ee7a1829573c1f5a25f4ff86d1b8d1",
+      "receipts_sha256": "5e8d1665b1dca7ea8030f0ed3b480c1eec26a6d7bf6885dd37fbbc5c37bf3818",
+      "attempts_sha256": "657db1c168c03aea22746810a14704c71940acc0b1ae42dabb0bb42201e8805e"
+    },
+    {
+      "release": "v4-20261218",
+      "path": "docs/agent-runs/v4-20261218",
+      "manifest_sha256": "13d3bc0fe46efe316296d87a221788ebea789f7822ccc56cc86aaafbb4797a52",
+      "receipts_sha256": "0d1978551993f8018cc5cfbfb5f6283e79ae4920c2dba8c2756e3c337666028b",
+      "attempts_sha256": "54c2605f6c8cb21eabc4c568d5eea092ab0414ad1b861b570b9ac2f34be7bd90"
+    }
+  ],
+  "turns": [
+    {
+      "turn": 1,
+      "question": "2019 到 2024 年，跨机构合作论文的占比有没有变化？变化是否超出抽样误差？",
+      "design": "年度点区间与端点差值",
+      "model": "gpt-6.2-sol",
+      "run_id": "b2f0de578914468c",
+      "parent": null,
+      "recorded_in": "v3-20261218",
+      "fingerprint": "29d695eef4682532",
+      "marks": 7,
+      "selection": {},
+      "files": {
+        "q1.json": "3dd3b828ed22b50906ef6d9f1b03ad9216f564d6f6dce3e333fc7eb7cc63da96",
+        "q1.audit.json": "ba196eef3efeda74626157c4ee7fe5e240aa4b0e3164d04fe860f01df3083bd5",
+        "q1.html": "f9309aaee83f3743ff9befc82d91e58307523deab54ddcea34e1477e88025760"
+      }
+    },
+    {
+      "turn": 2,
+      "question": "在我选中的这些年份，发文最活跃的作者们如何合作？谁连接了不同群体？",
+      "design": "分连通分量的力导向图",
+      "model": "gpt-6.2-sol",
+      "run_id": "1d12cb1d98484190",
+      "parent": "b2f0de578914468c",
+      "recorded_in": "v4-20261218",
+      "fingerprint": "624e664f4e2124d4",
+      "marks": 128,
+      "selection": {
+        "annual": [
+          3,
+          4,
+          5
+        ]
+      },
+      "files": {
+        "q2.json": "60b4b1892c4ea746a2edbc8f4fdd403d5f5ca8fd57883941ac777faf03821e52",
+        "q2.audit.json": "cb0bea2d3a4835ca88abc4c77ef4428ca41cee307a7af7093a4016d2d12c92c3",
+        "q2.html": "7adc5872e35dcc5b5b082c036ddfb90ab0567a6f29d09736c38d9966765e8f20"
+      }
+    },
+    {
+      "turn": 3,
+      "question": "上一张图的线太密了。保持同一批作者和合作关系，能不能让群体之间的联系更清楚？",
+      "design": "按既有群体捆绑连线",
+      "model": "gpt-6.2-sol",
+      "run_id": "feb1afa5b033403f",
+      "parent": "1d12cb1d98484190",
+      "recorded_in": "v4-20261218",
+      "fingerprint": "624e664f4e2124d4",
+      "marks": 128,
+      "selection": {},
+      "files": {
+        "q3.json": "9a9c546f13f30c4c9798344807718fdd6524445c821ae8d309baae81468645c7",
+        "q3.audit.json": "eb8b83c2ee105d22028632c155cfdd57cc50336766d0508db244b7fb7f21be20",
+        "q3.html": "1e6456aa55f58ef1c059cd5f657ec7679e0ca82e1056311642388cf5bc6e6f02"
+      }
+    },
+    {
+      "turn": 4,
+      "question": "2022 年发表的论文，其被引次数集中在少数论文上吗？按快照中的被引次数降序排列，同被引次数按论文 ID 升序。把论文依次分成十档，第 k 档的累计篇数取总篇数乘以 k/10 后向上取整。请比较各档的论文数、被引次数合计、占全年被引次数的百分比和累计百分比。第一档贡献多少？保留每档的论文 ID，方便核对。",
+      "design": "对齐柱图与数值明细",
+      "model": "gpt-6.2-sol",
+      "run_id": "3d92340109b44910",
+      "parent": null,
+      "recorded_in": "v4-20261218",
+      "fingerprint": "b5067cb206f1223b",
+      "marks": 10,
+      "selection": {},
+      "files": {
+        "q4.json": "b1b3e142eb1db21edc3aa7988127816b8c726a29f98553c778bb4cb566adb7aa",
+        "q4.audit.json": "43c9660c7cd6425641f799b5c4495310715140c58534eab5d5aad09c444a345e",
+        "q4.html": "f875fdab484d0ae1ad239fb5c79c7ff96bc58d08ccb5ad2434175bd0946c8950"
+      }
+    }
+  ],
+  "requests": 70,
+  "reported_tokens": 512947,
+  "unknown_usage": 2,
+  "cost_usd": null,
+  "attempts": [
+    {
+      "release": "v3-20261218",
+      "run_id": "23f13c0c2533404f",
+      "turn": 1,
+      "attempt": 2,
+      "status": "failed",
+      "failure": "Stopped",
+      "reason": "Planner provider returned HTTP 500. Check model, quota and configuration.",
+      "repairs": [],
+      "elapsed_s": 26.557,
+      "requests": [
+        {
+          "ordinal": 1,
+          "role": "Planner",
+          "http": 500,
+          "ms": 26501,
+          "tokens": null,
+          "response_sha256": null
+        }
+      ]
+    },
+    {
+      "release": "v3-20261218",
+      "run_id": "b2f0de578914468c",
+      "turn": 1,
+      "attempt": 3,
+      "status": "rendered",
+      "failure": null,
+      "reason": null,
+      "repairs": [
+        {
+          "stage": "visual",
+          "error": "Design mismatch: annual needs circle, got line · 900×560 encoding · Design mismatch: annual needs circle, got line · 390×844 encoding · Design mismatch: annual needs circle, got line · 1440×900 encoding"
+        }
+      ],
+      "elapsed_s": 134.735,
+      "requests": [
+        {
+          "ordinal": 2,
+          "role": "Planner",
+          "http": 200,
+          "ms": 24479,
+          "tokens": 4122,
+          "response_sha256": "658d0170708deed665237fee3000e3f029944506449042bd3b8dbaae47a84114"
+        },
+        {
+          "ordinal": 3,
+          "role": "Analyst",
+          "http": 200,
+          "ms": 13159,
+          "tokens": 3131,
+          "response_sha256": "94d9ce5f1af56c780488b44a1336e8397ce598a9b50c6c5784f8711851e72e62"
+        },
+        {
+          "ordinal": 4,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 42293,
+          "tokens": 6013,
+          "response_sha256": "1adcffdd9c82cf17fb5522c3cba67bf071ad48d5c726a756f4d8f6657ceb0e49"
+        },
+        {
+          "ordinal": 5,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 41158,
+          "tokens": 7878,
+          "response_sha256": "b96518443a003be0bb4d52513ab614dbde84b9effd33056cd99734265a1d17b5"
+        },
+        {
+          "ordinal": 6,
+          "role": "Reviewer",
+          "http": 200,
+          "ms": 6682,
+          "tokens": 5371,
+          "response_sha256": "bd5ac19b1dfe45dadae7b12ed06d73804732071e67ea0f838b1c779cf1af2ed4"
+        }
+      ]
+    },
+    {
+      "release": "v3-20261218",
+      "run_id": "65335d7315f043b1",
+      "turn": 2,
+      "attempt": 1,
+      "status": "failed",
+      "failure": "ValueError",
+      "reason": "Verification failed. Use a plain row index on line 96",
+      "repairs": [
+        {
+          "stage": "visual",
+          "error": "Use a plain row index on line 132"
+        },
+        {
+          "stage": "visual",
+          "error": "Use a plain row index on line 136"
+        },
+        {
+          "stage": "visual",
+          "error": "Use a plain row index on line 96"
+        }
+      ],
+      "elapsed_s": 242.176,
+      "requests": [
+        {
+          "ordinal": 7,
+          "role": "Planner",
+          "http": 200,
+          "ms": 27587,
+          "tokens": 5581,
+          "response_sha256": "1438de76e392ad9a525b0390ddbae9cca575aba1858ca618a630a3d648bcfde6"
+        },
+        {
+          "ordinal": 8,
+          "role": "Analyst",
+          "http": 200,
+          "ms": 20675,
+          "tokens": 5046,
+          "response_sha256": "d84714b6ea588a64a0b9f95da4af90a87ac3cc26e0608ca2b828d2f9c6882d7f"
+        },
+        {
+          "ordinal": 9,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 66949,
+          "tokens": 7989,
+          "response_sha256": "2ca572814adeaeb3576efe99723e0450dab0812cef8c930056545288abf79e8f"
+        },
+        {
+          "ordinal": 10,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 58681,
+          "tokens": 10634,
+          "response_sha256": "aa2df2325bd9f159783e54826e99c48ccc6a6a79b357500a8e109134dacb69ab"
+        },
+        {
+          "ordinal": 11,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 67348,
+          "tokens": 7995,
+          "response_sha256": "18bbce5908c08752362834406c9cbf014c044a37d5c414e18408ce48426ea9c0"
+        }
+      ]
+    },
+    {
+      "release": "v3-20261218",
+      "run_id": "e1cbc545831c4f30",
+      "turn": 2,
+      "attempt": 2,
+      "status": "failed",
+      "failure": "Stopped",
+      "reason": "Planner provider returned HTTP 500. Check model, quota and configuration.",
+      "repairs": [],
+      "elapsed_s": 4.988,
+      "requests": [
+        {
+          "ordinal": 12,
+          "role": "Planner",
+          "http": 500,
+          "ms": 4959,
+          "tokens": null,
+          "response_sha256": null
+        }
+      ]
+    },
+    {
+      "release": "v3-20261218",
+      "run_id": "a80d7a4005584c1c",
+      "turn": 2,
+      "attempt": 3,
+      "status": "failed",
+      "failure": "Stopped",
+      "reason": "Model budget reached",
+      "repairs": [
+        {
+          "stage": "sql",
+          "error": "两条 SQL 都用 COUNT(*) 计数，但现有证据未确认 credits 中每个 (author_id, paper_id) 唯一。请先对所选年份的作者—论文记录去重，再计算前 40 名和合著边权，并用去重后的记录生成论文编号列表。"
+        }
+      ],
+      "elapsed_s": 232.008,
+      "requests": [
+        {
+          "ordinal": 13,
+          "role": "Planner",
+          "http": 200,
+          "ms": 23152,
+          "tokens": 5564,
+          "response_sha256": "a16ce6ca5d7fd48bdde0ec0ceb045e18fdbdb5dfcc24028c5d210738eb95baa3"
+        },
+        {
+          "ordinal": 14,
+          "role": "Analyst",
+          "http": 200,
+          "ms": 25106,
+          "tokens": 5228,
+          "response_sha256": "e3e623d1f70b5d64376f0ed3363eb6f3d517891364fa8088606b6a197f4ea280"
+        },
+        {
+          "ordinal": 15,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 78791,
+          "tokens": 8178,
+          "response_sha256": "33b195a39a9378d65f1b227e746a91f48db3045eab61daa5f172123a80186e97"
+        },
+        {
+          "ordinal": 16,
+          "role": "Reviewer",
+          "http": 200,
+          "ms": 6237,
+          "tokens": 8124,
+          "response_sha256": "44624e1e6de97e86c939c414af0b27b1fbfd4aa6363d66afb66503c54eecf63c"
+        },
+        {
+          "ordinal": 17,
+          "role": "Analyst",
+          "http": 200,
+          "ms": 20535,
+          "tokens": 5525,
+          "response_sha256": "e764eae24f8e20083ea1abb4d939807fdcef78cd5f5edf77237f0c160c0b725e"
+        },
+        {
+          "ordinal": 18,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 65864,
+          "tokens": 7887,
+          "response_sha256": "71286aa2aab149637b039b4fd44373a423b30e99e4e8b45b93883a2ca9c182e7"
+        },
+        {
+          "ordinal": 19,
+          "role": "Reviewer",
+          "http": 200,
+          "ms": 6934,
+          "tokens": 7448,
+          "response_sha256": "10e6dd1536512467de35c00311d0785223473d122ab2dec0e9397c87c906c04a"
+        }
+      ]
+    },
+    {
+      "release": "v3-20261218",
+      "run_id": "843f7597dc5341ea",
+      "turn": 2,
+      "attempt": 4,
+      "status": "failed",
+      "failure": "ValueError",
+      "reason": "Choose a unique simple output table name: authors",
+      "repairs": [],
+      "elapsed_s": 22.695,
+      "requests": [
+        {
+          "ordinal": 20,
+          "role": "Planner",
+          "http": 200,
+          "ms": 22662,
+          "tokens": 5547,
+          "response_sha256": "04385fcafb336f3475ca2c02f9caacc4c253607257a3bab75f27e2227d153d13"
+        }
+      ]
+    },
+    {
+      "release": "v3-20261218",
+      "run_id": "cdf88c0d370840c6",
+      "turn": 2,
+      "attempt": 5,
+      "status": "rendered",
+      "failure": null,
+      "reason": null,
+      "repairs": [],
+      "elapsed_s": 127.885,
+      "requests": [
+        {
+          "ordinal": 21,
+          "role": "Planner",
+          "http": 200,
+          "ms": 25905,
+          "tokens": 5608,
+          "response_sha256": "5282cc32dc039267b1b7a4a97be7401329eaa86624e96b83e027e0b689350b5f"
+        },
+        {
+          "ordinal": 22,
+          "role": "Analyst",
+          "http": 200,
+          "ms": 27746,
+          "tokens": 5594,
+          "response_sha256": "f42bd893c08d2091c30a1942a4d3f29fce3f33a43a0475e2e7c505d33fc47458"
+        },
+        {
+          "ordinal": 23,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 62382,
+          "tokens": 8757,
+          "response_sha256": "7a6297d099b693463d10ec47ee6bda95206c0f0009cc47bdd2dbc5a5f39425bd"
+        },
+        {
+          "ordinal": 24,
+          "role": "Reviewer",
+          "http": 200,
+          "ms": 9291,
+          "tokens": 8969,
+          "response_sha256": "b68c5b976934eca2b2c7bbd4db978b8eb8cb5ca83c87e68446c2580db1574f47"
+        }
+      ]
+    },
+    {
+      "release": "v3-20261218",
+      "run_id": "cd50f572fc0f444b",
+      "turn": 3,
+      "attempt": 1,
+      "status": "rendered",
+      "failure": null,
+      "reason": null,
+      "repairs": [],
+      "elapsed_s": 100.289,
+      "requests": [
+        {
+          "ordinal": 25,
+          "role": "Planner",
+          "http": 200,
+          "ms": 24549,
+          "tokens": 5499,
+          "response_sha256": "c08a37e832f58e29a9aefedeff7e120f9a7549e54a9efbd4b4074e2f7197d610"
+        },
+        {
+          "ordinal": 26,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 58538,
+          "tokens": 11198,
+          "response_sha256": "c1697f1ba5fa5db027f10cc82275442500d3cf188f428fc66786c2e507385c17"
+        },
+        {
+          "ordinal": 27,
+          "role": "Reviewer",
+          "http": 200,
+          "ms": 13900,
+          "tokens": 7056,
+          "response_sha256": "cee5dbec28c248df1e3dfe5c4feace219df1559e009fe409d79d5177fa83b65d"
+        }
+      ]
+    },
+    {
+      "release": "v4-20261218",
+      "run_id": "5919c0cb52a447fe",
+      "turn": 2,
+      "attempt": 1,
+      "status": "failed",
+      "failure": "Stopped",
+      "reason": "Model budget reached",
+      "repairs": [
+        {
+          "stage": "visual",
+          "error": "Use a bounded counter loop on line 145"
+        }
+      ],
+      "elapsed_s": 287.62,
+      "requests": [
+        {
+          "ordinal": 1,
+          "role": "Planner",
+          "http": 200,
+          "ms": 26950,
+          "tokens": 5733,
+          "response_sha256": "bccc56f31b702538ed384efacbdfba747a97e3e5d9af909b4a1aca4ba11b68f7"
+        },
+        {
+          "ordinal": 2,
+          "role": "Analyst",
+          "http": 200,
+          "ms": 26058,
+          "tokens": 5396,
+          "response_sha256": "1c85ccd14c28d9741e5e98955f17b1d1dff85ea3c52372d5f0f24e486ac21cf4"
+        },
+        {
+          "ordinal": 3,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 111481,
+          "tokens": 10912,
+          "response_sha256": "a345aff0070b57b887d8abee2697ea99cbd5d711a806c9dafbb481f6b6697b4a"
+        },
+        {
+          "ordinal": 4,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 113652,
+          "tokens": 15658,
+          "response_sha256": "45c34a3f6285ad6074e8fb53f73361be35f70c05873145076e24e17936a23a3d"
+        },
+        {
+          "ordinal": 5,
+          "role": "Reviewer",
+          "http": 200,
+          "ms": 6689,
+          "tokens": 10748,
+          "response_sha256": "9015af5242295dc51cde4b8cfa6ea32017cc0cc702d58bf61c143294d75d4bc8"
+        }
+      ]
+    },
+    {
+      "release": "v4-20261218",
+      "run_id": "535951c3c02e460f",
+      "turn": 2,
+      "attempt": 2,
+      "status": "failed",
+      "failure": "Stopped",
+      "reason": "Model budget reached",
+      "repairs": [
+        {
+          "stage": "visual",
+          "error": "Use a bounded counter loop on line 128"
+        }
+      ],
+      "elapsed_s": 284.845,
+      "requests": [
+        {
+          "ordinal": 6,
+          "role": "Planner",
+          "http": 200,
+          "ms": 31386,
+          "tokens": 5984,
+          "response_sha256": "6cc8926a5d80f6740738a27fea675c7bdb1b31fa07d2934dcc54f34961f9e563"
+        },
+        {
+          "ordinal": 7,
+          "role": "Analyst",
+          "http": 200,
+          "ms": 24619,
+          "tokens": 5322,
+          "response_sha256": "0bdb4b77932baf61c88732a318ced473ae99d7b2f9e9b218e3b23fa948bb8baf"
+        },
+        {
+          "ordinal": 8,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 123539,
+          "tokens": 11475,
+          "response_sha256": "8f5732ba54ad8c3bcbf8f54dfd1eedd7073203d9dc1f7054a4a95d80340462ec"
+        },
+        {
+          "ordinal": 9,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 93638,
+          "tokens": 14675,
+          "response_sha256": "cf09174318a555570fa1df16fb47d975611b9c057129ceb7d14dbb71c5e33526"
+        },
+        {
+          "ordinal": 10,
+          "role": "Reviewer",
+          "http": 200,
+          "ms": 8454,
+          "tokens": 10711,
+          "response_sha256": "679b0eee9c15b75c7cd72b76e013b46d45a1ca9d5d3fd0c04e2041c3f621650e"
+        }
+      ]
+    },
+    {
+      "release": "v4-20261218",
+      "run_id": "1d12cb1d98484190",
+      "turn": 2,
+      "attempt": 3,
+      "status": "rendered",
+      "failure": null,
+      "reason": null,
+      "repairs": [],
+      "elapsed_s": 143.046,
+      "requests": [
+        {
+          "ordinal": 11,
+          "role": "Planner",
+          "http": 200,
+          "ms": 26878,
+          "tokens": 5714,
+          "response_sha256": "689737206168cdb4d8fee75018630af10c60ec4732c598100aa214adc314c00f"
+        },
+        {
+          "ordinal": 12,
+          "role": "Analyst",
+          "http": 200,
+          "ms": 23296,
+          "tokens": 5276,
+          "response_sha256": "b69492a560e4dd2e4bb0af4dba807d92ea2edb0d2b11acab3c2c953dffb638df"
+        },
+        {
+          "ordinal": 13,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 84214,
+          "tokens": 9800,
+          "response_sha256": "8c4267ea98b43f139881586d03c3477c3746d328e6de745a9856ed4a56141377"
+        },
+        {
+          "ordinal": 14,
+          "role": "Reviewer",
+          "http": 200,
+          "ms": 6225,
+          "tokens": 10105,
+          "response_sha256": "518abd808f3a51955d1ad1fffdbc82abac769926d57b8eadf2e9718f9a617a3a"
+        }
+      ]
+    },
+    {
+      "release": "v4-20261218",
+      "run_id": "89380cabc69e47b3",
+      "turn": 3,
+      "attempt": 1,
+      "status": "failed",
+      "failure": "Stopped",
+      "reason": "Model budget reached",
+      "repairs": [
+        {
+          "stage": "plan",
+          "error": "Declare available library calls or constructors, or [] for native geometry"
+        },
+        {
+          "stage": "visual",
+          "error": "Design mismatch: d3.curveBundle was not called · Design mismatch: d3.curveBundle was not called · 390×844 main component 28.6% of SVG, need ≥30%. Fit it separately, pack small parts compactly · Design mismatch: d3.curveBundle was not called"
+        },
+        {
+          "stage": "visual",
+          "error": "请按所选设计修正姓名标签的优先顺序：先标注有跨群合作的作者，同档按介数降序、作者 ID 升序；当前代码先按跨群邻居的群体数降序，可能挤掉介数更高的作者。"
+        }
+      ],
+      "elapsed_s": 332.525,
+      "requests": [
+        {
+          "ordinal": 19,
+          "role": "Planner",
+          "http": 200,
+          "ms": 21760,
+          "tokens": 5302,
+          "response_sha256": "366d45fd392dee9903ddf1cbac772ad0797066669f0ba0f6979ee010469a8f80"
+        },
+        {
+          "ordinal": 20,
+          "role": "Planner",
+          "http": 200,
+          "ms": 23204,
+          "tokens": 6214,
+          "response_sha256": "7cb2ef3d11d049b86231987b482b07581b55a1266e3b88784750b0ed7bff98ef"
+        },
+        {
+          "ordinal": 21,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 85263,
+          "tokens": 13496,
+          "response_sha256": "b61df7c3766b57b9438d17925a0d34a6de53442b6ddb073d99b38a0591154586"
+        },
+        {
+          "ordinal": 22,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 93972,
+          "tokens": 10074,
+          "response_sha256": "5a1858949f1a1f65f26914019469623f2b2daaca2773a303d10df60f911d095a"
+        },
+        {
+          "ordinal": 23,
+          "role": "Reviewer",
+          "http": 200,
+          "ms": 6366,
+          "tokens": 8606,
+          "response_sha256": "3db2b31c90ea77d5495d04279cd3ff42ffc21acc73a16828cafffc5eb51fba93"
+        },
+        {
+          "ordinal": 24,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 93218,
+          "tokens": 10031,
+          "response_sha256": "88328c823430b5bf35c9b70413524fe204184022b302922e9fdf4c69d4e61f9b"
+        }
+      ]
+    },
+    {
+      "release": "v4-20261218",
+      "run_id": "fb3b258dd2b14c46",
+      "turn": 3,
+      "attempt": 2,
+      "status": "failed",
+      "failure": "ValueError",
+      "reason": "Verification failed. 390×844 main component 26.5% of SVG, need ≥30%. Fit it separately, pack small parts compactly",
+      "repairs": [
+        {
+          "stage": "visual",
+          "error": "Design mismatch: d3.curveBundle was not called · 900×560 main component 28.0% of SVG, need ≥30%. Fit it separately, pack small parts compactly · Design mismatch: d3.curveBundle was not called · 390×844 main component 26.5% of SVG, need ≥30%. Fit it separately, pack small parts compactly · Design mismatch: d3.curveBundle was not called"
+        },
+        {
+          "stage": "visual",
+          "error": "Design mismatch: d3.curveBundle was not called · Design mismatch: d3.curveBundle was not called · Design mismatch: d3.curveBundle was not called"
+        },
+        {
+          "stage": "visual",
+          "error": "390×844 main component 26.5% of SVG, need ≥30%. Fit it separately, pack small parts compactly"
+        }
+      ],
+      "elapsed_s": 327.146,
+      "requests": [
+        {
+          "ordinal": 32,
+          "role": "Planner",
+          "http": 200,
+          "ms": 19447,
+          "tokens": 5183,
+          "response_sha256": "1d3522b1ca0582ea53bc42affae14d995fa7e4f4e197d26470e65ad433f81d5b"
+        },
+        {
+          "ordinal": 33,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 88849,
+          "tokens": 13536,
+          "response_sha256": "c02dacbfeeceab91477fcb492b32ef8d20464b726b858aefc15fc24606734537"
+        },
+        {
+          "ordinal": 34,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 118339,
+          "tokens": 11185,
+          "response_sha256": "679638cb7118ce45c75a6475b667d2d2daff40629022742106bc3bcb1203a15b"
+        },
+        {
+          "ordinal": 35,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 89992,
+          "tokens": 9708,
+          "response_sha256": "2359e4d1bcbfcdf1d3432f763c1574406d485654b07c0ed587b18437e5ee9791"
+        }
+      ]
+    },
+    {
+      "release": "v4-20261218",
+      "run_id": "feb1afa5b033403f",
+      "turn": 3,
+      "attempt": 3,
+      "status": "rendered",
+      "failure": null,
+      "reason": null,
+      "repairs": [
+        {
+          "stage": "visual",
+          "error": "390×844 main component 298×320 / SVG 390×844 (28.9%, need ≥30%). Fit both dimensions after controls"
+        }
+      ],
+      "elapsed_s": 214.991,
+      "requests": [
+        {
+          "ordinal": 36,
+          "role": "Planner",
+          "http": 200,
+          "ms": 20841,
+          "tokens": 5318,
+          "response_sha256": "fe39fb6ffcc29b0e4d98611be217ab6e9be5b115608766c633c273446f047698"
+        },
+        {
+          "ordinal": 37,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 83269,
+          "tokens": 9778,
+          "response_sha256": "7f88f71cf5ee7eb2d0643b05c95ee7db22f9254ecf69fff932c54bf2f7ee973e"
+        },
+        {
+          "ordinal": 38,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 95198,
+          "tokens": 10347,
+          "response_sha256": "6589645917361106b09c6ee4e75c9ee3f15a3d71198b500f2d86feac1bc3a480"
+        },
+        {
+          "ordinal": 39,
+          "role": "Reviewer",
+          "http": 200,
+          "ms": 8796,
+          "tokens": 8763,
+          "response_sha256": "eb8dacdc2f4ea450513831edbec703b9a57d04410c0fb0154f846c4c530901d4"
+        }
+      ]
+    },
+    {
+      "release": "v4-20261218",
+      "run_id": "db28aaf7ad194834",
+      "turn": 4,
+      "attempt": 1,
+      "status": "failed",
+      "failure": "ValueError",
+      "reason": "Verification failed. not authorized",
+      "repairs": [
+        {
+          "stage": "sql",
+          "error": "not authorized"
+        },
+        {
+          "stage": "sql",
+          "error": "not authorized"
+        },
+        {
+          "stage": "sql",
+          "error": "not authorized"
+        }
+      ],
+      "elapsed_s": 94.83,
+      "requests": [
+        {
+          "ordinal": 15,
+          "role": "Planner",
+          "http": 200,
+          "ms": 29291,
+          "tokens": 4670,
+          "response_sha256": "e9e95ebbbbf02a323c521c372915fcec94f4218ce9b21d39756af3612387e2c1"
+        },
+        {
+          "ordinal": 16,
+          "role": "Analyst",
+          "http": 200,
+          "ms": 23470,
+          "tokens": 3995,
+          "response_sha256": "6c951294eb03465cf1616f5ec8b57d7f67737c67f20386c292f5781c62ef479d"
+        },
+        {
+          "ordinal": 17,
+          "role": "Analyst",
+          "http": 200,
+          "ms": 21412,
+          "tokens": 4575,
+          "response_sha256": "95a6c7389f8d84e816a7156977ce730ce260bc6ad3278fdc2a991f4b4ba8fd63"
+        },
+        {
+          "ordinal": 18,
+          "role": "Analyst",
+          "http": 200,
+          "ms": 20599,
+          "tokens": 4527,
+          "response_sha256": "c93b12235e810cfec7d45810e84d35834937104aac88494d4321f3e30c2a5103"
+        }
+      ]
+    },
+    {
+      "release": "v4-20261218",
+      "run_id": "120e5ae8ae3e445d",
+      "turn": 4,
+      "attempt": 2,
+      "status": "failed",
+      "failure": "Stopped",
+      "reason": "Model budget reached",
+      "repairs": [
+        {
+          "stage": "plan",
+          "error": "Invalid mark channel or field"
+        },
+        {
+          "stage": "visual",
+          "error": "Unsupported capability ownerDocument on line 153"
+        },
+        {
+          "stage": "visual",
+          "error": "Unsupported capability open on line 55"
+        }
+      ],
+      "elapsed_s": 317.448,
+      "requests": [
+        {
+          "ordinal": 25,
+          "role": "Planner",
+          "http": 200,
+          "ms": 27725,
+          "tokens": 4581,
+          "response_sha256": "64554364e1e3322cd68282bac893f7c925085e672e03e3d39f606550d2ccd92b"
+        },
+        {
+          "ordinal": 26,
+          "role": "Planner",
+          "http": 200,
+          "ms": 25908,
+          "tokens": 5289,
+          "response_sha256": "2ce7f293a3140c2668220f49ae4a72ada31917860c5631c332d46b4b0afe1064"
+        },
+        {
+          "ordinal": 27,
+          "role": "Analyst",
+          "http": 200,
+          "ms": 18658,
+          "tokens": 3929,
+          "response_sha256": "b372b763ed37d469944b017ddd7a47a7034afd2224eb1bf4b999cf4cb05556ef"
+        },
+        {
+          "ordinal": 28,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 78582,
+          "tokens": 8562,
+          "response_sha256": "7571c44b3f8d70a873d00142eef04819c854a0aad285de190eb48a9747a2618e"
+        },
+        {
+          "ordinal": 29,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 80935,
+          "tokens": 8740,
+          "response_sha256": "4324b9d9f65396ec22f541e28a89415739893bf2741a59b3cc34e44aaf2fb2a0"
+        },
+        {
+          "ordinal": 30,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 74706,
+          "tokens": 8372,
+          "response_sha256": "73e5394049b33e99c82e9a2793ae44aec2dd62bc67b067f77b54830c9075faa6"
+        },
+        {
+          "ordinal": 31,
+          "role": "Reviewer",
+          "http": 200,
+          "ms": 8216,
+          "tokens": 6805,
+          "response_sha256": "b6ce528b79439af9094b5697337c4a99b148488ef81231aa1aa61e017b2672d8"
+        }
+      ]
+    },
+    {
+      "release": "v4-20261218",
+      "run_id": "3d92340109b44910",
+      "turn": 4,
+      "attempt": 3,
+      "status": "rendered",
+      "failure": null,
+      "reason": null,
+      "repairs": [],
+      "elapsed_s": 131.411,
+      "requests": [
+        {
+          "ordinal": 40,
+          "role": "Planner",
+          "http": 200,
+          "ms": 26940,
+          "tokens": 4650,
+          "response_sha256": "6c7f4dc114ab68f74def0c4df2870f032870a4dead40ee49bbfe3ae4bc0fedf5"
+        },
+        {
+          "ordinal": 41,
+          "role": "Analyst",
+          "http": 200,
+          "ms": 17232,
+          "tokens": 3812,
+          "response_sha256": "d0f3d049b00f6919246695385fe6cee89698d968175a62765d316463790a2190"
+        },
+        {
+          "ordinal": 42,
+          "role": "Visualization",
+          "http": 200,
+          "ms": 78756,
+          "tokens": 8753,
+          "response_sha256": "2a59bc59c9c2d38f7b05bfc39c86cd0d4f66dcd18956bec4b33b0d17faeb8c42"
+        },
+        {
+          "ordinal": 43,
+          "role": "Reviewer",
+          "http": 200,
+          "ms": 6247,
+          "tokens": 6695,
+          "response_sha256": "7e949f931dbf29f33ef6a7ab69f14375ae8e1569db04dec11766fdbda446b59b"
+        }
+      ]
+    }
+  ]
+}
