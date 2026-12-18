@@ -252,10 +252,22 @@ class Run:
 
     def plan(self, context, cards, libraries):
         request = {**context, "reserved_source_names": TABLES, "mark_policy": mark_policy()}
+        editable = None
         for correction in range(2):
             proposal = None
             try:
-                proposal = self.ask("Planner", PLAN, request, tool=actions.PLAN)
+                if editable is None:
+                    proposal = self.ask("Planner", PLAN, request, tool=actions.PLAN)
+                else:
+                    draft, field, invalid = editable
+                    change = self.ask("Planner", PLAN, request, tool=actions.FIX_METADATA)
+                    if set(change) != {field}:
+                        raise ValueError("Only the requested metadata field can change")
+                    design = draft["design"]
+                    proposal = {**draft, "design": {**design, **change}}
+                    self.trace.append(dict(run_id=self.id, node="Patch", stage="plan", fields=["design."+field],
+                                           before=fingerprint({**design, field: invalid}),
+                                           after=fingerprint(proposal["design"])))
                 validate_plan(proposal)
                 if proposal["mode"] == "clarify":
                     raise Stopped(proposal["scope"])
@@ -270,7 +282,16 @@ class Run:
                 if correction:
                     raise
                 self._reject("plan", error, {})
-                request = {"fix": feedback} if proposal else {**request, "fix": feedback}
+                editable = actions.editable_metadata(error)
+                if editable:
+                    draft, field, invalid = editable
+                    # Rejected arguments never enter the tool transcript. Give the Planner
+                    # its task and the failed field, not the full catalog a second time.
+                    request = dict(error=feedback, edit_field=field, previous_value=dump(invalid)[:900],
+                                   question=self.question, goal=draft.get("goal"),
+                                   method=draft["design"]["selected"], marks=draft["design"]["marks"])
+                else:
+                    request = {"fix": feedback} if proposal else {**request, "fix": feedback}
 
     def _revise_design(self, plan, tables, lineage, cards, libraries):
         """After measuring a result, patch its design without changing what was counted."""

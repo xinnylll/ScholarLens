@@ -276,18 +276,68 @@ class WorkflowTests(unittest.TestCase):
             actions.PLAN.validate(raw)
         first = deepcopy(ANNUAL)
         first["design"]["interactions"] = {"select": "focus a row"}
+        fix = {"interactions": ["focus a row"]}
         with patch("engine.agents.query", wraps=query) as sql:
-            result, sent, _ = self.invoke([first, ANNUAL, ANALYSIS, CODE, REVIEW])
+            result, sent, _ = self.invoke([first, fix, ANALYSIS, CODE, REVIEW])
         sql.assert_called_once()
         self.assertEqual(result["repairs"], 1)
         correction = sent.call_args_list[1].kwargs["json"]
-        self.assertEqual(correction["tool_choice"]["function"]["name"], "declare_plan")
-        self.assertIn("design.interactions", json.loads(correction["messages"][-1]["content"])["fix"])
+        self.assertEqual(correction["tool_choice"]["function"]["name"], "patch_metadata")
+        request = json.loads(correction["messages"][-1]["content"])
+        self.assertIn("design.interactions", request["error"])
+        self.assertEqual(request["edit_field"], "interactions")
+        self.assertNotIn("catalog", request)
+        self.assertEqual(result["design"], {**ANNUAL["design"], **fix})
+        self.assertEqual(result["vis_ir"]["interactions"], fix["interactions"])
+        self.assertEqual([e["fields"] for e in result["trace"] if e["node"]=="Patch"], [["design.interactions"]])
+        self.assertNotIn("previous_value", json.dumps(result["trace"]))
         for field, invalid in (("task", "compare"), ("objectives", False), ("interactions", [45])):
             first = deepcopy(ANNUAL)
             first["design"][field] = invalid
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, "design." + field):
                 actions.PLAN.validate(json.dumps(first))
+
+    def test_original_malformed_plan_can_be_repaired_in_one_field(self):
+        from engine import actions
+        from tests.paired_score import PUBLIC
+        path = PUBLIC.with_name("paired-20261219-r2") / "internal/harness/responses.json"
+        raw = json.loads(path.read_bytes())[0]["arguments"]
+        try:
+            actions.PLAN.validate(raw)
+        except ValueError as error:
+            draft, field, previous = actions.editable_metadata(error)
+            self.assertNotIn("hover", str(error))
+        else:
+            self.fail("A malformed list was accepted")
+        self.assertEqual(field, "interactions")
+        saved = json.loads(raw)
+        self.assertEqual(saved["design"].pop(field), previous)
+        self.assertEqual(draft, saved)
+        draft["design"][field] = ["Inspect a row", "Focus a mark"]
+        validate_plan(actions.PLAN.validate(json.dumps(draft)))
+
+    def test_metadata_correction_is_generic_and_cannot_modify_the_plan(self):
+        first = deepcopy(ANNUAL)
+        first["design"]["objectives"] = [{"bad": "shape"}]
+        result, _, _ = self.invoke([first, {"objectives": ["focus"]}, ANALYSIS, CODE, REVIEW])
+        self.assertEqual(result["design"], {**ANNUAL["design"], "objectives": ["focus"]})
+        for bad in ({"task": {}}, {"objectives": ["ok"], "scope": "different"},
+                    {"objectives": ["ok"], "interactions": ["also"]}, {"objectives": None}):
+            with self.subTest(bad=bad), patch("engine.agents.query") as sql, patch(
+                "engine.agents.requests.post", side_effect=replies([first, bad])
+            ) as http:
+                with self.assertRaises(ValueError):
+                    Run("Inspect the sample").run()
+                self.assertEqual(http.call_count, 2)
+                sql.assert_not_called()
+
+    def test_multiple_invalid_fields_do_not_bypass_the_existing_plan_check(self):
+        first = deepcopy(ANNUAL)
+        first["design"].update(task=False, interactions={})
+        result, sent, _ = self.invoke([first, ANNUAL, ANALYSIS, CODE, REVIEW])
+        tool = sent.call_args_list[1].kwargs["json"]["tool_choice"]["function"]["name"]
+        self.assertEqual(tool, "declare_plan")
+        self.assertEqual(result["repairs"], 1)
 
     def test_measured_scale_returns_to_planner_without_recomputing(self):
         # Limit a real retrieved test card to five items. The query returns six.

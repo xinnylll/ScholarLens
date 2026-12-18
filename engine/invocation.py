@@ -8,6 +8,15 @@ from pydantic import BaseModel, ValidationError
 from .serialization import dump
 
 
+class ArgumentError(ValueError):
+    """Retain a rejected draft only for in-memory field repair, outside the transcript."""
+
+    def __init__(self, message, location, draft):
+        super().__init__(message)
+        self.location = location
+        self.draft = draft
+
+
 @dataclass(frozen=True)
 class Function:
     name: str
@@ -24,7 +33,7 @@ class Function:
             # Do not copy data, SQL, a provider body or Pydantic help URLs into the error.
             error = exc.errors(include_url=False, include_input=False)[0]
             location = ".".join(map(str, error["loc"])) or "arguments"
-            raise ValueError(f"{self.name}.{location}: {error['msg'][:180]}") from None
+            raise ArgumentError(f"{self.name}.{location}: {error['msg'][:180]}", error["loc"], raw) from None
         return value.model_dump(exclude_none=True, exclude_unset=True)
 
 
