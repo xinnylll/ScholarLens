@@ -1,0 +1,1 @@
+[{"ordinal":1,"role":"Planner","function":"declare_plan","arguments":"{\"mode\":\"clarify\",\"scope\":\"请确认：`papers.team_size` 是否等于原始署名列表的条目数，包含没有可解析作者 ID 的条目，且不按作者 ID 去重？如果不是，现有数据中哪个字段记录原始署名条目数？\"}"}]
