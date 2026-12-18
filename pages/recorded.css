@@ -193,7 +193,12 @@
 }
 
 /* The recording keeps its original type and proportions in an opaque frame. */
-.sessionHead .bar { height:64px }
+.sessionHead .bar { height:60px }
+.sessionHead nav .repoGlyph { display:none }
+@media (max-width:690px) {
+ .sessionHead nav .repoGlyph { display:block }
+ .sessionHead nav a[aria-label] span { display:none }
+}
 .sessionHead nav .sessionLanguage { color:var(--deep); font-size:14px; padding:9px 10px; font-weight:620 }
 .recordPage:lang(zh) { font-family:Source,"Microsoft YaHei","PingFang SC",system-ui,sans-serif }
 .recordPage:lang(zh) :is(h1,h2,h3) { letter-spacing:0; font-family:Manrope,"Microsoft YaHei","PingFang SC",system-ui,sans-serif }
@@ -231,7 +236,6 @@
 }
 @media(max-width:349px) {
  .turnLink .turnNumber { display:none }
- .sessionHead nav .openFiles .lucide { display:none }
  .viewBar .viewExports { flex-shrink:0 }
  .recordPage .viewBar button { font-size:12.5px; padding-inline:3px }
 }

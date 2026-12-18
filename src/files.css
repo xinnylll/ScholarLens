@@ -18,7 +18,12 @@
 .filePrimary {
   flex-shrink: 0;
 }
-.uploadButton,
+.uploadButton {
+  gap: 3px;
+  color: var(--deep);
+  font-weight: 620;
+  white-space: nowrap;
+}
 .filePrimary,
 .editFile {
   font-weight: 630;
@@ -28,9 +33,6 @@
   background: #eff9f7;
   justify-content: center;
   white-space: nowrap;
-}
-.uploadButton span {
-  margin-left: -4px;
 }
 .uploadButton:hover:enabled,
 .editFile:hover:enabled {
@@ -360,7 +362,6 @@
 @media (max-width: 650px) {
   .fileEnabled header { gap: 5px; padding-inline: 9px }
   .fileEnabled .source, .fileMode .scope, .uploadButton span { display: none }
-  .fileEnabled .hist { font-size: 0; gap: 0; padding: 9px }
   .uploadButton, .editFile { font-size: 14px; padding: 7px 9px }
   .fileMode .title h1 { font-size: 19px }
   .fileMode .mainbar { gap: 1px }

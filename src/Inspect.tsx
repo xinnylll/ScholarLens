@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Clipboard, Download, X, ExternalLink, Database, ArrowRight, History } from 'lucide-react'
+import { Clipboard, X, ExternalLink, ArrowRight } from 'lucide-react'
 import { entries, get, label, saveFile } from './types'
 import { EvidenceMetrics, Missing } from './Review'
 import { TableSample } from './LiveRun'
@@ -366,7 +366,6 @@ export function Inspect({
                   className={'version ' + (r.id === stud?.id ? 'current' : '')}
                   onClick={() => open(r.id)}
                 >
-                  <History size={17} />
                   <span>
                     {r.title}
                     <small>
@@ -377,7 +376,6 @@ export function Inspect({
                       <small>From {info.runs.find((b) => b.id === r.parent)?.title}</small>
                     )}
                   </span>
-                  <ArrowRight size={17} />
                 </button>
               ))}
             </>
@@ -433,7 +431,7 @@ export function Inspect({
                   saveFile(current + '.json', JSON.stringify(stud.tables[current], null, 2))
                 }
               >
-                <Download /> Save table
+                Save table
               </button>
             </>
           )}
@@ -455,7 +453,7 @@ export function Inspect({
               )}
               {!Object.keys(stud.queries).length && stud.parent && (
                 <button className="secondary" onClick={() => open(stud.parent!)}>
-                  <Database /> View source analysis <ArrowRight />
+                  View source analysis
                 </button>
               )}
               {Object.entries(stud.queries).map(([k, s]) => (

@@ -1,5 +1,5 @@
 import {useCallback, useContext, useEffect, useState} from 'react'
-import { ArrowRight, Braces, Check, Columns2, Download, FileSearch, MousePointerClick, RotateCw, Table2 } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { ReviewLanguage } from '../src/reviewLanguage'
 import type { Selection, Study } from '../src/types'
 import { count } from '../src/types'
@@ -51,7 +51,7 @@ function Inspection({doc}:{doc:Study}) {
       </li>)}</ol>
     </details>
     <details>
-      <summary><Braces /> {zh?'检查 SQL 与 JavaScript':'Inspect SQL and JavaScript'}</summary>
+      <summary>{zh?'检查 SQL 与 JavaScript':'Inspect SQL and JavaScript'}</summary>
       {Object.entries(doc.queries).map(([n,q])=><pre key={n}>{n}{'\n'}{q}</pre>)}
       {!!doc.operators?.length && <pre>{JSON.stringify(doc.operators,null,2)}</pre>}
       {Object.entries(doc.enrichments || {}).map(([n,q])=><pre key={n}>{n}{'\n'}{q}</pre>)}
@@ -101,41 +101,41 @@ export function Verified({index,bridge,route,home}:Props) {
   }
   return <article className="verifiedSession">
     <aside>
-      <span className="editionTag">{index.edition.split('-')[0]} · {active.model}</span>
       <h1>{tr('研究对话','Research conversation')}</h1>
-      <p>{tr('真实运行回放。可以点选和筛选，后续回答保留当时的选择。','Recorded live runs. Explore the figures freely. Follow-ups retain their original selections. The questions and charts are in Chinese.')}</p>
+      <span className="editionTag">{active.model} · {index.edition.split('-')[0]}</span>
+      <p>{tr('真实分析回放。可点选和筛选图表，追问沿用原始选区。','Explore the recorded figures. Follow-ups use the original selection. Questions and charts are in Chinese.')}</p>
       <ol>{index.turns.map(n=><li key={n.turn}>
-        <a href={'#v5-'+n.turn} data-turn={tr('问','Turn')} aria-label={n.question} aria-current={n.turn===active.turn?'step':undefined}>
+        <a href={'#v5-'+n.turn} data-turn={tr('第 '+n.turn+' 问','Turn '+n.turn)} aria-label={n.question} aria-current={n.turn===active.turn?'step':undefined}>
           <span>{String(n.turn).padStart(2,'0')}</span><span lang="zh">{n.question}</span>
         </a></li>)}</ol>
       <p className="verifyQuestion" lang="zh">{active.question}</p>
       <div className="verifiedLinks">
         <a href="#session">{tr('查看上一版与独立提问','Previous release and a holdout')}</a>
-        <a href={home+'#quickstart'} target="_blank" rel="noreferrer">{tr('本地运行并自由提问','Ask a new question locally')} <ArrowRight/></a>
+        <a href={home+'#quickstart'} target="_blank" rel="noreferrer">{tr('本地运行并自由提问','Ask a new question locally')}</a>
       </div>
     </aside>
     {failed?<p role="alert">{tr('无法验证记录。','This record failed verification.')}</p>
       :!doc?<p role="status">{tr('正在核对记录…','Verifying the record…')}</p>
       :<div className="verifiedBody">
         <div className="verifiedTitle">
-          <div><span><Check/> {doc.gate?.status==='soft_optimize'
-              ? tr('已核验，含优化建议','Verified with suggestions') : tr('已核验','Verified')} · {doc.calls} {tr('次模型调用','model calls')} · {doc.checks.views?.[0]?.visible ?? tr('未记录','Not recorded')} {tr('个可见图元','visible marks')}</span>
-            <h2 lang="zh">{doc.title}</h2></div>
-          {paired && <a className="compareLatest" href={'#v5-compare-'+paired.turn}><Columns2 />{tr('并排对照','Compare layouts')}</a>}
+          <div><h2 lang="zh">{doc.title}</h2>
+            <span>{doc.gate?.status==='soft_optimize'
+              ? tr('已核验，含优化建议','Verified with suggestions') : tr('已核验','Verified')} · {doc.calls} {tr('次模型调用','model calls')} · {doc.checks.views?.[0]?.visible ?? tr('未记录','Not recorded')} {tr('个可见图元','visible marks')}</span></div>
+          {paired && <a className="compareLatest" href={'#v5-compare-'+paired.turn}>{tr('并排对照','Compare layouts')}</a>}
         </div>
         <p className="verifiedCaption" lang="zh">{doc.caption}</p>
         <div className="verifiedPlot">
           <LinkedFigure key={revision} study={doc} selection={pick} select={select} url={file(stem+'.embed.html')} bridge={bridge}/>
           <nav aria-label={tr('图表工具','Figure tools')}>
-            <button onClick={()=>{select({});reset(revision+1)}}><RotateCw/>{tr('重置','Reset')}</button>
-            <button aria-pressed={panel==='rows'} onClick={()=>toggle('rows')}><Table2/>{tr('筛选数据','Filter rows')}{count(pick)?' ('+count(pick)+')':''}</button>
-            <button aria-pressed={panel==='inspect'} onClick={()=>toggle('inspect')}><FileSearch/>{tr('检验过程','Inspect')}</button>
+            <button onClick={()=>{select({});reset(revision+1)}}>{tr('重置','Reset')}</button>
+            <button aria-pressed={panel==='rows'} onClick={()=>toggle('rows')}>{tr('筛选数据','Filter rows')}{count(pick)?' ('+count(pick)+')':''}</button>
+            <button aria-pressed={panel==='inspect'} onClick={()=>toggle('inspect')}>{tr('检验过程','Inspect')}</button>
             {original && count(original)>0 && <button className="savedSelection" onClick={()=>{
               select({...original}); open('rows')
             }}>
-              <MousePointerClick/>{tr('高亮下一问用到的 '+count(original)+' 行','Show '+count(original)+' rows used next')}
+              {tr('高亮下一问用到的 '+count(original)+' 行','Show '+count(original)+' rows used next')}
             </button>}
-            <a href={file(stem+'.html')} download={'ScholarLens-v5-'+stem+'.html'}><Download/>{tr('离线图表','Offline figure')}</a>
+            <a href={file(stem+'.html')} download={'ScholarLens-v5-'+stem+'.html'}>{tr('离线图表','Offline figure')}</a>
           </nav>
         </div>
         {panel==='rows' && <LinkedRows tables={Object.fromEntries(Object.entries(doc.tables)
@@ -145,7 +145,7 @@ export function Verified({index,bridge,route,home}:Props) {
           <a href={file(stem+'.json')} download>{tr('运行记录','Run JSON')}</a>
           <a href={file(stem+'.audit.json')} download>{tr('数据核对','Audit JSON')}</a>
           <a href={evidence} target="_blank" rel="noreferrer">{tr('所有尝试与回执','Attempts and receipts')}</a>
-          {next && <a href={'#v5-'+next.turn}>{tr('下一问','Next turn')} <ArrowRight/></a>}
+          {next && <a href={'#v5-'+next.turn}>{tr('下一问','Next turn')} <ArrowRight aria-hidden/></a>}
         </div>
       </div>}
   </article>

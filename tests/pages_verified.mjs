@@ -47,6 +47,10 @@ await session(live, async(p,ctx,url)=>{
     assert.equal(digest(await res.body()),digest(readFileSync('docs/index.html')))
     await ready(annual)
     assert.match(await p.locator('.openFiles').innerText(),/无 key 离线演示/)
+    const navigation=p.locator('.verifiedSession aside')
+    assert.equal(await navigation.locator('[aria-current="step"]').getAttribute('href'),'#v5-1')
+    assert.equal(await navigation.locator('a[data-turn]').count(),3)
+    for(const control of ['重置','筛选数据','检验过程'])assert(await p.getByRole('button',{name:control,exact:true}).isVisible())
     await capture(p,dir,'first',1)
     const recorded=network.selection[first]
     await p.locator('.savedSelection').click()

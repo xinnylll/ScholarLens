@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { ArrowLeft, ArrowUpRight, Check, RotateCw, Rows3 } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { LinkedRows } from '../src/LinkedRows'
 import { Comparison, PaneSplit } from '../src/Review'
 import { ReviewLanguage } from '../src/reviewLanguage'
@@ -89,14 +89,14 @@ export function LinkedComparison({before,after,bridge,load,frameURL,turnURL='#tu
       <div>
         <a href={turnURL+after}><ArrowLeft/>{zh?'返回研究对话':'Back to conversation'}</a>
         <h1>{zh?'同一批数据，两种布局':'One dataset, two layouts'}</h1>
-        <p><Check/>{zh?'已核对全部数据和行序。点选任一图形或表格行，两侧会同步标出。':
+        <p>{zh?'已核对全部数据和行序。点选任一图形或表格行，两侧会同步标出。':
           'Every value and row position matches. Select a mark or a table row to locate it in both views.'}</p>
       </div>
       <div className="pairActions">
         <PaneSplit value={balance} change={setBalance} min={40}/>
         <button type="button" onClick={()=>document.querySelector('.linkedRows')?.scrollIntoView({block:'start'})}>
-          <Rows3/>{zh?'查看数据':'Rows'} {count(selection)>0 && ' · '+count(selection)}</button>
-        <button className="secondary" onClick={()=>{select({}); setBalance(50); restart(n=>n+1)}}><RotateCw/>{zh?'重置双图':'Reset both'}</button>
+          {zh?'查看数据':'Rows'} {count(selection)>0 && ' · '+count(selection)}</button>
+        <button className="secondary" onClick={()=>{select({}); setBalance(50); restart(n=>n+1)}}>{zh?'重置双图':'Reset both'}</button>
       </div>
     </div>
     <div className="linkedGrid" style={split}>

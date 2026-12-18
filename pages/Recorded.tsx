@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import {
   ArrowRight, ArrowUpRight, Braces, Check, ChevronRight, CircleAlert, Database,
-  Download, FileUp, Github, History, LayoutDashboard, Maximize2, MousePointer2, RotateCw,
+  Download, Github, History, LayoutDashboard, Maximize2, MousePointer2, RotateCw,
 } from 'lucide-react'
 import { ReviewLanguage } from '../src/reviewLanguage'
 import { Lens } from '../src/Lens'
@@ -371,8 +371,8 @@ export function Recorded({route,home}:{route:string;home:string}) {
         <button className="sessionLanguage" onClick={toggle} lang={english?'zh':'en'}>
           {t('中文','English')}
         </button>
-        <a href={home} aria-label={t('GitHub repository','GitHub 仓库')} rel="noreferrer" target="_blank"><Github/><span>GitHub</span></a>
-        <a className="secondary openFiles" href="#files"><FileUp/>{t('Offline file demo','无 key 离线演示')}</a>
+        <a href={home} aria-label={t('GitHub repository','GitHub 仓库')} rel="noreferrer" target="_blank"><Github className="repoGlyph" aria-hidden/><span>GitHub</span></a>
+        <a className="openFiles" href="#files">{t('Offline file demo','无 key 离线演示')}</a>
       </nav>
     </div></header>
     <main className="recordPage">

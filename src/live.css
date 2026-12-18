@@ -7,11 +7,9 @@
 .runSheet h3 { font-size:16px; margin-top:24px }
 button.inspectRun { padding:8px 0 }
 .runActions { display:flex; align-items:center; justify-content:space-between; margin-top:18px }
-.liveChoice svg { flex:none }
 .runSteps { padding:16px 0 }
 .runSteps h3 { font-size:16px; margin-bottom:12px }
 .runSteps p { display:flex; gap:9px; align-items:center; padding:7px 0; color:var(--slate); font-size:14px }
-.runSteps p svg { color:var(--deep); flex:none; width:16px }
 .runSteps small { margin-left:auto; white-space:nowrap; font-variant-numeric:tabular-nums }
 .sampleSet details { margin-top:10px; border:1px solid var(--rule); padding:6px 9px; border-radius:8px; min-width:0 }
 .sampleSet summary,.refine summary { cursor:pointer; color:var(--deep); font-size:14px; overflow-wrap:anywhere }

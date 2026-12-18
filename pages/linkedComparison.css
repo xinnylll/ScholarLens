@@ -6,7 +6,6 @@
 .linkedHeading>div>a { padding:4px 0; color:var(--deep) }
 .linkedHeading h1 { font-size:clamp(24px,2vw,33px); margin:7px 0 }
 .linkedHeading p { color:var(--slate); font-size:15.5px }
-.linkedHeading p svg { color:var(--teal) }
 .pairActions { gap:20px; flex:none }
 .linkedGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px }
 @media (min-width:1025px) {
@@ -14,9 +13,9 @@
  .pairActions .splitPanes { padding-right:0; font-size:14px }
 }
 @media (max-width:1024px) { .pairActions .splitPanes { display:none } }
-.linkedPlot { border:1px solid var(--rule); background:white; border-radius:12px; box-shadow:var(--shadow); min-width:0; overflow:hidden }
+.linkedPlot { border:1px solid var(--rule); background:white; border-radius:5px; min-width:0; overflow:hidden }
 .linkedPlot header { padding:8px 14px; border-bottom:1px solid var(--rule) }
-.linkedPlot header span { font-size:13px; color:var(--deep); background:var(--tint); padding:3px 8px; border-radius:6px; font-weight:630; flex:none }
+.linkedPlot header span { font-size:13px; color:var(--deep); padding-right:10px; border-right:1px solid var(--rule); font-weight:630; flex:none }
 .linkedPlot header h2 { font:630 16px/1.4 Source,system-ui,sans-serif; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
 .linkedPlot header a { margin-left:auto; padding:6px }
 .linkedSurface { height:clamp(500px,calc(100dvh - 390px),770px); padding:7px; position:relative }

@@ -1,12 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  Activity,
   ArrowUp,
-  ArrowUpRight,
-  BookOpen,
-  Braces,
-  Check,
   ChevronDown,
   ChevronRight,
   Columns2,
@@ -14,24 +9,13 @@ import {
   Download,
   Expand,
   History,
-  Link2,
   LoaderCircle,
   MessageSquareText,
   Minimize2,
-  MousePointer2,
-  Plus,
   RotateCcw,
-  Sparkles,
   Square,
-  Table2,
   Undo2,
   X,
-  FileCode2,
-  Layers,
-  FileUp,
-  SlidersHorizontal,
-  ChartNoAxesCombined,
-  Network,
 } from 'lucide-react'
 import { Inspect } from './Inspect'
 import { Figure } from './Figure'
@@ -324,22 +308,21 @@ function App() {
           <Lens />
           ScholarLens
         </div>
-        <button className="source" title={file?.name || 'Data source'}
+        <button className="source" aria-label={file?.name || 'OpenAlex / IEEE TVCG'} title={file?.name || 'Data source'}
           onClick={() => file ? setFilePanel('settings') : setDrawer('Data source')}>
-          <Database />
+          <Database className="sourceGlyph" aria-hidden />
           <span>{file ? file.name : <>OpenAlex <span className="quiet"> / </span> IEEE TVCG</>}</span>
           <ChevronDown />
         </button>
         <div className="spacer" />
-        <span className={'model ' + (!file && !info.config.live ? 'offline' : '')}>
-          <i />
+        <span className="model">
           {file ? 'Local analysis' : info.config.live ? info.config.model : info.files ? 'Article chat offline' : 'Live unavailable'}
         </span>
         {info.files && <button className="uploadButton" disabled={!!busy} onClick={() => uploadDialog()} aria-label="Upload data">
-          <FileUp /> Upload<span> data</span>
+          Upload<span> data</span>
         </button>}
         <button className="hist" aria-label="History" onClick={() => setDrawer('History')}>
-          <History /> History
+          <History className="compactGlyph" aria-hidden /> History
         </button>
         <button
           className="icon mobile"
@@ -355,7 +338,7 @@ function App() {
       <main>
         <section className="sidebar">
           <div className="sidehead">
-            <strong>{file ? 'File analysis' : 'Research chat'}</strong>
+            <strong>{file ? 'File analysis' : 'Analysis'}</strong>
             <button
               title={file ? 'Return to article collection' : 'Start a new analysis'}
               disabled={!!busy}
@@ -367,14 +350,14 @@ function App() {
                 setTimeout(() => input.current?.focus(), 100)
               }}
             >
-              {file ? <><BookOpen /> Articles</> : <><Plus /> New</>}
+              {file ? 'Articles' : 'New'}
             </button>
           </div>
           <div className="dialogue" key={v?.id}>
             {v && (
               <>
                 <div className="you">
-                  <div className="who">{file ? 'Local request' : v.mock ? 'Mock question' : v.example ? 'Recorded question' : 'You'}</div>
+                  <div className="who">{file ? 'Local request' : v.mock ? 'Mock question' : 'Question'}</div>
                   <div className={expanded || v.question.length <= 190 ? '' : 'short'}>
                     {v.question}
                   </div>
@@ -386,16 +369,11 @@ function App() {
                   )}
                 </div>
                 <div className="answer">
-                  <div className="assistant">
-                    <span className="spark">
-                      <Sparkles />
-                    </span>
-                    ScholarLens
-                  </div>
+                  <div className="who">Finding</div>
                   <p>{v.caption}</p>
                   <button className="trace" onClick={() => setDrawer('Activity')}>
-                    <Check /> {v.history.length} steps <b>·</b>{' '}
-                    {Math.round(v.history.at(-1)?.seconds || 0)}s <ChevronRight />
+                    Run details <span>{v.history.length} steps in {Math.round(v.history.at(-1)?.seconds || 0)}s</span>
+                    <ChevronRight aria-hidden />
                   </button>
                   {!busy && v.gate && <Suggestions gate={v.gate} edit={items=>{
                     const zh = /[\u4e00-\u9fff]/.test(v.question)
@@ -411,25 +389,17 @@ function App() {
             {!v && busy && <section aria-label="Run progress" className="runSteps">
               <h3>Run progress</h3>
               {steps.filter(s=>s.action!==last?.action).slice(-6).map((s,i)=>
-                <p key={i}><Check/>{s.action}<small>{s.seconds}s</small></p>)}
+                <p key={i}>{s.action}<small>{s.seconds}s</small></p>)}
             </section>}
             {!v && !busy && (
               <div className="hello">
-                <div className="spark">
-                  <Sparkles />
-                </div>
-                <h2>What would you like to explore?</h2>
-                <p>
-                  Ask a question about publications, people or institutions in this collection.
-                  Select marks on a figure to narrow your next question.
-                </p>
+                <p>Ask about papers, authors or institutions. Select a point in a figure to narrow your next question.</p>
               </div>
             )}
             {file && <FileOverview file={file} marks={n} edit={() => setFilePanel('settings')} rows={evidence} />}
             {!file && !busy && examples.length > 0 && (
               <section className="examples">
                 <div className="minihead">
-                  <BookOpen />
                   Recorded studies
                   {!!current.length && !!archive.length && (
                     <button className="switchStudies" onClick={()=>showEarlier(!earlier)}>
@@ -441,11 +411,11 @@ function App() {
                   <button
                     key={ex.id}
                     className={v?.id === ex.id ? 'example active' : 'example'}
+                    aria-current={v?.id === ex.id ? 'step' : undefined}
                     onClick={() => open(ex.id)}
                   >
                     <span>{i + 1}</span>
                     <span>{ex.title}</span>
-                    <ChevronRight />
                   </button>
                 ))}
               </section>
@@ -477,7 +447,6 @@ function App() {
             {n > 0 && (
               <div className="selected">
                 <button onClick={evidence}>
-                  <MousePointer2 />
                   <span>
                     {file ? selectedRows(file, sel).toLocaleString() + ' source rows' : n === 1 ? desc || 'One record' : n + ' records'}
                     <small>View evidence</small>
@@ -525,18 +494,18 @@ function App() {
                 </button>
               </div>
             </div>
-            <div className="sidenote">{file ? 'Check inferred fields and source rows before sharing.' : 'Verify AI results against the source data.'}</div>
+            {file && <div className="sidenote">Check inferred fields and source rows before sharing.</div>}
           </div>
         </section>
         <section className="workspace" onClick={() => menu && setMenu(false)}>
           <div className="toolbar mainbar">
-            {v && (
+            {prior && (
               <button
                 className="icon"
                 aria-label="Previous analysis"
                 title="Previous analysis"
-                disabled={!prior || !!busy}
-                onClick={() => open(prior?.id)}
+                disabled={!!busy}
+                onClick={() => open(prior.id)}
               >
                 <Undo2 />
               </button>
@@ -560,19 +529,21 @@ function App() {
             {v && (
               <>
                 {file && <button className="editFile" aria-label="Edit analysis" disabled={!!busy}
-                  onClick={() => setFilePanel('settings')}><SlidersHorizontal /> <span>Edit analysis</span></button>}
+                  onClick={() => setFilePanel('settings')}><span>Edit analysis</span></button>}
                 {compare && prior && <PaneSplit value={balance} change={setBalance}/>}
-                <button
-                  className={'icontext ' + (compare ? 'on' : '')}
-                  title="Compare with previous view"
-                  aria-label="Compare"
-                  aria-pressed={compare}
-                  disabled={!prior || !!busy}
-                  onClick={toggleCompare}
-                >
-                  <Columns2 />
-                  <span>Compare</span>
-                </button>
+                {prior && (
+                  <button
+                    className={'icontext ' + (compare ? 'on' : '')}
+                    title="Compare with previous view"
+                    aria-label="Compare"
+                    aria-pressed={compare}
+                    disabled={!!busy}
+                    onClick={toggleCompare}
+                  >
+                    <Columns2 className="compactGlyph" aria-hidden />
+                    <span>Compare</span>
+                  </button>
+                )}
                 <button
                   className="icon"
                   title="Reset view"
@@ -604,28 +575,24 @@ function App() {
                       setMenu(!menu)
                     }}
                   >
-                    <Download />
+                    <Download className="compactGlyph" aria-hidden />
                     <span>Export</span>
                     <ChevronDown />
                   </button>
                   {menu && (
                     <div className="pop">
                       <a href={'/api/frame/' + v.id} download>
-                        <FileCode2 />
                         Offline HTML
                       </a>
                       <button
                         onClick={() => saveFile('tables.json', JSON.stringify(v.tables, null, 2))}
                       >
-                        <Table2 />
                         Data tables
                       </button>
                       <button onClick={() => saveFile('render.js', v.code)}>
-                        <Braces />
                         {file ? 'Renderer code' : 'Generated code'}
                       </button>
                       <button onClick={() => saveFile('study.json', JSON.stringify(v, null, 2))}>
-                        <Layers />
                         Analysis record
                       </button>
                     </div>
@@ -642,14 +609,14 @@ function App() {
                   {Object.entries(v.tables)
                     .filter(([key]) => v.checks.byTable?.[key])
                     .map(([k, t]) => (
-                      <span key={k}>
-                        <b>{t.length.toLocaleString()}</b> {label(k)}
+                      <span key={k} title={k}>
+                        <b>{t.length.toLocaleString()}</b> {label(k.replace(/([a-z])([A-Z])/g, '$1 $2'))}
                       </span>
                     ))}
                   {file ? <>
                     <span><b>{file.facts.used.toLocaleString()}</b> of {file.facts.scope.toLocaleString()} source rows</span>
                     <button className="rowsLink" onClick={() => setFilePanel(file.facts.excluded > 0 ? 'excluded' : 'rows')}>
-                      {file.facts.excluded > 0 ? file.facts.excluded + ' excluded' : 'Source rows'} <ArrowUpRight />
+                      {file.facts.excluded > 0 ? file.facts.excluded + ' excluded' : 'Source rows'}
                     </button>
                   </> : <span>{v.model}</span>}
                 </div>
@@ -670,7 +637,6 @@ function App() {
                 <div className="pane" style={{ flexGrow: compare && prior ? 100-balance : 1 }}>
                   {compare && (
                     <div className="comparetitle">
-                      <Link2 />
                       {same
                         ? 'Same data · linked selection'
                         : links
@@ -691,13 +657,10 @@ function App() {
               <div className="footbar">
                 {n ? (
                   <button className="choice" onClick={evidence}>
-                    <MousePointer2 />
                     {file ? selectedRows(file, sel).toLocaleString() + ' rows · Inspect' : n + ' selected · View evidence'}
-                    <ArrowUpRight />
                   </button>
                 ) : (
                   <span className="hint">
-                    <MousePointer2 />
                     {file ? 'Click a mark or drag across a group' : 'Hover for details · Shift + click to select more'}
                   </span>
                 )}{' '}
@@ -705,16 +668,16 @@ function App() {
                 <div className="spacer" />
                 {!file && <button className="rowsToggle" aria-pressed={browse}
                   title="Filter and locate source rows in the chart" onClick={()=>setBrowse(!browse)}>
-                  <SlidersHorizontal /> Filter
+                  Filter
                 </button>}
                 <button onClick={() => setDrawer('Data')}>
-                  <Table2 /> Data
+                  Data
                 </button>
                 <button onClick={() => setDrawer('Code')}>
-                  <Braces /> Code
+                  Code
                 </button>
                 <button onClick={() => setDrawer('Activity')}>
-                  {busy ? <LoaderCircle className="spin" /> : <Activity />} Activity
+                  {busy && <LoaderCircle className="spin" />} Activity
                 </button>
               </div>
             </>
@@ -722,20 +685,18 @@ function App() {
             busy && !fileRun.current ?
               <LiveRun steps={steps} question={pending} inspect={()=>setDrawer('Activity')} cancel={stop} />
             : <div className="welcome">
-              <Lens />
-              <h1>Ask about the TVCG collection</h1>
-              <p>
-                {info.files && <>Upload a local table or explore the TVCG collection of </>}
-                {d.records.toLocaleString()} publications by {d.counts.authors.toLocaleString()}{' '}
-                authors, indexed by OpenAlex.
-              </p>
-              {info.files && <button className="filePrimary" onClick={() => uploadDialog()}>
-                <FileUp /> Offline demo · CSV, Excel or JSON
-              </button>}
-              <button className="secondary" onClick={() => setDrawer('Data source')}>
-                <Database />
-                Inspect dataset
-              </button>
+              <section className="collection">
+                <h1>IEEE TVCG publications</h1>
+                <p>OpenAlex indexes {d.records.toLocaleString()} papers by {d.counts.authors.toLocaleString()} authors in this collection.</p>
+                <table aria-label="Papers by publication year">
+                  <thead><tr>{d.years.map(([year]) => <th key={year} scope="col">{year}</th>)}</tr></thead>
+                  <tbody><tr>{d.years.map(([year, papers]) => <td key={year}>{papers.toLocaleString()}</td>)}</tr></tbody>
+                </table>
+                <div>
+                  <button className="secondary" onClick={() => setDrawer('Data source')}>Inspect dataset</button>
+                  {info.files && <button onClick={() => uploadDialog()}>Offline demo · CSV, Excel or JSON</button>}
+                </div>
+              </section>
             </div>
           )}
           {busy && (v || fileRun.current) && (

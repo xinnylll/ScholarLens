@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useReviewText } from './reviewLanguage'
-import { ChevronDown, SlidersHorizontal } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { bySize, comparability, format, metrics, sizeOf } from './metrics'
 import type { Checks, Metric, Viewport } from './metrics'
 import type { Study } from './types'
@@ -131,7 +131,7 @@ export function Comparison({ before, after, same, limit = 3 }: {
       <div className="metric-bar">
         <button type="button" aria-expanded={open} aria-controls="metric-breakdown"
           onClick={() => expand(!open)}>
-          <SlidersHorizontal aria-hidden /> {t('Metrics')} <ChevronDown aria-hidden />
+          {t('Metrics')} <ChevronDown aria-hidden />
         </button>
         {!sizes.length ? <Missing /> : reason ? (
           <span className="comparison-note">{t(reason)} · {t('no difference calculated')}</span>

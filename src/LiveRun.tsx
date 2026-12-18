@@ -1,4 +1,4 @@
-import { ArrowRight, CircleCheck, LoaderCircle, SlidersHorizontal } from 'lucide-react'
+import { LoaderCircle } from 'lucide-react'
 import type { Gate, Step } from './types'
 import { issueLabel } from './GateReport'
 import './live.css'
@@ -35,10 +35,10 @@ export function LiveRun({steps,question,inspect,cancel}:{steps:Step[],question:s
         <strong>{latest?.action ?? 'Opening the collection'}</strong>
         <span>{latest?.detail}</span>
       </div>
-      {design && <div className="liveChoice"><CircleCheck />{design.rationale}</div>}
+      {design && <div className="liveChoice">{design.rationale}</div>}
       {sample && <><h3>Query sample</h3><TableSample step={sample}/></>}
       <div className="runActions">
-        <button className="inspectRun" onClick={inspect}>Inspect this run <ArrowRight /></button>
+        <button className="inspectRun" onClick={inspect}>Inspect this run</button>
         <button className="secondary" onClick={cancel}>Cancel</button>
       </div>
     </div>
@@ -51,6 +51,6 @@ export function Suggestions({gate,edit}:{gate:Gate,edit:(details:string)=>void})
   return <details className="refine">
     <summary>{notes.length} optional {notes.length===1?'improvement':'improvements'}</summary>
     <ul>{notes.map(n=><li key={n}>{n}</li>)}</ul>
-    <button onClick={()=>edit(notes.join(', ').slice(0,700))}><SlidersHorizontal /> Draft a follow-up</button>
+    <button onClick={()=>edit(notes.join(', ').slice(0,700))}>Draft a follow-up</button>
   </details>
 }

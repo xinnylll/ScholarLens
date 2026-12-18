@@ -13,7 +13,7 @@ export function Figure({
   revision: number
 }) {
   const ref = useRef<HTMLIFrameElement>(null)
-  const [src, setSrc] = useState(''),
+  const [source, setSource] = useState<{token: string; html: string}>(),
     [error, setError] = useState(''),
     [ready, setReady] = useState(false)
   const token = useMemo(() => crypto.randomUUID(), [v.id, revision])
@@ -21,18 +21,30 @@ export function Figure({
     let active = true
     setReady(false)
     setError('')
-    setSrc('')
+    // Mount the sandbox first. A freshly inserted srcdoc can otherwise run at 0 × 0
+    // before the flex layout has assigned a viewport to this pane.
+    const frame = ref.current!
+    let waitForSize: ResizeObserver | undefined
     fetch('/api/frame/' + v.id + '?token=' + token)
       .then((r) => {
         if (!r.ok) throw Error()
         return r.text()
       })
-      .then((s) => {
-        if (active) setSrc(s)
+      .then((html) => {
+        if (!active) return
+        const attach = () => {
+          if (!active || !frame.clientWidth || !frame.clientHeight) return
+          waitForSize?.disconnect()
+          setSource({token, html})
+        }
+        waitForSize = new ResizeObserver(attach)
+        waitForSize.observe(frame)
+        attach()
       })
       .catch(() => active && setError('Figure could not load. Check the local server.'))
     return () => {
       active = false
+      waitForSize?.disconnect()
     }
   }, [token])
   useEffect(() => {
@@ -62,16 +74,15 @@ export function Figure({
   }, [token, selection, ready])
   return (
     <div className="surface">
-      {src && (
-        <iframe
-          ref={ref}
-          title={v.title}
-          sandbox="allow-scripts"
-          allow="camera 'none'; microphone 'none'; geolocation 'none'; usb 'none'"
-          referrerPolicy="no-referrer"
-          srcDoc={src}
-        />
-      )}
+      <iframe
+        key={token}
+        ref={ref}
+        title={v.title}
+        sandbox="allow-scripts"
+        allow="camera 'none'; microphone 'none'; geolocation 'none'; usb 'none'"
+        referrerPolicy="no-referrer"
+        srcDoc={source?.token === token ? source.html : undefined}
+      />
       {(!ready || error) && (
         <div className="loader">
           {error || (
