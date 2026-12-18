@@ -132,11 +132,13 @@ def error_kind(response):
     return "unclassified"
 
 
-class MeteredRun(Run):
-    def __init__(self, meter, turn, attempt, parent, selection):
-        if turn not in PARENTS and (parent is not None or selection):
-            raise Stopped("Independent question cannot use previous results")
-        super().__init__(QUESTIONS[turn-1], parent, selection)
+class MeteredRequest(Run):
+    """Shared receipt boundary. Each public protocol supplies its own frozen questions."""
+    allowed_roles = ROLES
+    prompt_version = PROMPT_VERSION
+
+    def __init__(self, meter, turn, attempt, question, parent=None, selection=None):
+        super().__init__(question, parent, selection)
         self.meter, self.turn, self.attempt = meter, turn, attempt
         self.outputs = []
         target = urlsplit(self.endpoint)
@@ -147,11 +149,11 @@ class MeteredRun(Run):
             raise Stopped("Set the authorized compatible endpoint and listed model explicitly")
 
     def send(self, role, payload):
-        if role not in ROLES:
+        if role not in self.allowed_roles:
             raise Stopped("Unknown role")
         path = self.meter.reserve(dict(turn=self.turn, attempt=self.attempt, run_id=self.id, role=role,
             transport="stream" if payload.get("stream") else "json",
-            requested_model=self.config["model"], sent_at=now(), prompt_version=PROMPT_VERSION,
+            requested_model=self.config["model"], sent_at=now(), prompt_version=self.prompt_version,
             prompt_sha256=digest(payload["messages"][0]["content"]),
             body_sha256=digest(dump(payload)), temperature=payload.get("temperature")))
         row = read(path)
@@ -205,6 +207,13 @@ class MeteredRun(Run):
             print("Response", row.get("http", row["status"]), row.get("returned_model") or "unreported",
                   "tokens", row.get("usage", {}).get("total_tokens", "unreported"),
                   row.get("finish_reason") or row.get("error_class") or "", flush=True)
+
+
+class MeteredRun(MeteredRequest):
+    def __init__(self, meter, turn, attempt, parent, selection):
+        if turn not in PARENTS and (parent is not None or selection):
+            raise Stopped("Independent question cannot use previous results")
+        super().__init__(meter, turn, attempt, QUESTIONS[turn-1], parent, selection)
 
 
 def revision():

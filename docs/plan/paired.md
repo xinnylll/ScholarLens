@@ -1,0 +1,18 @@
+# Six paired questions on the frozen OpenAlex subset
+
+The earlier live development study is complete at `90452e5`. These are new tasks. Freeze this protocol, the six prompts, the one-shot instruction, and reference code in Git before any evaluation call. Do not tune a question, the harness or a pass rule after observing replies. The point is to measure usability on these bounded tables, without making a general performance claim.
+
+## Inputs and order
+
+Both conditions get the same natural-language question including a requested table name, field names, number of categories and interaction requirements. All tasks use public tables in the checked snapshot. No access to a teacher's files, chat history, demo records or scoring answers. One model string `gpt-6.2-sol`, same endpoint, temperature 0.15, streaming transport and no seed. Odd-numbered tasks run direct first. Even-numbered tasks run harness first. Each task starts fresh and each condition has one attempt. Requests are serial. No infrastructure retries or replacement tasks.
+
+- **Direct** returns one JSON object containing ordinary SQLite and JavaScript. It sees a schema, sizes, a sample, host interface and restrictions. No agent tools, technique retrieval, SQL return, output examples or repair feedback. It declares marks and channels. The runner evaluates the SQL and program once. The interface supplies the requested table name and count already stated in the question.
+- **Harness** uses the ordinary application entry point, profile, planner, analyst, renderer, checks and reviewer. It sees intermediate results, can use up to three repairs, and uses the ordinary per-question resource limits. No special prompts are inserted. Both conditions have the same 4,500 completion token cap per rendering request. Total request and token budgets differ by design.
+
+## Locked tests
+
+Use the same read-only query engine, code validator, Chrome preflight and contract gate. Each question asks for one primary table `answer` with one row per category, only `bucket` and `value`, and one bound mark per row. No chart type is specified. Both arms must encode `value` through at least one measured visual channel. The scoring reference counts directly from the raw gzip file using Python collections, without generated SQL. Compare unordered (category, exact integer) pairs, preserving multiplicity. Years or bin boundaries may be numbers or canonical digit strings. Names and country codes are exact. A count must be a numeric integer, including a float with no fractional part.
+
+An end-to-end pass requires an actual result, all rows correct, pass or soft_optimize, and three complete preflights (900 × 560, 390 × 844, 1440 × 900). At each size require the intended and actual counts, all source rows bound, a checked encoding for the numeric value, tooltip, click and keyboard selection. A gateway error, time cap, clarification, missing artifact or any unmet condition is a failure. Count every leg in the denominator. Also report returned tables matching the reference, interaction checks, failures, elapsed wall time and reported token counts separately. A delivery without a table is not credited for correctness. Do not weight by appearance or rely on any model to score its own response.
+
+The score does not test arbitrary user requests or chart aesthetics. This experiment compares two complete ways to produce an interactive result. Different call counts, instructions, tool availability and the visibility of executed query results prevent a causal interpretation for any individual component. No human experiment, model ablation or long-session optimization is included.
