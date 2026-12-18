@@ -11,7 +11,7 @@ from engine.frame import frame, offline
 from engine.vis.dependencies import available
 from engine.vis.profile import DataProfiler
 from engine.vis.retrieval import retrieve
-from tests.test_workflow import reply
+from tests.tool_replies import replies
 
 OUT = STATE / "scale"
 CASES = {
@@ -67,7 +67,7 @@ def responses(key):
 def study(key):
     with patch("engine.agents.configuration", return_value=(
         dict(provider="mock", model="mock-population", live=True), "mock", "http://127.0.0.1/"
-    )), patch("engine.agents.requests.post", side_effect=[reply(a) for a in responses(key)]) as mock:
+    )), patch("engine.agents.requests.post", side_effect=replies(responses(key))) as mock:
         doc = Run(CASES[key]).run()
     assert mock.call_count == 4
     assert doc["projection"] == key and doc["vis_ir"]["renderer"] == "webgl"

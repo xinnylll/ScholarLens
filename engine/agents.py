@@ -4,6 +4,9 @@ import json, os, time, uuid, hashlib, subprocess, threading, re
 import requests
 from .data import ROOT, STATE, META, profile, query, query_policy, checked_rows, summarize, NOTES
 from .frame import frame, validate
+from . import actions
+from .gates import contract, evaluate
+from .repairs import Repairs, apply_patch
 from .chat import collect
 from .invocation import Dialogue, sensitive
 from .serialization import dump, fingerprint
@@ -28,7 +31,7 @@ def configuration():
     return dict(provider=provider, model=model, live=bool(key)), key, endpoint
 
 
-PROMPT_VERSION = "v4"
+PROMPT_VERSION = "v5"
 TEMPERATURE = 0.15
 
 
@@ -64,7 +67,22 @@ def repair_context(program, feedback):
             start = max(0, number-3)
             excerpt = [f"{i+1} {lines[i][:300]}" for i in range(start, min(len(lines), number+2))]
             return {"rejectedExcerpt": "\n".join(excerpt)}
-    return {"lastCodeOmitted": "Long program. Rebuild from the contract and the measured problem."}
+    return {"lastCodeOmitted": "Long program. Use the indicated locations in the active revision."}
+
+
+def review_checks(checks):
+    """The reviewer needs observed facts, not the entire browser instrumentation trace."""
+    summary = {k: checks[k] for k in ("marks", "visible", "byTable", "invalid", "select", "tooltip") if k in checks}
+    summary["views"] = []
+    for view in checks.get("views", []):
+        item = {k: view[k] for k in ("width", "height", "visible", "issues", "select", "tooltip",
+                                    "keyboard_select", "bindings", "encodings") if k in view}
+        item["layout"] = {k: v for k, v in view.get("layout", {}).items() if isinstance(v, (int, float))}
+        if view.get("network"):
+            item["network"] = {k: v for k, v in view["network"].items()
+                               if v is None or isinstance(v, (int, float, str))}
+        summary["views"].append(item)
+    return summary
 
 
 class Stopped(Exception):
@@ -84,6 +102,7 @@ class Run:
         self.trace = []
         self.events = []
         self.dialogues = {}
+        self.repairs = Repairs()
         self.calls = 0
         self.tokens = 0
         self.start = time.monotonic()
@@ -201,8 +220,9 @@ class Run:
     def plan(self, context, cards, libraries):
         request = {**context, "reserved_source_names": TABLES, "mark_policy": mark_policy()}
         for correction in range(2):
-            proposal = self.ask("Planner", PLAN, request)
+            proposal = None
             try:
+                proposal = self.ask("Planner", PLAN, request, tool=actions.PLAN)
                 validate_plan(proposal)
                 if proposal["mode"] == "clarify":
                     raise Stopped(proposal["scope"])
@@ -218,11 +238,78 @@ class Run:
                 return proposal, card, packages
             except ValueError as error:
                 feedback = str(error)[:450]
-                self.trace.append(dict(run_id=self.id, node="Repair", stage="plan", error=feedback))
                 if correction:
                     raise
-                self.event("Planner", "Repair requested", feedback, stage="plan")
-                request = {**request, "fix": feedback, "rejected_plan": proposal}
+                self._reject("plan", error, {})
+                request = {"fix": feedback} if proposal else {**request, "fix": feedback}
+
+    def _request_arguments(self, phase, initial, prior):
+        """Submit a new artifact once. Later calls can only patch that exact revision."""
+        sql = phase == "sql"
+        role, prompt = ("Analyst", ANALYST) if sql else ("Visualization", VIS)
+        if prior is None:
+            fn = actions.PREPARE if sql else actions.DRAW
+            feedback = self.repairs.previous
+            if feedback.get("stage") == phase:
+                initial = {**initial, "fix": feedback["repair"]}
+            return self.ask(role, prompt, initial, not sql, tool=fn)
+        fn = actions.FIX_DATA if sql else actions.FIX_DRAW
+        update = self.ask(role, prompt, self.repairs.previous, not sql, tool=fn)
+        changed, delta = apply_patch(prior, update, sql=sql)
+        self.trace.append(dict(run_id=self.id, node="Patch", stage=phase, **delta))
+        self.event(role, "Applied local edits", ", ".join(delta["fields"]), stage=phase, patch=delta)
+        return changed
+
+    def _reject(self, phase, error, arguments):
+        message = str(error)[:550]
+        if isinstance(error, VerificationError):
+            self.trace.append(dict(run_id=self.id, node="Verifier", checks=error.checks))
+            self.event("Verifier", "Checks require a repair", message, checks=error.checks)
+        current = arguments.get(phase) or {}
+        source = current.get("code", "")
+        if phase == "sql":
+            queries = current.get("queries", {})
+            source = "\n".join(f"{name}: {stmt}" for name, stmt in queries.items())
+        try:
+            info = self.repairs.next(phase, message, source)
+        except ValueError:
+            self.trace.append(dict(run_id=self.id, node="Stopped", stage=phase, error=message))
+            self.event("Verifier", "Stopped after checks", message, stage=phase)
+            raise
+        # Never persist rejected source fragments in activity or history.
+        # Only the responsible role receives its own excerpts in memory.
+        public = {**info, "locations": [{"line": loc["line"]} for loc in info.get("locations", [])]}
+        self.trace.append(dict(run_id=self.id, node="Repair", error=message, **public))
+        self.event("Verifier", "Repair requested", message, **public)
+
+    def _verify(self, artifact, tables, design, tree, network, reference):
+        intent = contract(design, artifact["expected"])
+        code = artifact["code"]
+        validate(code)
+        self.event("Visualization", "Compile and test figure", code.splitlines()[0].lstrip("/ ")[:220],
+                   contract=intent, code_hash=fingerprint(code))
+        checks = preflight(tables, code, design=design, tree=tree, network=network, reference=reference,
+                           observe=True)
+        gate = evaluate(intent, tables, checks)
+        self.trace.append(dict(run_id=self.id, node="Verifier", checks=checks, gate=gate, contract=intent))
+        self.event("Verifier", "Checked against " + design["selected"],
+                   f"{checks['visible']} visible marks · {checks['clipped']} clipped labels",
+                   checks=checks, gate=gate)
+        if gate["failures"]:
+            raise ValueError(" · ".join(e["at"] + ": " + e["detail"] for e in gate["failures"][:5]))
+        return checks, gate, intent
+
+    def _review(self, base, method, queries, tables, operators, measurements, code, diagnostics, gate):
+        # Only feed the evidence this role uses. Keep complete measurements in the result.
+        request = {
+            "request": self.question, "scope": base["plan"], "dictionary": base["dictionary"],
+            "method": method, "queries": queries, "tables": summarize(tables, 3),
+            "selected": base["selection"], "operators": operators, "measurements": measurements,
+            "code": code[:12700], "checks": review_checks(diagnostics), "status": gate["status"],
+        }
+        if self.repairs.previous.get("stage") == "review":
+            request["fix"] = self.repairs.previous["repair"]
+        return self.ask("Reviewer", REVIEW, request, tool=actions.DELIVER)
 
     def run(self):
         if not self.question:
@@ -280,129 +367,71 @@ class Run:
                 )
             self.trace.append(dict(run_id=self.id, node="Reuse", parent=prev["id"],
                                    fingerprint=prev["fingerprint"], measurements=measurements))
-        feedback = ""
-        old = ""
-        code = ""
-        review = {}
-        diagnostics = {}
-        for attempt in range(3):
-            stage = "sql" if tables is None else "visual"
+        current = {"sql": None, "visual": None}
+        stage = "visual" if reuse else "sql"
+        while True:
             try:
-                if tables is None:
-                    self.event(
-                        "Analyst",
-                        "Compose read-only SQL",
-                        "Inspect identifiers, scope and aggregation",
-                    )
-                    a = self.ask(
-                        "Analyst",
-                        ANALYST,
-                        {
-                            **base,
-                            "query_policy": query_policy(),
-                            "priorSQL": prev.get("queries"),
-                            "fix": feedback,
-                            "previousAttempt": queries,
-                            "previousOperators": operators,
-                        },
-                    )
+                if stage == "sql":
+                    self.event("Analyst", "Compose read-only SQL", "Inspect identifiers, scope and aggregation")
+                    request = {**base, "query_policy": query_policy(), "priorSQL": prev.get("queries")}
+                    a = self._request_arguments(stage, request, current[stage])
+                    current[stage] = a
                     projection = a.get("projection")
+                    method, operators = a["method"], a.get("operators", [])
                     queries = a.get("queries", {})
-                    method = a["method"]
-                    operators = a.get("operators", [])
-                    raw = query(queries, self.previous, self.selection, self.cancel.is_set,
-                                projection=projection)
+                    raw = query(queries, self.previous, self.selection, self.cancel.is_set, projection=projection)
                     if projection:
                         queries = RELATIONS[projection]["queries"]
                         self.trace.append(dict(run_id=self.id, node="Projection", name=projection,
-                                               roles=RELATIONS[projection]["graph"],
-                                               query_hash=fingerprint(queries),
+                                               roles=RELATIONS[projection]["graph"], query_hash=fingerprint(queries),
                                                counts={k: len(r) for k, r in raw.items()}))
                     analysis = execute(raw, operators, check=self.check, projection=projection)
-                    tables, lineage = analysis.tables, analysis.lineage
-                    measurements = analysis.trace
+                    tables, lineage, measurements = analysis.tables, analysis.lineage, analysis.trace
                     validate_inputs(plan, tables, lineage)
-                    self.event(
-                        "Analyst",
-                        "Query complete",
-                        method,
-                        rows={k: len(v) for k, v in tables.items()},
-                    )
+                    self.event("Analyst", "Query complete", method, rows={k: len(v) for k, v in tables.items()})
                     for item in measurements:
                         self.trace.append(dict(run_id=self.id, node="Operator", **item))
                         self.event("Analyst", item["op"], item["method"], measurement=item)
+                    # After a data correction recheck existing JS before requesting any additional changes.
+                    stage = "check" if current["visual"] else "visual"
                 network = RELATIONS[projection]["graph"] if projection else None
                 ir = compile_ir(plan, candidates, card, tables, operators, prev.get("id"), network)
-                stage = "visual"
-                self.event("Visualization", "Implement selected design", design["selected"])
-                data = {
-                    "request": self.question,
-                    "objective": plan,
-                    "renderer_policy": renderer_policy(),
-                    "vis_ir": ir,
-                    "technique": card,
-                    "libraries": {k: libraries[k] for k in packages},
-                    "method": method,
-                    "tables": {k: v["sample"] for k, v in summarize(tables, 5).items()},
-                    "counts": {k: len(v) for k, v in tables.items()},
-                    "priorDesign": prev.get("algorithm"),
-                    "measurements": measurements,
-                    "hierarchy": design.get("hierarchy"),
-                    "repair": (
-                        feedback
-                        if attempt < 2
-                        else feedback + " Rebuild within the same selected design and mark contract."
-                    ),
-                }
-                if old and attempt == 1:
-                    data.update(repair_context(old, feedback))
-                if reuse and not old:
-                    # Preserve short parent programs. A clipped source can omit the
-                    # interaction logic and conflict with a newly chosen design.
-                    if len(prev["code"]) <= 3800:
-                        data["priorCode"] = prev["code"]
-                    else:
-                        data["priorMarks"] = (prev.get("design") or {}).get("marks", [])
-                code = self.ask("Visualization", VIS, data, True)
-                if os.getenv("SL_TRACE"):
-                    (STATE / "latest.js").write_text(code, encoding="utf8")
-                validate(code)
-                self.event(
-                    "Visualization",
-                    "Compile and test figure",
-                    code.splitlines()[0].lstrip("/ ")[:220],
-                )
-                diagnostics = preflight(tables, code, design=design, tree=tree,
-                                        network=ir["data_abstraction"].get("network"),
-                                        reference=prev if reuse else None)
-                self.trace.append(dict(run_id=self.id, node="Verifier", checks=diagnostics))
-                self.event(
-                    "Verifier",
-                    "Checked against " + design["selected"],
-                    f"{diagnostics['visible']} visible marks · {diagnostics['clipped']} clipped labels",
-                    checks=diagnostics,
-                )
-                review = self.ask(
-                    "Reviewer",
-                    REVIEW,
-                    {
-                        "request": self.question,
-                        "scope": plan,
-                        "dictionary": base["dictionary"],
-                        "method": method,
-                        "queries": queries,
-                        "tables": summarize(tables, 3),
-                        "selected": base["selection"],
-                        "operators": operators,
-                        "measurements": measurements,
-                        "code": code[:12700],
-                        "checks": diagnostics,
-                    },
-                )
-                if review["decision"] != "pass":
-                    stage = review["decision"]
-                    raise ValueError(review["note"])
-                self.event("Reviewer", "Ready for inspection", review["note"])
+                if stage == "visual":
+                    self.event("Visualization", "Implement selected design", design["selected"])
+                    data = {
+                        "request": self.question, "objective": plan, "renderer_policy": renderer_policy(),
+                        "vis_ir": ir, "technique": card, "libraries": {k: libraries[k] for k in packages},
+                        "method": method, "tables": {k: v["sample"] for k, v in summarize(tables, 5).items()},
+                        "counts": {k: len(v) for k, v in tables.items()}, "priorDesign": prev.get("algorithm"),
+                        "measurements": measurements, "hierarchy": design.get("hierarchy"),
+                    }
+                    if reuse:
+                        if len(prev["code"]) <= 3800:
+                            data["priorCode"] = prev["code"]
+                        else:
+                            data["priorMarks"] = (prev.get("design") or {}).get("marks", [])
+                    current[stage] = self._request_arguments(stage, data, current[stage])
+                    stage = "check"
+                if stage == "check":
+                    stage = "visual"
+                    code = current["visual"]["code"]
+                    diagnostics, gate, intent = self._verify(
+                        current["visual"], tables, design, tree, ir["data_abstraction"].get("network"),
+                        prev if reuse else None)
+                    stage = "review"
+                review = self._review(base, method, queries, tables, operators, measurements, code, diagnostics, gate)
+                verdict = review["decision"]
+                if verdict in ("sql", "visual"):
+                    if not review.get("location"):
+                        raise ValueError("Identify the specific query, field or code line requiring correction")
+                    if verdict == "sql" and reuse:
+                        raise Stopped("Changing these verified rows requires a new query. " + review["note"])
+                    stage = verdict
+                    raise ValueError(review["location"] + ": " + review["note"])
+                if verdict == "suggest":
+                    gate["status"] = "soft_optimize"
+                    gate["suggestions"].append(dict(kind="review", at="figure", detail=review["note"]))
+                self.event("Reviewer", "Ready for inspection", review["note"], status=gate["status"])
                 return dict(
                     id=self.id,
                     design=design,
@@ -432,6 +461,7 @@ class Run:
                     algorithm=code.splitlines()[0].lstrip("/ ")[:250],
                     caption=review["caption"],
                     checks=diagnostics,
+                    contract=intent, gate=gate, repairs=self.repairs.used,
                     history=self.events,
                     calls=self.calls,
                     tokens=self.tokens,
@@ -451,28 +481,7 @@ class Run:
                 OverflowError,
                 __import__("sqlite3").Error,
             ) as error:
-                feedback = str(error)[:450]
-                if isinstance(error, VerificationError):
-                    self.trace.append(dict(run_id=self.id, node="Verifier", checks=error.checks))
-                    self.event("Verifier", "Checks require a repair", feedback, checks=error.checks)
-                self.trace.append(dict(run_id=self.id, node="Repair", stage=stage, error=feedback))
-                self.event(
-                    "Reviewer",
-                    "Repair requested" if attempt < 2 else "Stopped after checks",
-                    feedback,
-                    stage=stage,
-                )
-                if attempt == 2:
-                    raise ValueError("Verification failed. " + feedback)
-                if stage == "sql":
-                    if reuse:
-                        raise ValueError("Reusing the same rows prevents requery: " + feedback)
-                    tables = None
-                    old = ""
-                    reuse = False
-                else:
-                    old = code
-        raise ValueError("No verified result")
+                self._reject(stage, error, current)
 
 
 class VerificationError(RuntimeError):
@@ -495,7 +504,8 @@ def baseline_for(tables, reference, network):
     return dict(id=reference["id"], views=reference["checks"]["views"])
 
 
-def preflight(tables, code, *, design=None, tree=None, network=None, reference=None, local_program=False):
+def preflight(tables, code, *, design=None, tree=None, network=None, reference=None,
+              local_program=False, observe=False):
     import shutil
 
     doc = {"tables": tables, "code": code, "design": design, "hierarchy": tree, "network": network}
@@ -560,10 +570,14 @@ def preflight(tables, code, *, design=None, tree=None, network=None, reference=N
     if not out.stdout:
         raise Stopped("Preflight unavailable. Check Node, Chrome and npm install.")
     d = json.loads(out.stdout)
+    # In observation mode the Python gate classifies complete, measured reports.
+    # Browser launch and execution errors never produce a complete set of views.
+    if observe and d.get("views") and "error" in d:
+        d["legacy_warning"] = d.pop("error")
     if "error" in d:
         if "browserType.launch" in d["error"]:
             raise Stopped("Browser could not start. Install Chrome or set SL_BROWSER=msedge.")
         raise VerificationError(d)
-    if design and not d.get("design"):
+    if design and not d.get("design") and not (observe and d.get("views")):
         raise RuntimeError("Preflight did not verify the declared design")
     return d

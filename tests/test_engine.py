@@ -3,6 +3,7 @@ from unittest.mock import patch
 from engine.data import prepare, query, checked_rows
 from engine.agents import Run, Stopped
 from engine.frame import validate
+from tests.tool_replies import fake_browser
 
 
 def setUpModule():
@@ -81,12 +82,14 @@ class HarnessTests(unittest.TestCase):
         plan = simple_plan()
         err = {"queries": {"out": "SELECT absent_field FROM papers"}, "method": "test"}
         a = Run("unit")
-        with patch.object(a, "ask", side_effect=[plan, err, err, err]) as m, self.assertRaisesRegex(
+        with patch.object(a, "ask", side_effect=[plan, err, *(
+            dict(edits=[dict(table="out", find="absent_field", replace="absent_field_" + str(i))]) for i in range(3)
+        )]) as m, self.assertRaisesRegex(
             ValueError, "absent_field"
         ):
             a.run()
-        self.assertEqual(m.call_count, 4)
-        self.assertEqual(sum(e["action"] == "Repair requested" for e in a.events), 2)
+        self.assertEqual(m.call_count, 5)
+        self.assertEqual(sum(e["action"] == "Repair requested" for e in a.events), 3)
 
     def test_recovery_with_injected_failure(self):
         a = Run("unit")
@@ -96,11 +99,11 @@ class HarnessTests(unittest.TestCase):
             side_effect=[
                 simple_plan(),
                 dict(queries={"out": "SELECT absent_field FROM papers"}, method="test"),
-                dict(queries={"out": "SELECT count(*) n FROM papers"}, method="test"),
-                "function render(){}",
+                dict(edits=[dict(table="out", find="absent_field", replace="count(*) n")]),
+                dict(code="function render(){}", expected=[dict(table="out",fields=["n"],count=1)]),
                 dict(decision="pass", note="test", caption="test"),
             ],
-        ), patch("engine.agents.preflight", return_value={"visible": 1, "clipped": 0}):
+        ), patch("engine.agents.preflight", side_effect=fake_browser):
             d = a.run()
         self.assertTrue(any("absent_field" in h["detail"] for h in d["history"]))
         self.assertEqual(d["tables"]["out"][0]["n"], 2601)

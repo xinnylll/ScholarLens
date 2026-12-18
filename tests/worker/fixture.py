@@ -8,7 +8,8 @@ from unittest.mock import patch
 from engine.agents import Run
 from engine.data import STATE
 from engine.frame import vendor
-from tests.test_workflow import REVIEW, plan, reply
+from tests.test_workflow import REVIEW, plan
+from tests.tool_replies import replies
 from pathlib import Path
 
 OUT = STATE / "parity"
@@ -45,7 +46,7 @@ def run():
     with patch("engine.data.DB", db), patch("engine.agents.profile", return_value=fixture), patch(
         "engine.agents.configuration", return_value=(dict(provider="mock", model="unit", live=True),
                                                    "mock", "http://127.0.0.1/")
-    ), patch("engine.agents.requests.post", side_effect=[reply(r) for r in RESPONSES.values()]):
+    ), patch("engine.agents.requests.post", side_effect=replies(RESPONSES.values())):
         doc = Run(QUESTION).run()
     compare = {k: doc[k] for k in ("question", "queries", "tables", "calls")}
     compare["checks"] = {k: doc["checks"][k] for k in ("visible", "marks", "invalid", "byTable")}

@@ -14,7 +14,7 @@ from uuid import uuid4
 from engine.agents import Run, PROMPT_VERSION, dump
 from engine.data import STATE, META, prepare
 from engine.frame import frame, offline
-from tests.test_workflow import reply
+from tests.tool_replies import reply
 
 HERE = Path(__file__).parent
 QUESTIONS = json.loads((HERE / "intent-questions.json").read_text("utf8"))
@@ -175,7 +175,7 @@ def run_one(folder, i, parent, selection):
             inputs = json.loads(kwargs["json"]["messages"][-1]["content"])
             message["caption"] = measured_caption(inputs, parent)
             (folder / f"q{i+1}.mock.json").write_text(dump(responses), "utf8")
-        return reply(message, tokens=0)
+        return reply(message, kwargs['json'], tokens=0)
 
     with patch("engine.agents.configuration", return_value=(
         dict(provider="mock", model="scripted-intent", live=False), "local-fixture", "http://127.0.0.1/"

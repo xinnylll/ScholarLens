@@ -12,6 +12,7 @@ from .agents import Run, dump, configuration, preflight, fingerprint, Stopped
 from .frame import frame, offline
 from .compute import execute
 from .design import validate_inputs
+from .gates import evaluate
 from .vis.ir import compile_ir
 from .data import META
 from .files.reader import MAX_BYTES, FileError, require
@@ -110,12 +111,29 @@ def rerun(child, base, selection, stop, notify):
     if child.get("vis_ir"):
         ir = compile_ir(child, child["candidates"], child.get("card"), rows,
                         child.get("operators", []), base["id"])
-    checks = preflight(rows, child["code"], design=design,
+    # A linked rerun has new row counts. Rebase a declared 1:1 relation,
+    # never copy old measurements or infer a promise from the new rendering.
+    proof = {}
+    original = child.get("contract")
+    checks = preflight(rows, child["code"], design=design, observe=bool(original),
                        network=ir["data_abstraction"].get("network") if ir else None)
-    trace.append(dict(run_id=run_id, node="Verifier", checks=checks))
+    if original:
+        targets = []
+        for target in original["targets"]:
+            name = target["table"]
+            if target["count"] != len(child["tables"][name]) and len(rows[name]) != len(child["tables"][name]):
+                raise ValueError("The mark multiplicity changed. Request a new analysis.")
+            count = len(rows[name]) if target["count"] == len(child["tables"][name]) else target["count"]
+            targets.append(dict(target, count=count))
+        intent = dict(original, targets=targets, derived_from=child["id"])
+        gate = evaluate(intent, rows, checks)
+        if gate["failures"]:
+            raise ValueError("Linked check failed: " + gate["failures"][0]["detail"])
+        proof = dict(contract=intent, gate=gate, repairs=0)
+    trace.append(dict(run_id=run_id, node="Verifier", checks=checks, **proof))
     event("Verifier", "Recomputed with selected records", child["title"], checks=checks)
     return dict(
-        child,
+        {**child, **proof},
         id=run_id,
         created=int(time.time()),
         tables=rows,

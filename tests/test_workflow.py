@@ -4,7 +4,8 @@ import json
 import threading
 import unittest
 from copy import deepcopy
-from unittest.mock import Mock, patch
+from unittest.mock import patch
+from tests.tool_replies import replies, fake_browser
 
 from engine.agents import Run, Stopped, fingerprint
 from engine.data import prepare
@@ -51,15 +52,7 @@ CODE = "function render(){}"
 REVIEW = dict(decision="pass", note="Fixture", caption="Test only")
 
 
-def reply(content, tokens=32):
-    text = content if isinstance(content, str) else json.dumps(content)
-    return Mock(status_code=200, json=lambda: {
-        "choices": [{"message": {"content": text}}], "usage": {"total_tokens": tokens},
-    })
-
-
-def fake_browser(tables, code, *, design, tree=None, network=None, reference=None):
-    return {"visible": 1, "clipped": 0, "design": {"selected": design["selected"]}}
+PATCH = {"edits":[{"find":"render()", "replace":"render({})"}]}
 
 
 class WorkflowTests(unittest.TestCase):
@@ -71,7 +64,7 @@ class WorkflowTests(unittest.TestCase):
         self.addCleanup(config.stop)
 
     def invoke(self, steps, parent=None, selection=None):
-        answers = [reply(step) for step in steps]
+        answers = replies(steps)
         with patch("engine.agents.requests.post", side_effect=answers) as http, patch(
             "engine.agents.preflight", side_effect=fake_browser
         ) as browser:
@@ -98,12 +91,14 @@ class WorkflowTests(unittest.TestCase):
                                  "SELECT row_number() OVER (ORDER BY v) AS n, v FROM sample ORDER BY v"})
         self.assertEqual(rows["numbers"], [{"n":1,"v":2},{"n":2,"v":3}])
         rejected = dict(ANALYSIS, queries={"counts":recursive})
-        result, http, _ = self.invoke([ANNUAL, rejected, ANALYSIS, CODE, REVIEW])
-        attempts = [json.loads(c.kwargs["json"]["messages"][1]["content"]) for c in http.call_args_list]
+        result, http, _ = self.invoke([ANNUAL, rejected, {
+            "edits": [dict(table="counts", find=recursive, replace=ANALYSIS["queries"]["counts"])]
+        }, CODE, REVIEW])
+        attempts = [json.loads(c.kwargs["json"]["messages"][-1]["content"]) for c in http.call_args_list]
         self.assertEqual(attempts[1]["query_policy"]["functions"], sorted(SAFE_FUNCTIONS))
         self.assertIn("non-recursive", attempts[1]["query_policy"]["statements"])
-        self.assertIn("Recursive queries", attempts[2]["fix"])
-        self.assertNotIn("private_marker", attempts[2]["fix"])
+        self.assertIn("Recursive queries", attempts[2]["repair"])
+        self.assertNotIn("private_marker", attempts[2]["repair"])
         self.assertNotIn("private_marker", json.dumps(result))
         self.assertEqual(result["queries"], ANALYSIS["queries"])
 
@@ -160,6 +155,9 @@ class WorkflowTests(unittest.TestCase):
             "engine.agents.requests.post", side_effect=AssertionError("must stay offline")
         ):
             changed = rerun(b, a, {"counts": [2, 3, 4]}, threading.Event(), lambda _: None)
+        self.assertEqual(changed["gate"]["status"], "pass")
+        self.assertEqual(changed["contract"]["derived_from"], b["id"])
+        self.assertEqual(changed["contract"]["targets"][0]["count"], 3)
         self.assertEqual(changed["calls"], 0)
         self.assertEqual(changed["tokens"], 0)
         self.assertEqual([r["betweenness"] for r in changed["tables"]["points"]], [0, 1, 0])
@@ -174,33 +172,64 @@ class WorkflowTests(unittest.TestCase):
         fake = deepcopy(RELATIONAL)
         fake["operators"] = []
         fake["queries"]["points"] = "SELECT t AS id, 1 community, 0 betweenness FROM picked_counts"
-        result, _, _ = self.invoke([RELATIONS, fake, RELATIONAL, CODE, REVIEW], a, {"counts":[0,1,2]})
+        result, _, _ = self.invoke([RELATIONS, fake, {
+            "edits":[dict(table="points", find=fake["queries"]["points"], replace=RELATIONAL["queries"]["points"])],
+            "operators":GRAPH,
+        }, CODE, REVIEW], a, {"counts":[0,1,2]})
         errors = [e for e in result["trace"] if e["node"] == "Repair"]
         self.assertEqual(errors[0]["stage"], "sql")
         self.assertIn("Missing deterministic", errors[0]["error"])
         self.assertEqual(result["tables"]["points"][1]["betweenness"], 1)
 
     def test_repair_keeps_plan_and_does_not_recompute(self):
-        steps = [ANNUAL, ANALYSIS, CODE, CODE, REVIEW]
-        passed = fake_browser({}, CODE, design=ANNUAL["design"])
-        with patch("engine.agents.requests.post", side_effect=[reply(s) for s in steps]) as http, patch(
+        steps = [ANNUAL, ANALYSIS, CODE, PATCH, REVIEW]
+        passed = fake_browser({"counts":[{}]*6}, CODE, design=ANNUAL["design"])
+        with patch("engine.agents.requests.post", side_effect=replies(steps)) as http, patch(
             "engine.agents.preflight", side_effect=[RuntimeError("Design mismatch: missing rows"), passed]
         ):
             result = Run("Summarize change").run()
         self.assertEqual(len(result["measurements"]), 3)
-        fix = json.loads(http.call_args_list[3].kwargs["json"]["messages"][1]["content"])
+        transcript = http.call_args_list[3].kwargs["json"]["messages"]
+        fix = json.loads(transcript[-1]["content"])
         self.assertIn("missing rows", fix["repair"])
-        self.assertEqual(fix["objective"], ANNUAL)
+        self.assertEqual(json.loads(transcript[1]["content"])["objective"], ANNUAL)
+        self.assertEqual(transcript[-1]["role"],"tool")
+        self.assertEqual(result["code"],"function render({}){}")
+        self.assertEqual(result["repairs"],1)
+        self.assertEqual(result["gate"]["status"],"pass")
         self.assertEqual(result["calls"], 5)
+
+    def test_advisory_does_not_regenerate_or_silently_fix(self):
+        delivered, http, _ = self.invoke([ANNUAL, ANALYSIS, CODE, dict(REVIEW, decision="suggest", note="Label spacing")])
+        self.assertEqual(delivered["gate"]["status"], "soft_optimize")
+        self.assertEqual(delivered["gate"]["suggestions"][0]["detail"], "Label spacing")
+        self.assertEqual(delivered["repairs"], 0)
+        actions = [item.kwargs["json"]["tool_choice"]["function"]["name"] for item in http.call_args_list]
+        self.assertEqual(actions, ["declare_plan","execute_readonly","verify_render","review_result"])
+
+    def test_count_discrepancy_is_repaired_with_measured_evidence(self):
+        incorrect = [dict(table="counts", fields=["rate"], count=5)]
+        corrected = [dict(table="counts", fields=["rate"], count=6)]
+        result, http, browser = self.invoke([ANNUAL, ANALYSIS, dict(code=CODE,expected=incorrect),
+                                             dict(edits=[], expected=corrected), REVIEW])
+        self.assertEqual(result["repairs"], 1)
+        self.assertEqual(browser.call_count, 2)
+        self.assertEqual(result["code"], CODE)
+        review = http.call_args_list[3].kwargs["json"]
+        self.assertEqual(review["tool_choice"]["function"]["name"],"patch_render")
+        self.assertIn("Expected 5 visible marks, measured 6", review["messages"][-1]["content"])
+        self.assertEqual([e["gate"]["status"] for e in result["trace"] if e["node"] == "Verifier"],
+                         ["must_fix", "pass"])
 
     def test_planner_can_correct_an_invalid_output_name_before_sql(self):
         conflict = deepcopy(ANNUAL)
         conflict["design"]["marks"][0]["table"] = "authors"
         result, sent, _ = self.invoke([conflict, ANNUAL, ANALYSIS, CODE, REVIEW])
-        first, corrected, analyst = [json.loads(c.kwargs["json"]["messages"][1]["content"])
+        first, corrected, analyst = [json.loads(c.kwargs["json"]["messages"][-1]["content"])
                                      for c in sent.call_args_list[:3]]
         self.assertIn("authors", first["reserved_source_names"])
-        self.assertEqual(corrected["rejected_plan"], conflict)
+        previous = sent.call_args_list[1].kwargs["json"]["messages"][-2]
+        self.assertEqual(json.loads(previous["tool_calls"][0]["function"]["arguments"]), conflict)
         self.assertIn("output table name", corrected["fix"])
         self.assertEqual(analyst["plan"], ANNUAL)
         self.assertNotIn("rejected_plan", analyst)
@@ -210,11 +239,11 @@ class WorkflowTests(unittest.TestCase):
     def test_planner_repair_is_bounded_and_clarifications_do_not_retry(self):
         clarify = {"mode": "clarify", "scope": "Which dataset?"}
         with patch("engine.agents.query") as sql:
-            with patch("engine.agents.requests.post", side_effect=[reply({}), reply({})]) as post:
+            with patch("engine.agents.requests.post", side_effect=replies([{}, {}])) as post:
                 with self.assertRaises(ValueError):
                     Run("Ask").run()
                 self.assertEqual(post.call_count, 2)
-            with patch("engine.agents.requests.post", return_value=reply(clarify)) as post:
+            with patch("engine.agents.requests.post", side_effect=replies([clarify])) as post:
                 with self.assertRaisesRegex(Stopped, "Which dataset"):
                     Run("Ask").run()
                 post.assert_called_once()
@@ -238,5 +267,5 @@ class WorkflowTests(unittest.TestCase):
             with patch("engine.agents.requests.post") as post, self.assertRaises(Stopped):
                 job.run()
             post.assert_not_called()
-        with patch("engine.agents.requests.post", return_value=reply(ANNUAL, 46001)), self.assertRaises(Stopped):
+        with patch("engine.agents.requests.post", side_effect=replies([ANNUAL], 46001)), self.assertRaises(Stopped):
             Run("unit").run()

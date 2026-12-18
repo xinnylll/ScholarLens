@@ -6,7 +6,8 @@ from unittest.mock import patch
 from engine.agents import Run, VerificationError, baseline_for, fingerprint
 from engine.data import prepare
 from engine.design import validate_inputs, validate_plan
-from tests.test_workflow import ANALYSIS, ANNUAL, CODE, REVIEW, reply
+from tests.test_workflow import ANALYSIS, ANNUAL, CODE, REVIEW, PATCH
+from tests.tool_replies import replies, fake_browser
 
 
 class MetricContracts(unittest.TestCase):
@@ -88,12 +89,12 @@ class MetricContracts(unittest.TestCase):
 
     def test_measurements_survive_repair(self):
         failed = {"views": [{"width": 390, "issues": ["encoding"]}], "error": "390 binding error"}
-        ok = {"views": [{"width": 390, "issues": []}], "visible": 6, "clipped": 0}
+        ok = fake_browser({"counts":[{}]*6}, CODE, design=ANNUAL["design"])
         with patch("engine.agents.configuration", return_value=(
             dict(provider="mock", model="fixture", live=True), "mock", "http://127.0.0.1/"
-        )), patch("engine.agents.requests.post", side_effect=[
-            reply(x) for x in (ANNUAL, ANALYSIS, CODE, CODE, REVIEW)
-        ]), patch("engine.agents.preflight", side_effect=[VerificationError(failed), ok]):
+        )), patch("engine.agents.requests.post", side_effect=replies(
+            (ANNUAL, ANALYSIS, CODE, PATCH, REVIEW)
+        )), patch("engine.agents.preflight", side_effect=[VerificationError(failed), ok]):
             d = Run("Compare annual changes", cancel=threading.Event()).run()
         self.assertEqual([e["checks"] for e in d["trace"] if e["node"] == "Verifier"], [failed, ok])
         self.assertEqual(d["checks"], ok)

@@ -10,7 +10,8 @@ from engine.data import STATE, prepare
 from engine.frame import frame
 from engine.vis.dependencies import available
 from engine.vis.retrieval import catalog
-from tests.test_workflow import plan, reply, REVIEW
+from tests.test_workflow import plan, REVIEW
+from tests.tool_replies import replies
 from tests.worker.fixture import CODE
 
 OUT = STATE / "library-tests"
@@ -57,9 +58,9 @@ def new_card():
         with patch("engine.vis.retrieval.DIRECTORY", Path(directory)), patch(
             "engine.agents.configuration", return_value=(dict(provider="mock", model="fixture", live=True),
                                                         "mock", "http://127.0.0.1/")
-        ), patch("engine.agents.requests.post", side_effect=[
-            reply(s) for s in (idea, sql, CODE.replace("d.n*5", "d.n/40"), REVIEW)
-        ]) as requests:
+        ), patch("engine.agents.requests.post", side_effect=replies(
+            (idea, sql, CODE.replace("d.n*5", "d.n/40"), REVIEW)
+        )) as requests:
             doc = Run("Compare annual observations by year").run()
         assert doc["vis_ir"]["technique"]["id"] == card["id"]
         assert doc["checks"]["visible"] == len(doc["tables"]["counts"]) == 6
