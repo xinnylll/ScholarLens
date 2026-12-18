@@ -136,7 +136,13 @@ def measured_caption(inputs, parent):
     if "contrast" in tables:
         return contrast_caption(tables["contrast"]["sample"][0], tables["trend"]["sample"][0])
     counts = inputs["checks"]["byTable"]
-    groups = next(m["groups"] for m in inputs["measurements"] if m["op"] == "graph.louvain")
+    source = inputs.get("inherited_from_parent", inputs)
+    if source is not inputs:
+        proof = inputs["execution"]
+        assert proof["parent"] == parent["id"] and proof["identical_rows_and_order"]
+        assert proof["new_queries"] == proof["new_operators"] == 0
+        assert source["measurements"] == parent["measurements"]
+    groups = next(m["groups"] for m in source["measurements"] if m["op"] == "graph.louvain")
     caption = f"{counts['people']} 位作者，{counts['ties']} 对合作，{groups} 个社区。"
     if inputs["queries"]:
         return caption + "中介中心性描述网络位置，无法证明因果影响。"

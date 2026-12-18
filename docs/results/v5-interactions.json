@@ -1,0 +1,275 @@
+{
+  "edition": "v5-20261219",
+  "viewport": {
+    "width": 1100,
+    "height": 700
+  },
+  "threshold": 0.5,
+  "annual_details": 6,
+  "edge_details": 78,
+  "distinct_cross_group_edges": 28,
+  "groups": [
+    {
+      "group": 1,
+      "members": 9,
+      "other_groups": 4,
+      "cross_group_edges": 16,
+      "emphasized_before": [
+        0,
+        1,
+        16,
+        18,
+        24,
+        26,
+        30,
+        34,
+        39,
+        45,
+        46,
+        51,
+        57,
+        60,
+        61,
+        62,
+        63,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        77
+      ],
+      "emphasized_after": [
+        16,
+        18,
+        26,
+        30,
+        34,
+        39,
+        45,
+        51,
+        57,
+        60,
+        61,
+        62,
+        63,
+        69,
+        70,
+        77
+      ]
+    },
+    {
+      "group": 2,
+      "members": 3,
+      "other_groups": 3,
+      "cross_group_edges": 3,
+      "emphasized_before": [
+        2,
+        11,
+        12,
+        33,
+        34
+      ],
+      "emphasized_after": [
+        12,
+        33,
+        34
+      ]
+    },
+    {
+      "group": 3,
+      "members": 6,
+      "other_groups": 2,
+      "cross_group_edges": 3,
+      "emphasized_before": [
+        3,
+        4,
+        5,
+        19,
+        31,
+        41,
+        64,
+        75,
+        76,
+        77
+      ],
+      "emphasized_after": [
+        31,
+        64,
+        77
+      ]
+    },
+    {
+      "group": 5,
+      "members": 5,
+      "other_groups": 4,
+      "cross_group_edges": 14,
+      "emphasized_before": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        49,
+        53,
+        55,
+        63,
+        64,
+        70
+      ],
+      "emphasized_after": [
+        8,
+        9,
+        26,
+        27,
+        28,
+        30,
+        31,
+        33,
+        49,
+        53,
+        55,
+        63,
+        64,
+        70
+      ]
+    },
+    {
+      "group": 6,
+      "members": 7,
+      "other_groups": 4,
+      "cross_group_edges": 19,
+      "emphasized_before": [
+        8,
+        9,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        27,
+        28,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        43,
+        45,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        65,
+        69
+      ],
+      "emphasized_after": [
+        8,
+        9,
+        12,
+        16,
+        18,
+        27,
+        28,
+        39,
+        43,
+        45,
+        49,
+        51,
+        53,
+        55,
+        57,
+        60,
+        61,
+        62,
+        69
+      ]
+    },
+    {
+      "group": 7,
+      "members": 3,
+      "other_groups": 0,
+      "cross_group_edges": 0,
+      "emphasized_before": [
+        20,
+        21
+      ],
+      "emphasized_after": []
+    },
+    {
+      "group": 8,
+      "members": 2,
+      "other_groups": 0,
+      "cross_group_edges": 0,
+      "emphasized_before": [
+        22
+      ],
+      "emphasized_after": []
+    },
+    {
+      "group": 9,
+      "members": 2,
+      "other_groups": 0,
+      "cross_group_edges": 0,
+      "emphasized_before": [
+        23
+      ],
+      "emphasized_after": []
+    },
+    {
+      "group": 13,
+      "members": 2,
+      "other_groups": 0,
+      "cross_group_edges": 0,
+      "emphasized_before": [
+        42
+      ],
+      "emphasized_after": []
+    },
+    {
+      "group": 14,
+      "members": 2,
+      "other_groups": 1,
+      "cross_group_edges": 1,
+      "emphasized_before": [
+        43,
+        44
+      ],
+      "emphasized_after": [
+        43
+      ]
+    }
+  ],
+  "emphasis_events": {
+    "before": 106,
+    "after": 56
+  }
+}
