@@ -53,7 +53,47 @@
       "axis": {
         "discrete": true
       }
-    }
+    },
+    "selections": {
+      "value": "Period measure"
+    },
+    "variants": [
+      {
+        "id": "vis-discrete-series-points",
+        "name": "Observed dates",
+        "algorithm": "Show only measured dates as unconnected observations at their true spacing.",
+        "local": {
+          "accepts": "ordered",
+          "marks": [
+            {
+              "table": "observations",
+              "tag": "circle",
+              "channels": {
+                "x": "instant",
+                "y": "value"
+              }
+            }
+          ],
+          "primitives": [
+            "d3.scaleUtc",
+            "d3.scaleLinear"
+          ],
+          "x": {
+            "field": "instant",
+            "type": "utc",
+            "labels": "date"
+          },
+          "y": {
+            "field": "value",
+            "type": "linear"
+          },
+          "radius": 4,
+          "axis": {
+            "discrete": true
+          }
+        }
+      }
+    ]
   },
   "libraries": [
     {

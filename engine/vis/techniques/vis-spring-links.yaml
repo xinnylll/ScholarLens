@@ -56,6 +56,11 @@
         "padding": 4
       },
       "radius": 6
+    },
+    "selections": {
+      "betweenness": "Betweenness",
+      "degree": "Neighbors",
+      "strength": "Strength"
     }
   },
   "libraries": [

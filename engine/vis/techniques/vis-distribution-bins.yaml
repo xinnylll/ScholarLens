@@ -52,6 +52,9 @@
       "axis": {
         "magnitude": true
       }
+    },
+    "selections": {
+      "value": "Frequency"
     }
   },
   "libraries": [

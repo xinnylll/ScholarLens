@@ -24,6 +24,8 @@ The public page replays real `gpt-6.2-sol` results. It starts in Chinese to matc
 | [Verifier](scripts/preflight.mjs) and [Reviewer](engine/prompts/reviewer.v4.md) | Chrome checks marks, encodings, interactions and layout at three sizes. An undersized dominant component can trigger a new rendering. The Reviewer can request a repair. |
 | [Follow-up](engine/agents.py) | Selected row indices constrain new queries. A layout-only change reuses the prior tables. |
 
+The [file analysis service](service/worker.mjs) is a separate four-role workflow for explicitly authorized file questions. It uses typed calculations and constrained visual specifications with browser-side row inspection. The [service plan](docs/plan/sol-files.md) describes the disclosure and review boundaries.
+
 The [follow-up study](docs/revised-study.md) inherits Q1 unchanged from the [v3 study](docs/live-study.md). Q2, Q3 and the independent question use v4, recorded across several revisions. At 900 × 560, the main component in Q2 went from 6.1% to 58.9% of the SVG plot by [bounding-box area](docs/results/v4-geometry.json). Q3 shows nine names at this size. Its ring layout has fewer node–edge overlaps and more crossings.
 
 The article workflow keeps replay separate from fresh questions. The [pinned OpenAlex snapshot](data/snapshot.json) contains 2,601 TVCG articles from 2019–2024. [Evaluation](docs/evaluation.md) covers measurements, failed attempts and limits.

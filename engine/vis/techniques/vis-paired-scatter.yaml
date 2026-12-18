@@ -49,6 +49,10 @@
         "r": "n"
       },
       "radius": 4.5
+    },
+    "selections": {
+      "first": "First measure",
+      "second": "Second measure"
     }
   },
   "libraries": [

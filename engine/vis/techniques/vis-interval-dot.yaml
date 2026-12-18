@@ -59,6 +59,9 @@
         ]
       },
       "radius": 5
+    },
+    "selections": {
+      "rate": "Proportion"
     }
   },
   "libraries": [

@@ -308,3 +308,11 @@ Use a two-stage prepare and publish protocol. The page passes structured data to
 **Choice and reason.** Keep every exported program and question unchanged. Start the reader in Chinese with a switch to English, preserving the live frame, selected rows and URL fragment. Bind both sets of notes to the audited result digests. Tell readers which controls actually provide highlighting. Use the full phone width where needed. Compare the original and current figures with a separate, inspectable table of same-size Chrome measurements, including unfavorable changes. This comparison is separate from the in-session Q2 to Q3 comparison.
 
 **Rollback.** Restore the previous Pages entry and browser assets, build inputs and reader tests from `1b71b35`. Preserve both archives and ledgers.
+
+## A separate file service for the public workspace
+
+**Problem.** Visitors need the owner's model without distributing the provider credential, collecting their raw files or changing the previous review deployment. Embedding a key in static assets, granting a general chat proxy, and moving file parsing and storage to a new server were considered.
+
+**Choice and reason.** Keep the supported file readers, calculations, provenance and chart verifier in the tab. Use a separate Cloudflare Worker for the four narrowly defined file roles, with a server-side secret, explicit schema consent and no provider selection. The host authenticates the next step against the previous context with an ephemeral HMAC in D1. The user removed cumulative limits for this new service. Login backoff, expiring sessions, per-step replay prevention and a concurrency ceiling limit accidents. These are not spending limits. The old service is independent.
+
+**Rollback.** Restrict the new service to its owner and remove its model credential. Revert the file workspace and its generated assets to `6fbc889` to remove the online option. The previous recordings and the other service do not need any migration.

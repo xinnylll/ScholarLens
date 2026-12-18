@@ -1,5 +1,6 @@
 {
   "series": {
+    "periods": ["auto", "year", "month", "day"],
     "label": "Change over time",
     "priority": 80,
     "keywords": [

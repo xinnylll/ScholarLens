@@ -50,6 +50,9 @@
       },
       "shade": "value",
       "inscribe": "value"
+    },
+    "selections": {
+      "value": "Records"
     }
   },
   "libraries": [

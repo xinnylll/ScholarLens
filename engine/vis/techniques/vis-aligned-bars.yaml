@@ -51,7 +51,47 @@
       },
       "span": "x",
       "endValues": true
-    }
+    },
+    "selections": {
+      "value": "Displayed measure"
+    },
+    "variants": [
+      {
+        "id": "vis-aligned-bars-points",
+        "name": "Ranked dots",
+        "algorithm": "Use position on a common scale for comparing categories without filled lengths.",
+        "local": {
+          "accepts": "ranked",
+          "marks": [
+            {
+              "table": "observations",
+              "tag": "circle",
+              "channels": {
+                "x": "value",
+                "y": "position"
+              }
+            }
+          ],
+          "primitives": [
+            "d3.scaleBand",
+            "d3.scaleLinear"
+          ],
+          "x": {
+            "field": "value",
+            "type": "linear",
+            "zero": true,
+            "title": "y"
+          },
+          "y": {
+            "field": "position",
+            "type": "band",
+            "labels": "label",
+            "title": "x"
+          },
+          "radius": 5
+        }
+      }
+    ]
   },
   "libraries": [
     {

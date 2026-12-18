@@ -27,6 +27,9 @@ starts from the shared snapshot without a parent. Both audits run outside the ag
 The separate Pages file route runs a WebAssembly worker in place of the loopback server.
 It shares analysis.py, encoding.py, render.js and the source index. A browser-only
 binding and sample interaction check gates publication to that tab's FileStore.
+The separate service/worker.mjs handles the optional Planner, Analyst, Visualization
+and Reviewer calls over an approved file profile. Raw records remain in the tab.
+The file service is outside the article diagram and the old review deployment.
 """
 
 from base64 import b64encode

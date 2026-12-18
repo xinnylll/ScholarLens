@@ -1,5 +1,5 @@
 // Classic dedicated worker. Only the packaged CPython program supplies code.
-const assets = {"digest":"9869130541e5bb01c7146925a9ef6e071a9403e526c389779334128ab6ddb535","version":"0.29.3"};
+const assets = {"digest":"a8afa139eca1d3d31975f5b1d5c558db9bac7d7054a35aba0b79c234e087768a","version":"0.29.3"};
 const progress = message => self.postMessage({ progress: message });
 const hex = bytes => Array.from(new Uint8Array(bytes), n => n.toString(16).padStart(2, '0')).join('');
 
