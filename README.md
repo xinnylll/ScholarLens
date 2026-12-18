@@ -39,11 +39,11 @@ For **new questions**, [configure a provider on the server](docs/development.md#
 
 - The Planner can clarify, query or reuse. Profiling retrieves candidates from [33 technique cards](engine/vis/techniques/). The model chooses the method and libraries or proposes another design. Recordings and audit answers stay out of prompts.
 - Each role calls a named function with JSON Schema through the existing [Chat Completions client](engine/chat.py). Results follow stable instructions. Large tables stay on disk. Context gets identifiers, headers and samples. Follow-ups can query `prev_` and `picked_` tables.
-- The [gate](engine/gates.py) compares fields, visible marks and channels with runtime errors, coverage, nulls and browser measurements. It returns `pass`, `soft_optimize` or `must_fix`. Readability advice is optional. Safety, execution and data failures block delivery. Up to three localized repairs share run limits of nine requests, 360 seconds and 46,000 tokens checked after replies.
+- The [gate](engine/gates.py) compares fields, visible marks and channels with runtime errors, coverage, nulls and browser measurements. It returns `pass`, `soft_optimize` or `must_fix`. Readability advice is optional. Safety, execution and data failures block delivery. A single metadata error can return to the Planner for a field correction. A missing verified library may be added only with Planner approval. Up to three repairs share run limits of nine requests, 360 seconds and 46,000 tokens checked after replies.
 
 ## Evidence and limits
 
-The [v5 ledger](runs/v5-20261219/) records three deliveries and two failures across three revisions using 168hours’ `gpt-6.2-sol`. The 20 requests reported 157,201 tokens. The [six-question evaluation](docs/evaluation.md#six-other-questions) first encountered 11 gateway errors and no complete pairs. On the full repeat, direct generation passed **5/6**, the harness **4/6**. Subsequent fixes did not change scores.
+The [v5 ledger](runs/v5-20261219/) records three deliveries and two failures across three revisions using 168hours’ `gpt-6.2-sol`. The 20 requests reported 157,201 tokens. The [first six-question batch](docs/evaluation.md#six-other-questions) had 11 gateway errors and no complete pairs. The [second batch](runs/paired-20261219-r2/) scored **5/6 direct, 4/6 harness**. After changes to Planner corrections and library selection, [both passed 5/6](runs/paired-20261219-r3/). The harness used 6.41 times the tokens. The two recovered tasks needed no retries. The later data dictionary clarification has only been tested offline.
 
 | Median seconds per delivered turn | Profile | Plan | Prepare | Compute | Generate view | Verify | Deliver | Wall |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|

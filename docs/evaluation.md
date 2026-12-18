@@ -33,16 +33,28 @@ This supports a narrower claim about isolating links between communities. The re
 
 ### Six other questions
 
-The [protocol](plan/paired.md) fixes the [questions](../tests/paired.json) and [scoring code](../tests/paired_score.py) before collection. Both arms return SQL and executable visualizations for the same six bounded count tables using one model. Exact agreement with independent counts, verified bindings, a quantitative channel, tooltip, pointer and keyboard selection at three sizes are required. Each direct trial has one response. The harness gets intermediate results and a larger total budget. There are no replacement answers.
+The [protocol](plan/paired.md) fixes the [questions](../tests/paired.json) and [scoring code](../tests/paired_score.py) before collection. Both conditions ask the same model for SQL and interactive figures on six bounded count tables. Exact agreement with independent counts, verified bindings, a quantitative channel, tooltip, pointer and keyboard selection at three sizes are required. Each direct trial has one response. The harness gets intermediate results and a larger total budget. There are no replacement answers.
 
 | Batch | Direct | Harness | Requests | Reported tokens | Requests missing usage |
 |---|---:|---:|---:|---:|---:|
 | [First](../runs/paired-20261219/) | 1/6 | 0/6 | 12 | 2,228 | 11 |
 | [Full repeat](../runs/paired-20261219-r2/) | 5/6 | 4/6 | 30 | 129,955 | 0 |
+| [After handoff changes](../runs/paired-20261219-r3/) | 5/6 | 5/6 | 27 | 108,919 | 0 |
 
 The first batch had 11 HTTP 500 responses and no complete pairs. After an availability check, a [separately registered repeat](plan/paired-repeat.md) included all twelve trials. Direct generation passed one more task. The direct failure was a conservative JavaScript loop rejection. The harness failures were a planner field with the wrong type and code using an unavailable library. Neither failure has been reclassified. This small, single-corpus comparison cannot isolate the effect of agent coordination.
 
-Across the live study (20 requests), both batches (42) a [capability check](../runs/v5-20261219/probe/receipts/01.json) and a [recovery check](../runs/availability-20261219/h1/receipts/01.json), the client recorded 64 requests and 289,680 reported tokens. Eleven requests have unknown usage. Charges are unknown. Each receipt is a client observation.
+[Diagnostics](../tests/paired_diagnostics.py) re-execute the initial SQL independently of delivery. In the second batch all 12 queries matched the reference tables. The failed citation trial consumed three repair slots checking an unchanged malformed plan. The reference-length trial spent 22,563 tokens on three unsuccessful code patches. Supplying the missing dependency in an isolated test made its original five marks pass at three sizes. This component test leaves the failed trial in place.
+
+The [third batch](plan/paired-post-fix.md) at `5e16900` retained the same questions, direct request bodies, safety rules and scoring functions. All 27 requests returned HTTP 200. Four pairs passed in both conditions. Direct alone passed the single-byline question. The Planner asked whether a field counted all bylines, so the harness never issued SQL. The harness alone passed country participation. Direct used `CHAR()` outside the SQL allowlist. All ten delivered results had exact counts, verified encodings, row bindings and interactions. The two earlier harness failures now passed on the initial plan, with no corrective calls. New generations vary even for identical inputs. This experiment cannot attribute the change in pass rate to the new repair mechanisms.
+
+| Third batch | Requests | Reported tokens | Median seconds across all six trials |
+|---|---:|---:|---:|
+| Direct | 6 | 14,695 | 23.35 |
+| Harness | 21 | 94,224 | 62.49 |
+
+These six tasks specify the required fields, row counts and interaction behavior. They leave little open-ended task decomposition to test. The harness used 6.41 times as many reported tokens. With an observed tie, these trials provide no evidence of a pass-rate advantage.
+
+Across the live study (20 requests), three batches (69), a [capability check](../runs/v5-20261219/probe/receipts/01.json) and a [recovery check](../runs/availability-20261219/h1/receipts/01.json), the client recorded 91 requests and 398,599 reported tokens. Eleven requests have unknown usage. Charges are unknown. Each receipt is a client observation.
 
 ### Offline reproduction
 
@@ -55,11 +67,14 @@ python -m tests.render_diagnostics
 npm run test:verified
 python -m tests.paired_score --browser
 python -m tests.paired_score --repeat --browser
+python -m tests.paired_score --post-fix --browser
+python -m tests.paired_diagnostics
+python -m unittest tests.test_paired_archive tests.test_source_dictionary
 ```
 
-The first check uses the original compressed data, verifies manifest digests and recomputes the published results. The second injects the 11 accepted function replies only at the transport boundary. The current harness runs queries, operators, frame validation and Chrome again. The original timestamps and request receipts remain unchanged. The diagnostic regression localizes a retained failure, including its source line. The two scored replays check every returned program without regenerating answers. To check original prompt and engine bytes in a Git checkout with history, also run `python -m tests.recorded_sources runs/v5-20261219`.
+The first check uses the original compressed data, verifies manifest digests and recomputes the published results. The second injects the 11 accepted function replies only at the transport boundary. The current harness runs queries, operators, frame validation and Chrome again. The original timestamps and request receipts remain unchanged. The diagnostic regression localizes a retained failure, including its source line. The three scored replays check every returned program without regenerating answers. To check original prompt and engine bytes in a Git checkout with history, also run `python -m tests.recorded_sources runs/v5-20261219`.
 
-After both batches, revisions [52a896e](https://github.com/xinnylll/ScholarLens/commit/52a896e) and [91cac79](https://github.com/xinnylll/ScholarLens/commit/91cac79) tightened the plan schema, routed scale errors to the Planner and clarified renderer inputs and source locations. The archived calls predate these fixes. Offline regression tests do not predict how often a model will now recover.
+After the first two batches, revisions [52a896e](https://github.com/xinnylll/ScholarLens/commit/52a896e) and [91cac79](https://github.com/xinnylll/ScholarLens/commit/91cac79) tightened the plan schema, routed scale errors to the Planner and clarified renderer inputs and source locations. Before batch three, [318dfda](https://github.com/xinnylll/ScholarLens/commit/318dfda) added field-only corrections and [5e16900](https://github.com/xinnylll/ScholarLens/commit/5e16900) added a bounded dependency decision. The [shared data dictionary](plan/catalog-provenance.md) was clarified only **after** the third batch. Its offline tests check import semantics. There is no new model score for that dictionary.
 
 ## Follow-up and independent question, 18 December 2026
 
