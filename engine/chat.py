@@ -18,6 +18,7 @@ def collect(response, check):
     if response.status_code != 200 or "event-stream" not in response.headers.get("Content-Type", "").lower():
         return response
     parts = []
+    calls = {}
     info = {}
     finish = None
     size = 0
@@ -33,8 +34,10 @@ def collect(response, check):
             if data == b"[DONE]":
                 if not finish:
                     raise ValueError("Incomplete streamed completion")
-                return Completion({**info, "choices": [{"finish_reason": finish,
-                                   "message": {"content": "".join(parts)}}]})
+                message = {"content": "".join(parts)}
+                if calls:
+                    message["tool_calls"] = [calls[k] for k in sorted(calls)]
+                return Completion({**info, "choices": [{"finish_reason": finish, "message": message}]})
             if not data:
                 continue
             obj = json.loads(data)
@@ -46,7 +49,22 @@ def collect(response, check):
             for choice in obj.get("choices") or []:
                 if choice.get("index", 0) != 0:
                     continue
-                content = (choice.get("delta") or {}).get("content")
+                delta = choice.get("delta") or {}
+                for fragment in delta.get("tool_calls") or []:
+                    index = fragment.get("index", 0)
+                    if type(index) is not int or not 0 <= index < 16:
+                        raise ValueError("Invalid stream function index")
+                    call = calls.setdefault(index, {"function": {"name": "", "arguments": ""}})
+                    for key in ("id", "type"):
+                        if fragment.get(key):
+                            if key in call and call[key] != fragment[key]:
+                                raise ValueError("Conflicting streamed function identity")
+                            call[key] = fragment[key]
+                    fn = fragment.get("function") or {}
+                    for key in ("name", "arguments"):
+                        if fn.get(key):
+                            call["function"][key] += fn[key]
+                content = delta.get("content")
                 if isinstance(content, str):
                     parts.append(content)
                 finish = choice.get("finish_reason") or finish

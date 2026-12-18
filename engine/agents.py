@@ -5,6 +5,7 @@ import requests
 from .data import ROOT, STATE, META, profile, query, query_policy, checked_rows, summarize, NOTES
 from .frame import frame, validate
 from .chat import collect
+from .invocation import Dialogue, sensitive
 from .serialization import dump, fingerprint
 from .compute import catalog, execute, hierarchy
 from .design import mark_policy, validate_plan, validate_inputs
@@ -82,6 +83,7 @@ class Run:
         self.id = uuid.uuid4().hex[:16]
         self.trace = []
         self.events = []
+        self.dialogues = {}
         self.calls = 0
         self.tokens = 0
         self.start = time.monotonic()
@@ -122,7 +124,7 @@ class Run:
         except (ValueError, TypeError, AttributeError) as exc:
             raise Stopped("Invalid or incomplete provider stream") from exc
 
-    def ask(self, role, prompt, data, code=False):
+    def ask(self, role, prompt, data, code=False, *, tool=None):
         self.check()
         if not self.key:
             raise Stopped("Live unavailable. Configure a provider in the server environment.")
@@ -143,7 +145,12 @@ class Run:
             "max_tokens": min(4500 if code else 2100, 46000 - self.tokens),
             "temperature": TEMPERATURE,
         }
-        if not code:
+        if tool:
+            if role not in self.dialogues:
+                self.dialogues[role] = Dialogue(os.getenv("SL_TOOL_MODE", "functions"))
+            dialogue = self.dialogues[role]
+            payload.update(dialogue.request(payload["messages"][0]["content"], data, tool))
+        elif not code:
             payload["response_format"] = {"type": "json_object"}
         if self.config["provider"] == "dashscope":
             payload["enable_thinking"] = False
@@ -165,14 +172,25 @@ class Run:
         self.tokens += tokens
         if self.tokens > 46000:
             raise Stopped("Model budget reached")
-        raw = reply["choices"][0]["message"]["content"].strip()
-        self.trace.append(dict(
+        choice = reply["choices"][0]
+        if sensitive(dump(choice.get("message")), self.key):
+            raise Stopped("Sensitive model response blocked")
+        receipt = dict(
             run_id=self.id, node=role, prompt_version=PROMPT_VERSION,
             prompt_hash=fingerprint(prompt), model=self.config["model"],
             temperature=TEMPERATURE, seed=None, tokens=tokens, cost_usd=None,
             latency_ms=round((time.monotonic() - started) * 1000, 2),
-            input_hash=fingerprint(data), output_hash=fingerprint(raw),
-        ))
+            input_hash=fingerprint(data),
+        )
+        self.trace.append(receipt)
+        if tool:
+            receipt.update(function=tool.name, interface=dialogue.mode,
+                           messages_hash=fingerprint(payload["messages"]), accepted=False)
+            parsed, raw = dialogue.accept(payload["messages"], choice, tool)
+            receipt.update(output_hash=fingerprint(raw), accepted=True)
+            return parsed
+        raw = choice["message"]["content"].strip()
+        receipt["output_hash"] = fingerprint(raw)
         raw = re.sub(
             r"^" + "~~~" + r"[a-z]*\s*|\s*~~~$", "", raw.replace(chr(96) * 3, "~~~"), flags=re.I
         ).strip()

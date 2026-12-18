@@ -179,7 +179,14 @@ class MeteredRun(Run):
                 if isinstance(reply.get("choices"), list) and reply["choices"]:
                     choice = reply["choices"][0]
                     row["finish_reason"] = identifier(choice.get("finish_reason"))
-                    content = choice.get("message", {}).get("content")
+                    message = choice.get("message") or {}
+                    content = message.get("content")
+                    if message.get("tool_calls"):
+                        from engine.invocation import sensitive
+                        if sensitive(dump(message), self.key):
+                            raise Stopped("Sensitive response blocked")
+                        row["function"] = payload.get("tool_choice", {}).get("function", {}).get("name")
+                        content = message["tool_calls"][0].get("function", {}).get("arguments")
                     if isinstance(content, str):
                         if self.key in content or re.search(r"(?i)\bsk-[a-z0-9_-]{16,}|\bauthorization\s*:", content):
                             raise Stopped("Sensitive response blocked")
