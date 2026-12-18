@@ -6,6 +6,8 @@ The saved outputs are a small, deliberately inspected case study. These are func
 
 ## Project 1 · current release, 19 December 2026
 
+[Watch the narrated demo with English captions (4:40)](https://youtu.be/3oGM9F1-KDo) · [Figure 1 · System overview and recorded views](figures/ScholarLens-Figure-1.png)
+
 [Start at the first question](https://xinnylll.github.io/ScholarLens/#v5-1) · [Compare the two layouts](https://xinnylll.github.io/ScholarLens/#v5-compare-3) · [All five attempts](../runs/v5-20261219/) · [Independent checks](../tests/contract_audit.py)
 
 ### What the three live turns establish
@@ -220,7 +222,11 @@ This short hardware-specific trace does not predict performance on another brows
 
 The comparison uses matching snapshot IDs, ordered tables, fingerprints, viewport dimensions, metric versions and graph settings. It withholds deltas for different populations. The suite also intercepts four local responses to vary metric version, row order, geometry parameters and reference ID separately. It checks a synthetic repair event, the original chronological log, and “未记录” for missing data. Old recordings retain their original stored values. A preflight comparison describes the initial rendered states. Camera, slider and selection changes in the running app are outside that measurement.
 
-## Figure export
+## Figure 1 and earlier exports
+
+The submitted [Figure 1](figures/ScholarLens-Figure-1.png) is a Figma export. Panel (b) uses the [annual selection](../runs/v5-20261219/figures/q1-selection.png), [coauthorship network](../runs/v5-20261219/figures/q2.png) and [revision](../runs/v5-20261219/figures/q3.png) from the recorded study. Both network layouts use the same 50 authors, 78 ties and 19 communities. The export checks below apply to the earlier generated diagram.
+
+### Earlier generated diagram
 
 [Option A](figures/scholarlens-option-a.md) describes the local implementation. The linked replay is separate from a new agent turn. The drawing omits hosted infrastructure, future components and model performance claims.
 

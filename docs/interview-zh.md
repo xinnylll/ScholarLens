@@ -1,5 +1,7 @@
 # ScholarLens 中文演示与面试备忘
 
+[演示视频（4 分 40 秒，英文旁白与内嵌字幕）](https://youtu.be/3oGM9F1-KDo) · [图 1　系统架构与三次真实运行](figures/ScholarLens-Figure-1.png)
+
 [第一问](https://xinnylll.github.io/ScholarLens/#v5-1) · [第二问](https://xinnylll.github.io/ScholarLens/#v5-2) · [第三问](https://xinnylll.github.io/ScholarLens/#v5-3) · [并排对照](https://xinnylll.github.io/ScholarLens/#v5-compare-3) · [五次尝试与审计](../runs/v5-20261219/)
 
 ## 当前版本怎么演示
@@ -61,8 +63,8 @@ GitHub Pages 展示真实运行的交互回放。点选只改变本地显示，�
 
 **它还有哪些限制？** 只接入了这一份数据快照，题目换成其他数据库时要提供对应的数据适配。模型生成具有随机性，最多自动修两轮，有些请求仍会失败。现有年度选区按年份逐点选择。早期应用适合本地单用户演示，未做公网部署、任意不可信脚本执行的安全认证或真人可读性实验。已保存的演示可以重复操作，不能说成每次打开都重新生成。
 
-## 提交前
+## 早期版本存档
 
-请自己看一遍 [英文视频](ScholarLens-Demo.mp4) 和 [英文验证报告](evaluation.md)，确保能解释代码和局限。英文语音为 Windows Zira 合成。架构图可交 [PDF](architecture.pdf)，可编辑版是 [SVG](architecture.svg)。这些材料保留了早期版本的界面和技术说明。
+[早期视频](ScholarLens-Demo.mp4) 和[早期架构图](architecture.pdf)保留了当时的界面和技术说明。当前提交使用本页顶部的视频与图 1。运行结果和限制见[验证报告](evaluation.md)。
 
 </details>

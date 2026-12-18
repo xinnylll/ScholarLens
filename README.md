@@ -2,7 +2,13 @@
 
 **Ask a research question, inspect the rows behind a mark, then revise the figure on the same data.** A multi-agent web workbench for WHALES Lab Project 1.
 
-**[Explore the three real runs](https://xinnylll.github.io/ScholarLens/)** · **[Compare layouts](https://xinnylll.github.io/ScholarLens/#v5-compare-3)** · [Ask a new question locally](#quickstart) · [中文演示](docs/interview-zh.md) · [Run ledger](runs/v5-20261219/)
+**[Watch the demo · 4:40](https://youtu.be/3oGM9F1-KDo)** · **[Explore the three runs](https://xinnylll.github.io/ScholarLens/?lang=en#v5-1)** · [Compare layouts](https://xinnylll.github.io/ScholarLens/?lang=en#v5-compare-3) · [Figure 1](docs/figures/ScholarLens-Figure-1.png) · [Run locally](#quickstart) · [中文演示](docs/interview-zh.md)
+
+[![Four agents plan, compute, render and verify an analysis. Selecting 2022–2024 leads to a coauthorship network and an edge-bundled view of the same ties.](docs/figures/ScholarLens-Figure-1.png)](docs/figures/ScholarLens-Figure-1.png)
+
+**Figure 1.** The user selects 2022–2024 in the annual collaboration chart and asks for a coauthorship network. A follow-up changes the layout while keeping all 50 authors and 78 ties. [Inspect the recorded runs and audits](runs/v5-20261219/).
+
+## How it works
 
 The local app runs the agents. GitHub Pages replays their interactive results without model calls. The separate [CSV, Excel and JSON explorer](https://xinnylll.github.io/ScholarLens/#files) is a rule-based **无 key 离线演示**. Files stay in the tab.
 
