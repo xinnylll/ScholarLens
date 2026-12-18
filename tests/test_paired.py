@@ -29,6 +29,26 @@ class PairedTests(TestCase):
         prepare()
         cls.reference = references()
 
+    def test_one_ledger_per_batch_and_dry_run_never_dispatches(self):
+        import argparse
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+        from scripts import paired
+        parser = argparse.ArgumentParser()
+        paired.add_batch_options(parser)
+        batches = [parser.parse_args(flags).batch for flags in ([], ["--repeat"], ["--post-fix"])]
+        self.assertEqual(batches, [paired.HOME, paired.REPEAT, paired.POST_FIX])
+        self.assertEqual(len(set(batches)), 3)
+        self.assertEqual(batches[-1].name, "paired-20261219-r3")
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+            parser.parse_args(["--repeat", "--post-fix"])
+        with patch("sys.argv", ["paired", "--post-fix"]), patch.object(paired, "dispatch") as run, \
+                redirect_stdout(StringIO()) as out:
+            paired.main()
+        run.assert_not_called()
+        self.assertIn(batches[-1].name, out.getvalue())
+        self.assertEqual(len(out.getvalue().splitlines()), 13)
+
     def test_six_distinct_pairs_in_alternating_order(self):
         legs = list(protocol())
         self.assertEqual(len(legs), 12)

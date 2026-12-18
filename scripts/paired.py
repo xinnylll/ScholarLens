@@ -17,6 +17,7 @@ DIRECT = ROOT/"tests/direct.v1.md"
 EDITION = "paired-20261219"
 HOME = STATE/"paired"/EDITION
 REPEAT = HOME.with_name(EDITION+"-r2")
+POST_FIX = HOME.with_name(EDITION+"-r3")
 MODEL = "gpt-6.2-sol"
 
 
@@ -121,12 +122,23 @@ def dispatch(home, *, pause_on_error):
     return True
 
 
+def add_batch_options(parser):
+    """Keep collection and offline auditing on the same immutable batch identities."""
+    group = parser.add_mutually_exclusive_group()
+    parser.set_defaults(batch=HOME)
+    group.add_argument("--repeat", dest="batch", action="store_const", const=REPEAT,
+                       help="Second batch after the upstream incident")
+    group.add_argument("--post-fix", dest="batch", action="store_const", const=POST_FIX,
+                       help="Third batch after role handoff repairs")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execute", action="store_true", help="One charged run per new trial")
-    parser.add_argument("--repeat",action="store_true",help="Independent second batch after the upstream incident")
+    add_batch_options(parser)
     args = parser.parse_args()
     if not args.execute:
+        print("Preview only", args.batch.name)
         for i, case, question, mode in protocol():
             print(i, mode, case["id"], question.splitlines()[0])
         return
@@ -135,7 +147,7 @@ def main():
             or not os.getenv("OPENAI_API_KEY") or os.getenv("SL_ENDPOINT","").rstrip("/") != "https://www.168hours.top:20004/v1"):
         parser.error("Requires the explicitly authorized model and streaming endpoint")
     prepare()
-    if not dispatch(REPEAT if args.repeat else HOME, pause_on_error=args.repeat):
+    if not dispatch(args.batch, pause_on_error=args.batch != HOME):
         raise SystemExit(2)
 
 

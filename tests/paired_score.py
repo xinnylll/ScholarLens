@@ -8,7 +8,7 @@ from statistics import median
 
 from engine.data import META, ROOT
 from scripts.intent_live import digest, read
-from scripts.paired import DIRECT, EDITION, HOME, MODEL, REPEAT, TASKS, protocol
+from scripts.paired import DIRECT, EDITION, MODEL, TASKS, add_batch_options, protocol
 from scripts.release_contract import REDACT, encode
 from tests.function_audit import verify_functions
 from tests.intent_audit import DATA, check
@@ -226,9 +226,9 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--publish", action="store_true", help="Freeze a completed local study")
     cli.add_argument("--browser", action="store_true", help="Re-run the public SQL and isolated renderers")
-    cli.add_argument("--repeat", action="store_true", help="Check the independent repeat")
+    add_batch_options(cli)
     args = cli.parse_args()
-    source = REPEAT if args.repeat else HOME
+    source = args.batch
     target = PUBLIC.with_name(source.name)
     if args.publish:
         publish(source,target)
