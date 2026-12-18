@@ -51,7 +51,7 @@ await session(live, async(p,ctx,url)=>{
     assert.equal(await p.locator('.linkedSurface iframe').first().getAttribute('sandbox'),'allow-scripts')
     const [a,b]=await Promise.all([0,1].map(i=>plot(i).boundingBox()))
     assert(a.x+a.width<b.x && Math.abs(a.y-b.y)<1)
-    await capture(p,dir,'pair')
+    await capture(p,dir,'pair',2)
     await mark(0,table,selected).press('Enter')
     const row=p.locator('.linkedRows tr[aria-selected=true]')
     await row.waitFor()
@@ -61,7 +61,7 @@ await session(live, async(p,ctx,url)=>{
     assert.equal(await p.locator('.linkedRows tbody tr').count(),1)
     await button(p,'Locate row '+selected).click()
     for(const i of [0,1])await inner(i).locator('.sl-selected').first().waitFor({state:'attached'})
-    await capture(p,dir,'linked')
+    await capture(p,dir,'linked',2)
     await button(p,'Clear').click()
     await mark(1,specs[1].table,0).press('Enter')
     await row.waitFor()
@@ -85,25 +85,9 @@ await session(live, async(p,ctx,url)=>{
     await p.waitForFunction(initial=>[...document.querySelectorAll('.linkedSurface')].every(
       (el,i)=>Number(el.dataset.draw)>initial[i]), initial)
     await awaitBoth()
-    for(const i of [0,1]) {
-      const side=plot(i).locator('iframe')
-      await side.scrollIntoViewIfNeeded()
-      const pixels=await side.screenshot({animations:'disabled'})
-      const painted=await p.evaluate(async data=>{
-        const bytes=Uint8Array.from(atob(data),ch=>ch.charCodeAt(0))
-        const bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}))
-        const ctx=new OffscreenCanvas(bitmap.width,bitmap.height).getContext('2d')
-        ctx.drawImage(bitmap,0,0)
-        const rgba=ctx.getImageData(0,0,bitmap.width,bitmap.height).data
-        bitmap.close()
-        let ink=0
-        for(let j=0;j<rgba.length;j+=4)if(rgba[j]+rgba[j+1]+rgba[j+2]<500)ink++
-        return ink
-      },pixels.toString('base64'))
-      assert(painted>140,'Missing mobile figure '+i)
-    }
+    for (const i of [0,1]) await plot(i).locator('iframe').scrollIntoViewIfNeeded()
     await p.evaluate(()=>window.scrollTo(0,0))
-    await capture(p,dir,'mobile')
+    await capture(p,dir,'mobile',2)
     assert.deepEqual([errors,outgoing],[[],[]])
     if(!live){
       damaged=true

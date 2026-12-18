@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -32,11 +32,55 @@ export async function settled(p, previous) {
   await p.locator('.busy').waitFor({state:'detached'})
 }
 
-export async function capture(p, dir, name) {
+// Nested sandbox DOMs can be attached before Chrome composites their frames.
+// Check the central region of the actual saved PNG, outside headers and controls.
+async function painted(p, img) {
+  return p.evaluate(async encoded=>{
+    const bytes=Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0))
+    const bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}))
+    const ctx=new OffscreenCanvas(bitmap.width,bitmap.height).getContext('2d')
+    ctx.drawImage(bitmap,0,0)
+    bitmap.close()
+    return Array.from(document.querySelectorAll('.linkedSurface > iframe'),side=>{
+      const r=side.getBoundingClientRect()
+      const x=Math.round(r.left+scrollX), y=Math.round(r.top+scrollY)
+      const rgba=ctx.getImageData(x,y+r.height*.15,r.width,r.height*.7).data
+      let ink=0
+      for(let i=0;i<rgba.length;i+=4){
+        if(rgba[i+3]>100 && rgba[i]+rgba[i+1]+rgba[i+2]<530) ink++
+      }
+      return ink
+    })
+  },img.toString('base64'))
+}
+
+export async function capture(p, dir, name, linkedFrames=0) {
   await p.evaluate(()=>document.fonts.ready)
   const spill = await p.evaluate(()=>document.documentElement.scrollWidth - innerWidth)
   assert.ok(spill <= 1, name + ' horizontally overflowed by '+spill)
-  await p.screenshot({path:join(dir,name+'.png'),fullPage:true,animations:'disabled'})
+  const path=join(dir,name+'.png')
+  const options={fullPage:true,animations:'disabled',scale:'css'}
+  if(!linkedFrames) return p.screenshot({...options,path})
+  await p.waitForFunction(n=>{
+    const surfaces=document.querySelectorAll('.linkedSurface')
+    return surfaces.length===n && [...surfaces].every(
+      el=>Number(el.dataset.draw)>0 && !el.querySelector('[role=status],[role=alert]'))
+  },linkedFrames,{timeout:45000})
+  // A full-page screenshot omits a sandbox entirely outside the viewport.
+  // Keep both panels at least partly in view, including the stacked phone layout.
+  await p.locator(linkedFrames===2?'.linkedGrid':'.linkedSurface').evaluate(
+    el=>el.scrollIntoView({block:'center',behavior:'instant'}))
+  let ink=[]
+  for(let i=0;i<6;i++) {
+    const png=await p.screenshot(options)
+    ink=await painted(p,png)
+    if(ink.length===linkedFrames && ink.every(count=>count>140)) {
+      writeFileSync(path,png)
+      return
+    }
+    await p.waitForTimeout(200)
+  }
+  throw Error('Incomplete rendering in '+name+': '+JSON.stringify(ink))
 }
 
 export async function upload(p,file,sheet,question='') {
