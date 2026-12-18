@@ -3,7 +3,7 @@
 import json, os, time, uuid, hashlib, subprocess, threading, re
 import requests
 from .data import ROOT, STATE, META, profile, query, query_policy, checked_rows, summarize, NOTES
-from .frame import frame, validate
+from .frame import frame, validate, render_arguments, missing_aliases
 from . import actions, artifacts
 from .gates import contract, evaluate
 from .repairs import Repairs, apply_patch
@@ -506,6 +506,7 @@ class Run:
                     data = {
                         "request": self.question, "objective": plan, "renderer_policy": renderer_policy(),
                         "vis_ir": ir, "technique": card, "libraries": {k: libraries[k] for k in packages},
+                        "render_arguments": render_arguments(design),
                         "method": method, "tables": {k: v["sample"] for k, v in summarize(tables, 5).items()},
                         "table_ids": {k: a["id"] for k, a in self.artifacts.items()},
                         "columns": {k: a["columns"] for k, a in self.artifacts.items()},
@@ -690,6 +691,14 @@ def preflight(tables, code, *, design=None, tree=None, network=None, reference=N
     if "error" in d:
         if "browserType.launch" in d["error"]:
             raise Stopped("Browser could not start. Install Chrome or set SL_BROWSER=msedge.")
+        # Treat references as diagnostic hints only. A default value or an inner
+        # binding can legally shadow a host name in a successful program.
+        absent = missing_aliases(code, design)
+        if absent:
+            details = [key + " (" + ", ".join(f"line {n}" for n in lines) + ")"
+                       for key, lines in absent.items()]
+            d["missing_host_aliases"] = absent
+            d["error"] += ". Host does not supply " + ", ".join(details) + ". Use only render_arguments."
         raise VerificationError(d)
     if design and not d.get("design") and not (observe and d.get("views")):
         raise RuntimeError("Preflight did not verify the declared design")

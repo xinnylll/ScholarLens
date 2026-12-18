@@ -24,13 +24,39 @@ def validate(code):
            if k.upper() in {"PATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP"}}
     try:
         check = subprocess.run(
-            [shutil.which("node") or "node", "scripts/js-policy.mjs", "--check"],
+            [shutil.which("node") or "node", "scripts/js-policy.mjs", "--check", "--references"],
             input=code.encode(), capture_output=True, timeout=10, cwd=ROOT, env=env,
         )
     except (OSError, subprocess.TimeoutExpired) as e:
         raise ValueError("Renderer parser unavailable") from e
-    if check.returncode or check.stdout != b"OK":
+    if check.returncode:
         raise ValueError(check.stdout.decode(errors="replace")[:180] or "Renderer rejected")
+    try:
+        report = json.loads(check.stdout)
+        if report["status"] != "OK":
+            raise ValueError
+        return tuple((key, tuple(lines)) for key, lines in report["references"].items())
+    except (AttributeError, KeyError, TypeError, ValueError):
+        raise ValueError("Invalid renderer parser report") from None
+
+
+def missing_aliases(code, design):
+    """Explain a failed execution without blocking working renderers or loading other packages."""
+    supplied = {spec["alias"] for spec in required(design).values()}
+    return {key: lines for key, lines in validate(code) if key not in supplied}
+
+
+def uses_surface(design):
+    return (design.get("renderer") in ("canvas", "webgl")
+            or any(mark.get("tag") == "canvas" for mark in design.get("marks", ())))
+
+
+def render_arguments(design):
+    names = ["container", "tables", "width", "height", "mark", "pick", "hierarchy",
+             "nextFrame", "grammar", "relation"]
+    if uses_surface(design):
+        names.append("surface")
+    return names + [spec["alias"] for spec in required(design).values()]
 
 
 # Only preflight instruments the supplied library functions. Never wrap or
@@ -71,11 +97,10 @@ def frame(v, token="", *, probe=False):
     bundles = required(v.get("design"))
     aliases = [s["alias"] for s in bundles.values()]
     design = v.get("design") or {}
-    raster = (design.get("renderer") in ("canvas", "webgl")
-              or any(mark.get("tag") == "canvas" for mark in design.get("marks", ())))
+    raster = uses_surface(design)
     surface_host = ((ROOT / "engine/surface.js").read_text("utf8") if raster else
                     "const surfaces=new Set(),surfaceTargets=new WeakMap(),surface=undefined;")
-    return (
+    prefix = (
         """<!doctype html><html><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-"""
         + nonce
@@ -113,7 +138,10 @@ const token="""
         + (PROBE if probe else "")
         + """
 const send=(kind,payload)=>{if(window!==parent)parent.postMessage({token,kind,payload},'*')};
-window.onerror=(m)=>{send('error',String(m).slice(0,220));};
+"""
+        + ("window.onerror=(m,_,line)=>{send('error',String(m).slice(0,190)+programLocation(line));};"
+           if probe else "window.onerror=(m)=>{send('error',String(m).slice(0,220));};")
+        + """
 const chart=document.getElementById('chart'),tip=document.getElementById('tip');
 let chosen={},rows=new WeakMap(),cleanup,version=0,generation=0;
 if(required)Object.defineProperty(chart,'__slBound',{value:(el,key,i)=>{
@@ -205,12 +233,20 @@ draw();
 function wrapper(){
 "use strict";
 """
-        + code
-        + """
+    )
+    # srcdoc line numbers include the host and injected bundles. A hoisted
+    # function maps only synchronous errors inside the submitted program.
+    location = ""
+    if probe:
+        offset = prefix.count("\n")
+        length = code.replace("\r\n", "\n").replace("\r", "\n").count("\n") + 1
+        location = (f"function programLocation(line){{const n=line-{offset};"
+                    f"return n>0&&n<={length}?' on line '+n:''}}\n")
+    return (prefix + code + """
 return render;
 }
 function render(params){return wrapper()(params)}
-})();
+""" + location + """})();
 </script></body></html>"""
     )
 

@@ -119,6 +119,38 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("createElementNS", rules["allowed_document_methods"])
         self.assertNotIn("renderer_policy", reviewer)
 
+    def test_renderer_sees_only_injected_packages_and_receives_located_feedback(self):
+        from engine.agents import VerificationError
+        from engine.frame import missing_aliases, render_arguments
+        code = ("function render({d3: chart, Plot, container}) {\n"
+                "  // Plot.plot is not a use.\n"
+                "  chart.select(container)\n"
+                "  chart.scaleLinear()\n}")
+        self.assertEqual(missing_aliases(code, {"libraries": []}), {"d3": (3, 4)})
+        self.assertEqual(missing_aliases(code, {"libraries": ["d3"]}), {})
+        self.assertIn("surface", render_arguments({"renderer": "webgl", "libraries": []}))
+        self.assertNotIn("surface", render_arguments({"renderer": "svg", "libraries": []}))
+        spec = deepcopy(ANNUAL)
+        spec["design"]["libraries"] = []
+        failure = VerificationError({"error": "Cannot read property on line 3. Host does not supply d3 (line 3, line 4)."})
+        edits = [dict(find="chart.select(container)", replace="void container"),
+                 dict(find="chart.scaleLinear()", replace="void 0")]
+        steps = [spec, ANALYSIS, code, dict(edits=edits), REVIEW]
+        with patch("engine.agents.requests.post", side_effect=replies(steps)) as http, patch(
+            "engine.agents.preflight", side_effect=[failure, fake_browser({"counts":[{}]*6}, CODE, design=spec["design"])]
+        ):
+            result = Run("Inspect records").run()
+        sent = [json.loads(c.kwargs["json"]["messages"][-1]["content"]) for c in http.call_args_list]
+        self.assertEqual(sent[2]["libraries"], {})
+        self.assertNotIn("d3", sent[2]["render_arguments"])
+        self.assertIn("mark", sent[2]["render_arguments"])
+        self.assertEqual([x["line"] for x in sent[3]["locations"]], [3, 4])
+        self.assertIn("chart.select", sent[3]["locations"][0]["source"])
+        self.assertEqual(result["repairs"], 1)
+        self.assertEqual(missing_aliases(result["code"], spec["design"]), {})
+        public = next(item for item in result["trace"] if item["node"] == "Repair")
+        self.assertEqual(public["locations"], [{"line":3}, {"line":4}])
+
     def test_reviewer_receives_the_same_source_constraints_as_the_analyst(self):
         _, http, _ = self.invoke([ANNUAL, ANALYSIS, CODE, REVIEW])
         payloads = [json.loads(c.kwargs["json"]["messages"][1]["content"]) for c in http.call_args_list]

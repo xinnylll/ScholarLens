@@ -49,7 +49,7 @@ function bounded(loop) {
   return ts.isBinaryExpression(step) && same(step.left) && ts.isNumericLiteral(step.right) &&
     +step.right.text > 0 && step.operatorToken.kind === (up ? K.PlusEqualsToken : K.MinusEqualsToken)
 }
-export function validateRenderer(code) {
+export function validateRenderer(code, aliases=[]) {
   if (typeof code !== 'string' || code.length > 40000 ||
       code.toLowerCase().includes('</script') || code.toLowerCase().includes('<script'))
     throw Error('Invalid inline script boundary or size')
@@ -68,6 +68,16 @@ export function validateRenderer(code) {
     ts.forEachChild(node,constants)
   }
   constants(file)
+  // Report direct uses of destructured host libraries, including renamed inputs.
+  // This metadata is advisory. A shadowed name may refer to a different object.
+  const bindings = new Map(), references = new Map()
+  const inputs = entry.parameters[0]?.name
+  if (inputs && ts.isObjectBindingPattern(inputs)) {
+    for (const item of inputs.elements) {
+      const key = (item.propertyName ?? item.name).text
+      if (aliases.includes(key) && ts.isIdentifier(item.name)) bindings.set(item.name.text, key)
+    }
+  }
   const indexLines = new Set()
   function visit(node) {
     function reject(message) {
@@ -80,6 +90,14 @@ export function validateRenderer(code) {
     if (ts.isForStatement(node) && !bounded(node)) reject('Use a bounded counter loop')
     if (ts.isIdentifier(node)) {
       const name = node.text, p = node.parent
+      if (bindings.has(name) && p.expression === node &&
+          (ts.isPropertyAccessExpression(p) || ts.isElementAccessExpression(p) ||
+           ts.isCallExpression(p) || ts.isNewExpression(p))) {
+        const key = bindings.get(name)
+        if (!references.has(key)) references.set(key, new Set())
+        const sites = references.get(key)
+        if (sites.size < 6) sites.add(file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1)
+      }
       const localProperty = (name === 'top' || name === 'parent') &&
         (ts.isPropertyAccessExpression(p) || ts.isPropertyAssignment(p)) && p.name === node
       if (forbidden.has(name) && !localProperty) reject('Unsupported capability ' + name)
@@ -115,12 +133,16 @@ export function validateRenderer(code) {
     throw Error('Use a plain row index on lines ' + lines +
       '. Use rows[i] with a simple integer variable. No nested arithmetic, calls or conditionals inside []. Check all subscripts.')
   }
+  return Object.fromEntries([...references].map(([name, sites]) => [name, [...sites]]))
 }
 
 if (process.argv[2] === '--check') {
   try {
-    validateRenderer(readFileSync(0,'utf8'))
-    process.stdout.write('OK')
+    const describe = process.argv[3] === '--references'
+    const registry = describe ? JSON.parse(readFileSync(
+      new URL('../engine/vis/libraries/registry.yaml',import.meta.url),'utf8')) : {}
+    const references = validateRenderer(readFileSync(0,'utf8'), Object.values(registry).map(s=>s.alias))
+    process.stdout.write(describe ? JSON.stringify({status:'OK',references}) : 'OK')
   } catch (e) {
     process.stdout.write(String(e.message).slice(0,180))
     process.exitCode = 1
