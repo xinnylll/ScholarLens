@@ -1,0 +1,49 @@
+.openComparison { margin-left:auto; margin-bottom:1px }
+.compareJump { color:var(--deep); padding:0; margin-bottom:10px }
+.linkedPage { padding-top:14px }
+.linkedHeading,.linkedPlot header,.pairActions,.linkedHeading p { display:flex; align-items:center; gap:10px }
+.linkedHeading { justify-content:space-between; margin-bottom:18px; flex-wrap:wrap }
+.linkedHeading>div>a { padding:4px 0; color:var(--deep) }
+.linkedHeading h1 { font-size:clamp(24px,2vw,33px); margin:7px 0 }
+.linkedHeading p { color:var(--slate); font-size:15.5px }
+.linkedHeading p svg { color:var(--teal) }
+.pairActions { gap:20px; flex:none }
+.linkedGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px }
+.linkedPlot { border:1px solid var(--rule); background:white; border-radius:12px; box-shadow:var(--shadow); min-width:0; overflow:hidden }
+.linkedPlot header { padding:8px 14px; border-bottom:1px solid var(--rule) }
+.linkedPlot header span { font-size:13px; color:var(--deep); background:var(--tint); padding:3px 8px; border-radius:6px; font-weight:630; flex:none }
+.linkedPlot header h2 { font:630 16px/1.4 Source,system-ui,sans-serif; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.linkedPlot header a { margin-left:auto; padding:6px }
+.linkedSurface { height:clamp(500px,calc(100dvh - 390px),770px); padding:7px; position:relative }
+.linkedSurface iframe { height:100%; width:100%; border:0; display:block }
+.linkedSurface>span,.linkedSurface>p { position:absolute; inset:0; background:white; display:grid; place-items:center; color:var(--slate) }
+.linkedRows { scroll-margin-top:18px }
+@media(max-width:900px) {
+ .linkedHeading { margin-bottom:12px }
+ .linkedHeading p { align-items:flex-start }
+ .linkedGrid { gap:9px }
+ .linkedSurface { padding:3px; height:568px }
+ .openComparison { padding:8px; margin:0 }
+ .recordIntro:has(.openComparison) { flex-wrap:wrap }
+}
+@media(max-width:680px) {
+ .linkedGrid { grid-template-columns:minmax(0,1fr) }
+ .linkedSurface { height:clamp(515px,70dvh,660px) }
+ .linkedHeading p { font-size:14px }
+ .linkedPlot header { padding:5px 8px }
+ .linkedPlot header h2 { font-size:14px }
+ .linkedPage .linkedRows { margin-bottom:16px }
+ .openComparison { font-size:14px }
+}
+
+.linkedPage .revision .metric-highlights { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; padding:4px }
+.linkedPage .revision .metric-highlights span { display:flex; flex-direction:column; align-items:center; line-height:1.26; text-align:center }
+.linkedPage .revision .metric-highlights b { padding-top:4px }
+@media(max-width:1199px) {
+ .linkedPage .comparison .metric-bar { flex-wrap:wrap }
+ .linkedPage .revision .metric-highlights { order:3; flex-basis:100% }
+}
+@media(max-width:620px) {
+ .linkedPage .revision .metric-highlights { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:12px }
+ .linkedPage .revision .metric-highlights span:last-child { grid-column:1 / -1 }
+}

@@ -255,14 +255,31 @@ def recording():
     prior = [a for a in json.loads((old / "attempts.json").read_bytes()) if a["turn"] == ref["turn"]]
     attempts = json.loads((folder / "attempts.json").read_bytes())
     check(not any(a["turn"] == ref["turn"] for a in attempts), "Inherited calls counted again")
-    return dict(manifest, path=path, notes=guides["en"], chinese=guides["zh"], attempts=attempts,
+    pairs = {}
+    prior_turns = {}
+    for turn in turns:
+        doc = json.loads((folder / f"q{turn}.json").read_bytes())
+        parent = prior_turns.get(doc.get("parent"))
+        if parent is not None:
+            previous, base = parent
+            if (doc["snapshot"] == base["snapshot"] and doc["fingerprint"] == base["fingerprint"]
+                    and doc["tables"] == base["tables"]):
+                pairs[str(turn)] = previous
+        prior_turns[doc["id"]] = turn, doc
+    return dict(manifest, path=path, pairs=pairs, notes=guides["en"], chinese=guides["zh"], attempts=attempts,
                 parent_attempts=prior, parent_receipts=archived["receipts.json"],
                 proof=comparison(old, folder, 2))
 
 
 def build(online=False, check_only=False):
     files, template, hashes = assets(online)
-    options = dict(recording=recording(), previews=previews(), frame=template, worker=sha(files["worker.js"])[:16], hashes=hashes)
+    session = recording()
+    allowed = [session["files"][f"q{n}.embed.html"] for n in session["turns"]]
+    bridge = (SOURCE / "linked.html").read_text("utf8")
+    check(bridge.count("__PUBLISHED_EMBEDS__") == 1, "Invalid replay bridge")
+    files["linked.html"] = bridge.replace("__PUBLISHED_EMBEDS__", dump(allowed)).encode()
+    session["bridge"] = sha(files["linked.html"])[:16]
+    options = dict(recording=session, previews=previews(), frame=template, worker=sha(files["worker.js"])[:16], hashes=hashes)
     command = ["node", "scripts/pages.mjs"]
     compiled = subprocess.run(command, cwd=ROOT, input=dump(options).encode(), stdout=subprocess.PIPE, check=True)
     from base64 import b64decode

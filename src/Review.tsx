@@ -97,7 +97,8 @@ export function EvidenceMetrics({ checks }: { checks?: Checks }) {
   )
 }
 
-export function Comparison({ before, after, same }: {
+export function Comparison({ before, after, same, limit = 3 }: {
+  limit?: number
   before: Study
   after: Study
   same: boolean
@@ -109,7 +110,7 @@ export function Comparison({ before, after, same }: {
   const x = bySize(before.checks, key), y = bySize(after.checks, key)
   const reason = comparability(before, after, x, y, same)
   const items = metrics(x, y)
-  const highlights = items.filter((m) => reading(m, x) && reading(m, y)).slice(0, 3)
+  const highlights = items.filter((m) => reading(m, x) && reading(m, y)).slice(0, limit)
   const ink = !reason && y?.network?.baseline_id === before.id ? y.network : null
   return (
     <section className="comparison" aria-label={t('Compare saved metrics')}>

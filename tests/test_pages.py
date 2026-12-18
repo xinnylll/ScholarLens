@@ -122,6 +122,12 @@ class PagesTests(unittest.TestCase):
             self.assertEqual(note["study_sha256"], session["files"][f"q{n}.json"])
             self.assertNotIn("{", note["reading"])
         self.assertEqual(session["standalone"], [4])
+        # Only the independently audited layout revision has identical source rows.
+        self.assertEqual(session["pairs"], {"3": 2})
+        bridge = (PUBLIC / "linked.html").read_bytes()
+        self.assertNotIn(b"__PUBLISHED_EMBEDS__", bridge)
+        for n in session["turns"]:
+            self.assertIn(session["files"][f"q{n}.embed.html"].encode(), bridge)
         self.assertEqual(session["turns"], [1,2,3,4])
         self.assertEqual([n["study_sha256"] for n in session["chinese"]],
                          [n["study_sha256"] for n in session["notes"]])

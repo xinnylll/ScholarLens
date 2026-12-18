@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Linked replay</title>
+<style>body{margin:0}iframe{width:100vw;height:100dvh;display:block;border:0}</style>
+<iframe sandbox="allow-scripts" title="Interactive figure" referrerpolicy="no-referrer"></iframe>
+<script>
+// The parent may supply only an exact published embed. Extract its sandbox
+// document unchanged. The archived program never runs in this wrapper.
+const allowed = new Set(__PUBLISHED_EMBEDS__)
+const view = document.querySelector('iframe')
+let loading = false
+let ready = false
+const send = (kind,payload)=>parent.postMessage({type:'linked-record',kind,payload},'*')
+async function attach(raw) {
+  if (!(raw instanceof ArrayBuffer) || raw.byteLength > 8000000) throw Error()
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',raw))
+  if (!allowed.has(Array.from(hash,b=>b.toString(16).padStart(2,'0')).join(''))) throw Error()
+  const archive = new DOMParser().parseFromString(new TextDecoder().decode(raw),'text/html')
+  const source = archive.querySelector('iframe[sandbox="allow-scripts"]')?.getAttribute('srcdoc')
+  if (!source) throw Error()
+  view.srcdoc = source
+}
+addEventListener('message',e=>{
+  const {kind,payload}=e.data||{}
+  if (e.source===parent && parent!==self) {
+    if (kind==='attach' && !loading) {
+      loading=true
+      attach(payload).catch(()=>send('error'))
+    } else if (kind==='highlight' && ready) {
+      view.contentWindow.postMessage({token:'',kind,payload},'*')
+    }
+  } else if (e.source===view.contentWindow && e.origin==='null' && e.data?.token==='') {
+    if (kind==='ready') {ready=true;send('ready')}
+    if (kind==='error') send('error')
+    if (kind==='selection' && ready) send('selection',payload)
+  }
+})
+</script></html>

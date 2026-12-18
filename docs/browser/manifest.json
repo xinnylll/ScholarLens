@@ -4,12 +4,12 @@
     "sha256": "43e455c0c30f54bf4c2e83864402ca44f116e80bb53f2f0bd0ce214f285fb06b"
   },
   "app.css": {
-    "bytes": 49451,
-    "sha256": "78c84be9203afc83c827b10906bc483959d3493a3d67c593658d109c86eae9a3"
+    "bytes": 54119,
+    "sha256": "74f2ef84d9ebe13007bfff2f8f753907087447141892cc7f3a5d56ef91995c03"
   },
   "app.js": {
-    "bytes": 852863,
-    "sha256": "56d426e4710051a751982090ae48bc57ee0faf0ee20ea2a3c4afb2f8fb6df824"
+    "bytes": 861883,
+    "sha256": "b6dd2d949033f0374089444cff9ddafb5db2a8508444b03d37f445b9bd0af1e7"
   },
   "engine.zip": {
     "bytes": 1433662,
@@ -26,6 +26,10 @@
   "examples/penguins.csv": {
     "bytes": 15241,
     "sha256": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93"
+  },
+  "linked.html": {
+    "bytes": 2254,
+    "sha256": "0c30e12ef1a7a3cc29cb14a2564c5fae9b4fcf04a457144ca0cc2404007a4236"
   },
   "manrope-latin-wght-normal.woff2": {
     "bytes": 24376,

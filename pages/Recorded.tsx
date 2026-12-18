@@ -7,6 +7,7 @@ import { ReviewLanguage } from '../src/reviewLanguage'
 import { Lens } from '../src/Lens'
 import { previewOnly } from './live'
 import type { Study, Design } from '../src/types'
+import { LinkedComparison } from './LinkedComparison'
 import { Comparison, EvidenceMetrics } from '../src/Review'
 import { sameRows } from '../src/metrics'
 import type { Viewport, Checks } from '../src/metrics'
@@ -25,6 +26,7 @@ type Attempt = {turn:number;attempt:number;status:string;calls:number;tokens:num
 type Guide = {title:string;label:string;question:string;guide:string;reading:string;tip:string}
 type RecordIndex = {
   proof: Proof & {turn:number}
+  pairs:Record<string,number>; bridge:string
   path:string; files:Record<string,string>; requests:number; reported_tokens:number
   unknown_usage:number; turns:number[]; attempts:Attempt[]
   notes:Guide[]; chinese:Guide[]; standalone:number[]
@@ -265,6 +267,7 @@ function Revision({doc,turn}:{doc:RecordDoc;turn:number}) {
   if(!prior)return <p role="status">{t('Checking the original rows…','正在核对原始数据…')}</p>
   return <section className="revision">
     <h2>{t('Layout comparison','布局对比')} <span>{t('Turn ','第 ')}{turn-1} → {turn}{t(' · Identical source rows',' 问 · 原始行完全相同')}</span></h2>
+    <a className="compareJump" href={'#compare-'+turn}>{t('Inspect both interactive figures','联动查看两张交互图')} <ArrowRight/></a>
     <Comparison before={prior} after={doc} same={sameRows(prior,doc)}/>
   </section>
 }
@@ -285,6 +288,7 @@ function Turn({turn,home}:{turn:number;home:string}) {
     <button className="secondary" onClick={()=>{setFailed(false);tryAgain(retry+1)}}><RotateCw/> {t('Try again','重试')}</button></div>
   if(!doc)return <div className="recordWait" role="status">{t('Opening the recording…','正在打开录制记录…')}</div>
   const next = turn<index.turns.length
+  const revision = index.pairs[turn] ? turn : index.turns.find(n=>index.pairs[n]===turn)
   const directions = t===inEnglish ? index.notes : index.chinese
   const note = directions[turn-1]
   const repairs=doc.trace?.filter(x=>x.node==='Repair').length ?? 0
@@ -292,6 +296,8 @@ function Turn({turn,home}:{turn:number;home:string}) {
     <div className="recordIntro">
       <div><div className="recordMeta"><span>{index.standalone.includes(turn) ? t('Independent run','独立提问') : t('Recorded session','真实运行回放')}</span><b>{doc.model}</b> · TVCG 2019–2024</div>
         <h1>{directions[turn-1].title}</h1></div>
+      {revision && <a className="secondary openComparison" href={'#compare-'+revision}>
+        <LayoutDashboard/>{t('Compare layouts','并排比较布局')}</a>}
       <div className="turnChange">
         {next ? <a href={'#turn-'+(turn+1)} className="primary">
           {index.standalone.includes(turn+1) ? t('Explore a new question','查看独立提问') :
@@ -339,6 +345,8 @@ function Turn({turn,home}:{turn:number;home:string}) {
 }
 
 export function Recorded({route,home}:{route:string;home:string}) {
+  const revision=Number(/^#compare-([0-9]+)$/.exec(route)?.[1])
+  const before=index.pairs[revision]
   const number=Number(/^#turn-([0-9]+)$/.exec(route)?.[1])
   const turn = index.turns.includes(number) ? number : 1
   const [english,setEnglish] = useState(()=>new URL(location.href).searchParams.get('lang')==='en')
@@ -353,9 +361,9 @@ export function Recorded({route,home}:{route:string;home:string}) {
   }
   useEffect(()=>{
     document.documentElement.lang=english?'en':'zh-CN'
-    document.title='ScholarLens · '+t('Recorded agent session','多智能体分析回放')
+    document.title='ScholarLens · '+(before?t('Compare layouts','并排比较布局'):t('Recorded agent session','多智能体分析回放'))
     return ()=>{document.documentElement.lang='en'}
-  },[english,t])
+  },[english,t,before])
   return <ReviewLanguage.Provider value={language}>
     <header className="pageHead sessionHead"><div className="bar">
       <a className="brand" href="#session"><Lens/>ScholarLens</a>
@@ -369,7 +377,8 @@ export function Recorded({route,home}:{route:string;home:string}) {
       </nav>
     </div></header>
     <main className="recordPage">
-      <Turn turn={turn} key={turn} home={home}/>
+      {before ? <LinkedComparison key={revision} before={before} after={revision} load={loadTurn}
+        frameURL={url} bridge={index.bridge} /> : <Turn turn={turn} key={turn} home={home}/>}
       <footer className="recordFooter">
         <div><a href={home.replace('/tree/','/blob/')+'/docs/revised-study.md'} target="_blank" rel="noreferrer">{t('Study notes','实验记录')} <ArrowUpRight/></a>
           <span>{t('New runs','本轮新增')} · {index.requests} {t('requests including failed attempts','次请求，含失败尝试')} · {format(index.reported_tokens)} {t('reported tokens','个已报告 token')}</span></div>
