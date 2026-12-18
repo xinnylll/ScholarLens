@@ -1,0 +1,332 @@
+{
+  "edition": "paired-20261219",
+  "model": "gpt-6.2-sol",
+  "summary": {
+    "direct": {
+      "n": 6,
+      "returned": 1,
+      "exact": 1,
+      "gate": 1,
+      "coverage": 1,
+      "encoding": 1,
+      "interaction": 1,
+      "pass": 1,
+      "calls": 6,
+      "tokens": 2228,
+      "unknown": 5,
+      "repairs": 0,
+      "wall_median_s": 0.8985
+    },
+    "harness": {
+      "n": 6,
+      "returned": 0,
+      "exact": 0,
+      "gate": 0,
+      "coverage": 0,
+      "encoding": 0,
+      "interaction": 0,
+      "pass": 0,
+      "calls": 6,
+      "tokens": 0,
+      "unknown": 6,
+      "repairs": 0,
+      "wall_median_s": 0.964
+    }
+  },
+  "trials": [
+    {
+      "case": "solo",
+      "mode": "direct",
+      "score": {
+        "returned": true,
+        "exact": true,
+        "gate": true,
+        "coverage": true,
+        "encoding": true,
+        "interaction": true,
+        "pass": true
+      },
+      "wall_s": 23.818,
+      "calls": 1,
+      "repairs": 0,
+      "tokens": 2228,
+      "unknown": 0,
+      "failure": null,
+      "revision": "dd4d17d5dfc6a38b762ac9c4df9fbe2a189d2a33"
+    },
+    {
+      "case": "solo",
+      "mode": "harness",
+      "score": {
+        "returned": false,
+        "exact": false,
+        "gate": false,
+        "coverage": false,
+        "encoding": false,
+        "interaction": false,
+        "pass": false
+      },
+      "wall_s": 1.964,
+      "calls": 1,
+      "repairs": 0,
+      "tokens": 0,
+      "unknown": 1,
+      "failure": "Planner provider returned HTTP 500. Check model, quota and configuration.",
+      "revision": "dd4d17d5dfc6a38b762ac9c4df9fbe2a189d2a33"
+    },
+    {
+      "case": "topics",
+      "mode": "harness",
+      "score": {
+        "returned": false,
+        "exact": false,
+        "gate": false,
+        "coverage": false,
+        "encoding": false,
+        "interaction": false,
+        "pass": false
+      },
+      "wall_s": 0.742,
+      "calls": 1,
+      "repairs": 0,
+      "tokens": 0,
+      "unknown": 1,
+      "failure": "Planner provider returned HTTP 500. Check model, quota and configuration.",
+      "revision": "dd4d17d5dfc6a38b762ac9c4df9fbe2a189d2a33"
+    },
+    {
+      "case": "topics",
+      "mode": "direct",
+      "score": {
+        "returned": false,
+        "exact": false,
+        "gate": false,
+        "coverage": false,
+        "encoding": false,
+        "interaction": false,
+        "pass": false
+      },
+      "wall_s": 0.913,
+      "calls": 1,
+      "repairs": 0,
+      "tokens": 0,
+      "unknown": 1,
+      "failure": "Direct provider returned HTTP 500. Check model, quota and configuration.",
+      "revision": "dd4d17d5dfc6a38b762ac9c4df9fbe2a189d2a33"
+    },
+    {
+      "case": "countries",
+      "mode": "direct",
+      "score": {
+        "returned": false,
+        "exact": false,
+        "gate": false,
+        "coverage": false,
+        "encoding": false,
+        "interaction": false,
+        "pass": false
+      },
+      "wall_s": 0.847,
+      "calls": 1,
+      "repairs": 0,
+      "tokens": 0,
+      "unknown": 1,
+      "failure": "Direct provider returned HTTP 500. Check model, quota and configuration.",
+      "revision": "dd4d17d5dfc6a38b762ac9c4df9fbe2a189d2a33"
+    },
+    {
+      "case": "countries",
+      "mode": "harness",
+      "score": {
+        "returned": false,
+        "exact": false,
+        "gate": false,
+        "coverage": false,
+        "encoding": false,
+        "interaction": false,
+        "pass": false
+      },
+      "wall_s": 0.933,
+      "calls": 1,
+      "repairs": 0,
+      "tokens": 0,
+      "unknown": 1,
+      "failure": "Planner provider returned HTTP 500. Check model, quota and configuration.",
+      "revision": "dd4d17d5dfc6a38b762ac9c4df9fbe2a189d2a33"
+    },
+    {
+      "case": "internal",
+      "mode": "harness",
+      "score": {
+        "returned": false,
+        "exact": false,
+        "gate": false,
+        "coverage": false,
+        "encoding": false,
+        "interaction": false,
+        "pass": false
+      },
+      "wall_s": 0.962,
+      "calls": 1,
+      "repairs": 0,
+      "tokens": 0,
+      "unknown": 1,
+      "failure": "Planner provider returned HTTP 500. Check model, quota and configuration.",
+      "revision": "dd4d17d5dfc6a38b762ac9c4df9fbe2a189d2a33"
+    },
+    {
+      "case": "internal",
+      "mode": "direct",
+      "score": {
+        "returned": false,
+        "exact": false,
+        "gate": false,
+        "coverage": false,
+        "encoding": false,
+        "interaction": false,
+        "pass": false
+      },
+      "wall_s": 1.155,
+      "calls": 1,
+      "repairs": 0,
+      "tokens": 0,
+      "unknown": 1,
+      "failure": "Direct provider returned HTTP 500. Check model, quota and configuration.",
+      "revision": "dd4d17d5dfc6a38b762ac9c4df9fbe2a189d2a33"
+    },
+    {
+      "case": "bibliography",
+      "mode": "direct",
+      "score": {
+        "returned": false,
+        "exact": false,
+        "gate": false,
+        "coverage": false,
+        "encoding": false,
+        "interaction": false,
+        "pass": false
+      },
+      "wall_s": 0.884,
+      "calls": 1,
+      "repairs": 0,
+      "tokens": 0,
+      "unknown": 1,
+      "failure": "Direct provider returned HTTP 500. Check model, quota and configuration.",
+      "revision": "dd4d17d5dfc6a38b762ac9c4df9fbe2a189d2a33"
+    },
+    {
+      "case": "bibliography",
+      "mode": "harness",
+      "score": {
+        "returned": false,
+        "exact": false,
+        "gate": false,
+        "coverage": false,
+        "encoding": false,
+        "interaction": false,
+        "pass": false
+      },
+      "wall_s": 0.966,
+      "calls": 1,
+      "repairs": 0,
+      "tokens": 0,
+      "unknown": 1,
+      "failure": "Planner provider returned HTTP 500. Check model, quota and configuration.",
+      "revision": "dd4d17d5dfc6a38b762ac9c4df9fbe2a189d2a33"
+    },
+    {
+      "case": "careers",
+      "mode": "harness",
+      "score": {
+        "returned": false,
+        "exact": false,
+        "gate": false,
+        "coverage": false,
+        "encoding": false,
+        "interaction": false,
+        "pass": false
+      },
+      "wall_s": 0.984,
+      "calls": 1,
+      "repairs": 0,
+      "tokens": 0,
+      "unknown": 1,
+      "failure": "Planner provider returned HTTP 500. Check model, quota and configuration.",
+      "revision": "dd4d17d5dfc6a38b762ac9c4df9fbe2a189d2a33"
+    },
+    {
+      "case": "careers",
+      "mode": "direct",
+      "score": {
+        "returned": false,
+        "exact": false,
+        "gate": false,
+        "coverage": false,
+        "encoding": false,
+        "interaction": false,
+        "pass": false
+      },
+      "wall_s": 0.869,
+      "calls": 1,
+      "repairs": 0,
+      "tokens": 0,
+      "unknown": 1,
+      "failure": "Direct provider returned HTTP 500. Check model, quota and configuration.",
+      "revision": "dd4d17d5dfc6a38b762ac9c4df9fbe2a189d2a33"
+    }
+  ],
+  "reference": {
+    "solo": {
+      "2019": 5,
+      "2020": 7,
+      "2021": 6,
+      "2022": 9,
+      "2023": 4,
+      "2024": 4
+    },
+    "topics": {
+      "Data Visualization and Analytics": 365,
+      "Computer Graphics and Visualization Techniques": 95,
+      "Virtual Reality Applications and Impacts": 71,
+      "3D Shape Modeling and Analysis": 70,
+      "Interactive and Immersive Displays": 40,
+      "Augmented Reality Applications": 26,
+      "Generative Adversarial Networks and Image Synthesis": 16,
+      "Human Motion and Animation": 15
+    },
+    "countries": {
+      "US": 708,
+      "CN": 655,
+      "DE": 214,
+      "HK": 167,
+      "GB": 156,
+      "FR": 107,
+      "CA": 97,
+      "AT": 78
+    },
+    "internal": {
+      "2022": 611,
+      "2019": 320,
+      "2020": 451,
+      "2023": 451,
+      "2021": 466,
+      "2024": 96
+    },
+    "bibliography": {
+      "25": 864,
+      "75": 314,
+      "50": 1160,
+      "0": 181,
+      "100": 82
+    },
+    "careers": {
+      "2": 962,
+      "1": 4810,
+      "3": 345,
+      "5": 112,
+      "6": 78,
+      "4": 186
+    }
+  },
+  "cost_usd": null
+}
