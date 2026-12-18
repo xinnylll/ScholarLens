@@ -3,7 +3,7 @@
 .runSheet h2 { font-size:clamp(19px,2vw,30px); line-height:1.27; text-wrap:balance; overflow-wrap:anywhere; margin:12px 0 25px }
 .liveKicker,.liveChoice,.inspectRun,.refine button { display:flex; align-items:center; gap:7px; color:var(--deep); font-size:14px; font-weight:600 }
 .runDetail { display:grid; gap:5px; border-left:3px solid var(--teal); padding:5px 15px; margin:15px 0; background:var(--wash); overflow-wrap:anywhere }
-.runDetail span,.sampleSet code,.gateReport small { color:var(--slate) }
+.runDetail span,.sampleSet code { color:var(--slate) }
 .runSheet h3 { font-size:16px; margin-top:24px }
 button.inspectRun { padding:8px 0 }
 .runActions { display:flex; align-items:center; justify-content:space-between; margin-top:18px }
@@ -14,15 +14,12 @@ button.inspectRun { padding:8px 0 }
 .runSteps p svg { color:var(--deep); flex:none; width:16px }
 .runSteps small { margin-left:auto; white-space:nowrap; font-variant-numeric:tabular-nums }
 .sampleSet details { margin-top:10px; border:1px solid var(--rule); padding:6px 9px; border-radius:8px; min-width:0 }
-.sampleSet summary,.gateReport summary,.refine summary { cursor:pointer; color:var(--deep); font-size:14px; overflow-wrap:anywhere }
+.sampleSet summary,.refine summary { cursor:pointer; color:var(--deep); font-size:14px; overflow-wrap:anywhere }
 .sampleSet details > div { margin:9px 0 5px; overflow:auto; max-height:176px }
 .sampleSet table { width:100%; border-spacing:0; font-size:13px; font-variant-numeric:tabular-nums }
 .sampleSet :is(th,td) { max-width:210px; text-overflow:ellipsis; white-space:nowrap; overflow:hidden; padding:6px 10px; text-align:left }
 .sampleSet code, .runTiming { font-size:12px; font-variant-numeric:tabular-nums }
 .runTiming { color:var(--slate); line-height:1.9 }
-.gateReport { background:var(--wash); padding:12px; margin-bottom:16px; line-height:1.6; overflow-wrap:anywhere }
-.gateReport p { margin:4px 0; font-size:14px }
-.gateReport small { white-space:normal }
 .refine { margin-top:9px; font-size:14px; overflow-wrap:anywhere }
 .refine ul { padding-left:20px; margin-block:4px }
 .refine button { padding:3px 0 }

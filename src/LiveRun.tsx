@@ -1,16 +1,7 @@
 import { ArrowRight, CircleCheck, LoaderCircle, SlidersHorizontal } from 'lucide-react'
 import type { Gate, Step } from './types'
+import { issueLabel } from './GateReport'
 import './live.css'
-
-const terms: Record<string,string> = {
-  horizontal_scroll: 'Horizontal scrolling', edge_crossings:'Crossing edges',
-  small_component:'Small main component', category_overload:'Many colour categories',
-  node_edge_occlusion:'Edges under nodes', label_edge_occlusion:'Edges under labels',
-  missing_direct_names:'Few direct labels', edge_hit_miss:'Dense edge hit test',
-  interaction:'Check tooltip and selection', ambiguity:'Ambiguous paths',
-  label_overlap:'Overlapping labels', node_overlap:'Overlapping nodes',
-  truncated_axis:'Check axis origin', discrete_smoothing:'Check smoothing',
-}
 
 export function TableSample({step}:{step:Step}) {
   if (!step.preview) return null
@@ -54,20 +45,8 @@ export function LiveRun({steps,question,inspect,cancel}:{steps:Step[],question:s
   </section>
 }
 
-export function GateReport({gate}:{gate?:Gate}) {
-  if (!gate) return null
-  return <div className="gateReport">
-    <strong>{gate.status==='pass'?'Checks passed':gate.status==='soft_optimize'?'Available with suggestions':'Repair required'}</strong>
-    {gate.tables.map(t=><details key={t.table}>
-      <summary>{t.table} · {t.rows.toLocaleString('en-US')} rows</summary>
-      {Object.entries(t.fields).map(([k,f])=><p key={k}>{k} · {f.nulls} null ({(100*f.null_rate).toFixed(1)}%) · {f.missing} missing</p>)}
-    </details>)}
-    {[...gate.failures, ...gate.suggestions].map((s,i)=><p key={i}>{terms[s.detail] || s.detail.replaceAll('_',' ')} <small>{s.at}</small></p>)}
-  </div>
-}
-
 export function Suggestions({gate,edit}:{gate:Gate,edit:(details:string)=>void}) {
-  const notes = [...new Set(gate.suggestions.map(s=>terms[s.detail] || s.detail.replaceAll('_',' ')))]
+  const notes = [...new Set(gate.suggestions.map(s=>issueLabel(s.detail)))]
   if (!notes.length||gate.status!=='soft_optimize') return null
   return <details className="refine">
     <summary>{notes.length} optional {notes.length===1?'improvement':'improvements'}</summary>

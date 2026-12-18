@@ -5,6 +5,9 @@ import { createContext, useContext } from 'react'
 export const ReviewLanguage = createContext<'en' | 'zh'>('en')
 
 const labels: Record<string,string> = {
+  'Checks passed':'验证通过', 'Available with suggestions':'可用，有优化建议', 'Repair required':'需要修复',
+  'Expected marks':'预期图元', 'Rows bound':'已绑定数据行', 'Not recorded':'未记录', rows:'行',
+  Nulls:'空值', Missing:'缺失字段', 'Verification notes':'验证备注',
   Split:'分栏', 'Left chart width':'左图宽度',
   'Visible marks':'可见图元', 'Label overlap pairs':'标签重叠对数',
   'Horizontal scroll (px)':'横向溢出（像素）', 'Clipped labels':'裁切标签',

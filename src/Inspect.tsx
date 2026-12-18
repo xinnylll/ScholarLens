@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react'
 import { Clipboard, Download, X, ExternalLink, Database, ArrowRight, History } from 'lucide-react'
 import { entries, get, label, saveFile } from './types'
 import { EvidenceMetrics, Missing } from './Review'
-import { GateReport, TableSample } from './LiveRun'
+import { TableSample } from './LiveRun'
+import { GateReport } from './GateReport'
 import type { Row, Step, Study, Info, Selection, Design } from './types'
 function Decision({ design }: { design: Design }) {
   return (
@@ -50,7 +51,7 @@ function Timeline({ steps }: { steps: Step[] }) {
             {Object.entries(e.sql).map(([k,v])=><pre key={k}>{k}{'\n'}{v}</pre>)}</details>}
           {e.source_preview && <details><summary>JavaScript excerpt · {e.code_hash}</summary>
             <pre>{e.source_preview}</pre></details>}
-          {e.gate && <GateReport gate={e.gate} />}
+          {e.gate && <GateReport gate={e.gate} checks={e.checks} contract={e.contract} />}
           {e.checks?.design && (
             <div className="observations">
               {e.checks.design.coverage.map((c) => (
@@ -90,6 +91,7 @@ export function Activity({ steps, study }: { steps: Step[]; study?: Study }) {
   const design = study?.design ?? [...steps].reverse().find((e) => e.design)?.design
   const analysis = steps.filter((e) => e.role === 'Analyst')
   const checks = study?.checks ?? [...steps].reverse().find((e) => e.checks)?.checks
+  const contract = study?.contract ?? [...steps].reverse().find(e=>e.contract)?.contract
   const repairs = steps.filter((e) => e.stage != null)
   const gate = study?.gate ?? [...steps].reverse().find(e=>e.gate)?.gate
   const hasRecord = !!study && !!checks?.metric_version && !!design
@@ -107,7 +109,7 @@ export function Activity({ steps, study }: { steps: Step[]; study?: Study }) {
         </Stage>
         <Stage title="Verification" name="验证指标"
           count={checks?.views?.length ? checks.views.length + ' sizes' : <Missing />}>
-          <GateReport gate={gate} />
+          <GateReport gate={gate} checks={checks} contract={contract} />
           <EvidenceMetrics checks={checks} />
         </Stage>
         <Stage title="Repairs" name="修复"

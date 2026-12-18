@@ -5,7 +5,7 @@ export type Viewport = {
   height: number
   marks?: number
   visible?: number
-  bindings?: { table: string; covered: number; total: number; coverage: number | null }[]
+  bindings?: { table: string; visible?: number; covered: number; total: number; coverage: number | null }[]
   encodings?: { table: string; field: string; channel: string; ok?: boolean }[]
   select?: boolean
   keyboard_select?: boolean

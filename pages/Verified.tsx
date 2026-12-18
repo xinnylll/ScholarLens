@@ -4,6 +4,7 @@ import { ReviewLanguage } from '../src/reviewLanguage'
 import type { Selection, Study } from '../src/types'
 import { count } from '../src/types'
 import { EvidenceMetrics } from '../src/Review'
+import { GateReport } from '../src/GateReport'
 import { LinkedRows } from '../src/LinkedRows'
 import { LinkedComparison, LinkedFigure } from './LinkedComparison'
 import './verified.css'
@@ -40,6 +41,7 @@ function Inspection({doc}:{doc:Study}) {
         <strong>{o.name}</strong><p>{o.basis}</p>{o.rejection && <p>{o.rejection}</p>}
       </li>)}</ol>
     </details>}
+    <GateReport gate={doc.gate} checks={doc.checks} contract={doc.contract}/>
     <EvidenceMetrics checks={doc.checks}/>
     <details>
       <summary>{zh?'查看阶段与修复记录':'Stages and repairs'}</summary>

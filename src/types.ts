@@ -13,6 +13,10 @@ export type Design = {
   hierarchy?: { table: string; field: string }
 }
 type Issue = { kind:string; at:string; detail:string }
+export type RenderContract = {
+  version:number
+  targets:{table:string; fields:string[]; channels:Record<string,string>; count:number}[]
+}
 export type Gate = {
   status:'pass'|'soft_optimize'|'must_fix'
   failures:Issue[]
@@ -22,6 +26,7 @@ export type Gate = {
 export type Step = {
   budget?: { requests:number; tokens:number }
   gate?: Gate
+  contract?: RenderContract
   preview?: Record<string,{columns:string[]; count:number; sample:Row[]}>
   artifacts?: Record<string,{id:string; storage:string}>
   sql?: Record<string,string>
@@ -69,6 +74,7 @@ export type Brief = {
 export type Study = Brief & {
   elapsed_ms?:Record<string,number>
   gate?:Gate
+  contract?:RenderContract
   file?: FileStudy
   libraries?: Record<string, string>
   scripted_calls?: number

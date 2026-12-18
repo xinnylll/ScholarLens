@@ -4,6 +4,20 @@
 .splitPanes output { min-width:32px; font-variant-numeric:tabular-nums }
 @media (max-width:860px) { .splitPanes { display:none } }
 
+.gateReport {
+  background:var(--wash,#f6f9fa); border-radius:8px; padding:12px; margin-bottom:10px;
+  line-height:1.6; overflow-wrap:anywhere; font-variant-numeric:tabular-nums;
+}
+.gateReport summary { cursor:pointer; color:var(--deep); font-size:14px; padding:5px 0 }
+.gateReport p { margin:4px 0; font-size:14px }
+.gateReport small { color:var(--slate); white-space:normal }
+.gateReport dl { margin:8px 0; font-size:13px }
+.gateReport dl > div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 10px;
+  padding-block:5px; border-top:1px solid var(--rule) }
+.gateReport dt { font-weight:550 }
+.gateReport dd { margin:0; color:var(--slate) }
+.gateReport b { color:var(--deep) }
+
 .activity-sections {
   margin: 16px 0 20px;
   border-top: 1px solid var(--rule);
