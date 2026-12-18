@@ -8,21 +8,24 @@ import type { FileQuery } from '../src/Files'
 import { count } from '../src/types'
 import type { FileJob, Selection } from '../src/types'
 import type { Result } from './client'
+import { AgentNotes } from './Agents'
+import { previewOnly } from './live'
 import { Figure } from './figure'
 
 export type ViewActions = {
   study: Result; back: () => void; analyze: (job: FileJob) => void
-  query: FileQuery; exportFile: () => void
+  query: FileQuery; exportFile: () => void; requestAI: (job: FileJob) => void
 }
 const num = (n: number) => n.toLocaleString('en-US')
 const rowsText = (n: number) => num(n) + (n === 1 ? ' row' : ' rows')
 
-export function Analysis({study, back, analyze, query, exportFile}: ViewActions) {
+export function Analysis({study, back, analyze, query, exportFile, requestAI}: ViewActions) {
   const {file} = study, {facts} = file
   const [selection, select] = useState<Selection>({})
   const [panel, show] = useState<'methods' | 'rows' | 'excluded' | ''>('')
   const [full, expand] = useState(false)
   const [question, ask] = useState('')
+  const [live, useAgents] = useState(!!study.agents)
   const marks = count(selection)
   const picked = selectedRows(file, selection)
   useEffect(() => {
@@ -46,7 +49,7 @@ export function Analysis({study, back, analyze, query, exportFile}: ViewActions)
       <section className="plot" aria-labelledby="analysis-title">
         <div className="plotHead">
           <div>
-            <p className="kicker">{file.method}</p>
+            <p className="kicker">{study.agents && <span className="agentBadge">gpt-6.2-sol · </span>}{file.method}</p>
             <h1 id="analysis-title">{study.title}</h1>
           </div>
           <button className="icon" onClick={() => expand(!full)} aria-label={full ? 'Exit full screen' : 'Expand figure'}
@@ -73,6 +76,7 @@ export function Analysis({study, back, analyze, query, exportFile}: ViewActions)
           {facts.excluded > 0 && <button onClick={() => show('excluded')}>{num(facts.excluded)} excluded</button>}
         </div>
         <p className="method">{study.method}</p>
+        <AgentNotes study={study} select={select}/>
         <details>
           <summary>Why this figure? <ChevronDown /></summary>
           <p><b>{study.design.selected}</b></p>
@@ -93,10 +97,14 @@ export function Analysis({study, back, analyze, query, exportFile}: ViewActions)
         </details>
         <form className="follow" onSubmit={e => {
           e.preventDefault()
-          if (question.trim()) analyze({uploadId: file.id, parent: study.id, selection, question: question.trim(),
+          if (live || question.trim()) (live ? requestAI : analyze)({uploadId: file.id, parent: study.id, selection, question: question.trim(),
             config: {method: 'auto', types: file.config.types}, scope: marks ? 'selected' : 'current'})
         }}>
           <label htmlFor="follow">Ask about {marks ? rowsText(picked) : 'this table'}</label>
+          <fieldset className="followModes" aria-label="Follow-up method">
+            <button type="button" aria-pressed={!live} onClick={()=>useAgents(false)}>On device</button>
+            <button type="button" aria-pressed={live} onClick={()=>useAgents(true)}>{previewOnly?'AI preview':'AI agents'}</button>
+          </fieldset>
           <div><textarea id="follow" rows={2} autoComplete="off" spellCheck={false} value={question} maxLength={600}
             onChange={e => ask(e.target.value)}
             onKeyDown={e => {
@@ -104,10 +112,11 @@ export function Analysis({study, back, analyze, query, exportFile}: ViewActions)
                 e.preventDefault(); e.currentTarget.form?.requestSubmit()
               }
             }}
-            placeholder="Describe a comparison or trend…" />
-            <button className="primary icon" aria-label="Run question" disabled={!question.trim()}><ArrowUp /></button>
+            placeholder={live ? "Ask a question or let the agents choose…" : "Describe a comparison or trend…"} />
+            <button className="primary icon" aria-label={live?"Review AI question":"Run question"} disabled={!live && !question.trim()}><ArrowUp /></button>
           </div>
-          <small>Use column names in English or Chinese. Questions are matched to supported calculations.</small>
+          <small>{live?'Review what will be sent before each run. You can ask in English or Chinese.':
+            'Use column names in English or Chinese. Questions are matched to supported calculations.'}</small>
         </form>
       </aside>
     </div>

@@ -1,0 +1,3711 @@
+{
+  "id": "file-a3749257212e49e2a2eee3e8b7cce9fd",
+  "file": {
+    "locator": "item",
+    "warnings": [
+      "Direction is ignored. Selected endpoints show incident source rows. Group and bridge measures use the entire observed network.",
+      "Size uses betweenness rounded to four decimals. The data table retains the original score."
+    ],
+    "encoding": "UTF-8",
+    "sheets": [
+      "edges"
+    ],
+    "sheet": "edges",
+    "sheetIndex": 0,
+    "name": "club.json",
+    "digest": "ce823a60039cf5019d44d28f28ec2ae608ed2061fcf9c1c7b229c5056270ad2d",
+    "size": 6420,
+    "format": "json",
+    "count": 78,
+    "fields": [
+      {
+        "index": 0,
+        "name": "source",
+        "kind": "category",
+        "inferred": "category",
+        "valid": 78,
+        "distinct": 26,
+        "missing": 0,
+        "invalid": 0,
+        "unit": "",
+        "note": ""
+      },
+      {
+        "index": 1,
+        "name": "target",
+        "kind": "category",
+        "inferred": "category",
+        "valid": 78,
+        "distinct": 25,
+        "missing": 0,
+        "invalid": 0,
+        "unit": "",
+        "note": ""
+      },
+      {
+        "index": 2,
+        "name": "weight",
+        "kind": "number",
+        "inferred": "number",
+        "valid": 78,
+        "distinct": 7,
+        "missing": 0,
+        "invalid": 0,
+        "unit": "",
+        "note": "",
+        "min": 1,
+        "max": 7
+      }
+    ],
+    "id": "6f29861f3ba147f79a40cd63249bfee0",
+    "config": {
+      "method": "connections",
+      "stat": null,
+      "x": 0,
+      "y": 1,
+      "z": 2,
+      "types": {}
+    },
+    "choices": [
+      {
+        "method": "connections",
+        "label": "Undirected connections",
+        "reason": "Treat the endpoint columns as unordered pairs. The direction of a relationship cannot be inferred from the values.",
+        "defaults": {
+          "method": "connections",
+          "stat": null,
+          "x": 0,
+          "y": 1,
+          "z": 2
+        },
+        "roles": [
+          [
+            "Endpoint A",
+            "label"
+          ],
+          [
+            "Endpoint B",
+            "label"
+          ],
+          [
+            "Strength",
+            "number?"
+          ]
+        ],
+        "stats": [],
+        "focus": [],
+        "score": 98,
+        "automatic": true,
+        "signals": []
+      },
+      {
+        "method": "compare",
+        "label": "Compare groups",
+        "reason": "source has 26 labels for comparing weight.",
+        "defaults": {
+          "method": "compare",
+          "stat": "mean",
+          "x": 0,
+          "y": 2,
+          "focus": "highest"
+        },
+        "roles": [
+          [
+            "Group",
+            "label"
+          ],
+          [
+            "Measure",
+            "number"
+          ]
+        ],
+        "stats": [
+          "mean",
+          "median",
+          "sum"
+        ],
+        "focus": [
+          "highest",
+          "lowest"
+        ],
+        "score": 62,
+        "automatic": true,
+        "signals": []
+      },
+      {
+        "method": "distribution",
+        "label": "Distribution",
+        "reason": "weight has 7 distinct numeric values.",
+        "defaults": {
+          "method": "distribution",
+          "stat": "median",
+          "x": 2
+        },
+        "roles": [
+          [
+            "Measure",
+            "number"
+          ]
+        ],
+        "stats": [
+          "median",
+          "mean",
+          "sum"
+        ],
+        "focus": [],
+        "score": 50,
+        "automatic": true,
+        "signals": []
+      },
+      {
+        "method": "crosstab",
+        "label": "Cross-tabulate counts",
+        "reason": "Count the records in each observed combination of two fields.",
+        "defaults": {
+          "method": "crosstab",
+          "stat": null,
+          "x": 0,
+          "y": 1,
+          "focus": "highest"
+        },
+        "roles": [
+          [
+            "Columns",
+            "label"
+          ],
+          [
+            "Rows",
+            "label"
+          ]
+        ],
+        "stats": [],
+        "focus": [
+          "highest",
+          "lowest"
+        ],
+        "score": 48,
+        "automatic": false,
+        "signals": []
+      },
+      {
+        "method": "counts",
+        "label": "Count records",
+        "reason": "Record counts preserve the observed labels of source.",
+        "defaults": {
+          "method": "counts",
+          "stat": null,
+          "x": 0,
+          "focus": "highest"
+        },
+        "roles": [
+          [
+            "Group",
+            "label"
+          ]
+        ],
+        "stats": [],
+        "focus": [
+          "highest",
+          "lowest"
+        ],
+        "score": 42,
+        "automatic": true,
+        "signals": []
+      }
+    ],
+    "reason": "Using the selected calculation and field assignments.",
+    "matches": [],
+    "facts": {
+      "nodes": 34,
+      "links": 78,
+      "components": 1,
+      "groups": 4,
+      "peak": 0.43763528138528146,
+      "scope": 78,
+      "used": 78,
+      "excluded": 0
+    },
+    "indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77
+    ],
+    "positions": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78
+    ],
+    "members": {
+      "entities": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        [
+          0,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        [
+          1,
+          16,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        [
+          2,
+          17,
+          24,
+          32,
+          33,
+          34
+        ],
+        [
+          3,
+          35,
+          36
+        ],
+        [
+          4,
+          37,
+          38,
+          39
+        ],
+        [
+          5,
+          35,
+          37,
+          40
+        ],
+        [
+          6,
+          18,
+          25,
+          32
+        ],
+        [
+          7,
+          26,
+          41,
+          42,
+          43
+        ],
+        [
+          27,
+          44
+        ],
+        [
+          8,
+          36,
+          38
+        ],
+        [
+          9
+        ],
+        [
+          10,
+          33
+        ],
+        [
+          11,
+          19,
+          28,
+          34,
+          45
+        ],
+        [
+          46,
+          47
+        ],
+        [
+          48,
+          49
+        ],
+        [
+          39,
+          40
+        ],
+        [
+          12,
+          20
+        ],
+        [
+          50,
+          51
+        ],
+        [
+          13,
+          21,
+          52
+        ],
+        [
+          53,
+          54
+        ],
+        [
+          14,
+          22
+        ],
+        [
+          55,
+          56
+        ],
+        [
+          57,
+          58,
+          59,
+          60,
+          61
+        ],
+        [
+          62,
+          63,
+          64
+        ],
+        [
+          57,
+          62,
+          65
+        ],
+        [
+          66,
+          67
+        ],
+        [
+          29,
+          58,
+          63,
+          68
+        ],
+        [
+          30,
+          69,
+          70
+        ],
+        [
+          59,
+          66,
+          71,
+          72
+        ],
+        [
+          23,
+          41,
+          73,
+          74
+        ],
+        [
+          15,
+          64,
+          65,
+          69,
+          75,
+          76
+        ],
+        [
+          31,
+          42,
+          46,
+          48,
+          50,
+          53,
+          55,
+          60,
+          71,
+          73,
+          75,
+          77
+        ],
+        [
+          43,
+          44,
+          45,
+          47,
+          49,
+          51,
+          52,
+          54,
+          56,
+          61,
+          67,
+          68,
+          70,
+          72,
+          74,
+          76,
+          77
+        ]
+      ],
+      "links": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          8
+        ],
+        [
+          9
+        ],
+        [
+          10
+        ],
+        [
+          11
+        ],
+        [
+          12
+        ],
+        [
+          13
+        ],
+        [
+          14
+        ],
+        [
+          15
+        ],
+        [
+          16
+        ],
+        [
+          17
+        ],
+        [
+          18
+        ],
+        [
+          19
+        ],
+        [
+          20
+        ],
+        [
+          21
+        ],
+        [
+          22
+        ],
+        [
+          23
+        ],
+        [
+          24
+        ],
+        [
+          25
+        ],
+        [
+          26
+        ],
+        [
+          27
+        ],
+        [
+          28
+        ],
+        [
+          29
+        ],
+        [
+          30
+        ],
+        [
+          31
+        ],
+        [
+          32
+        ],
+        [
+          33
+        ],
+        [
+          34
+        ],
+        [
+          35
+        ],
+        [
+          36
+        ],
+        [
+          37
+        ],
+        [
+          38
+        ],
+        [
+          39
+        ],
+        [
+          40
+        ],
+        [
+          41
+        ],
+        [
+          42
+        ],
+        [
+          43
+        ],
+        [
+          44
+        ],
+        [
+          45
+        ],
+        [
+          46
+        ],
+        [
+          47
+        ],
+        [
+          48
+        ],
+        [
+          49
+        ],
+        [
+          50
+        ],
+        [
+          51
+        ],
+        [
+          52
+        ],
+        [
+          53
+        ],
+        [
+          54
+        ],
+        [
+          55
+        ],
+        [
+          56
+        ],
+        [
+          57
+        ],
+        [
+          58
+        ],
+        [
+          59
+        ],
+        [
+          60
+        ],
+        [
+          61
+        ],
+        [
+          62
+        ],
+        [
+          63
+        ],
+        [
+          64
+        ],
+        [
+          65
+        ],
+        [
+          66
+        ],
+        [
+          67
+        ],
+        [
+          68
+        ],
+        [
+          69
+        ],
+        [
+          70
+        ],
+        [
+          71
+        ],
+        [
+          72
+        ],
+        [
+          73
+        ],
+        [
+          74
+        ],
+        [
+          75
+        ],
+        [
+          76
+        ],
+        [
+          77
+        ]
+      ]
+    },
+    "method": "Undirected connections",
+    "scope": "all"
+  },
+  "fileId": "6f29861f3ba147f79a40cd63249bfee0",
+  "fileName": "club.json",
+  "parent": null,
+  "created": 1797584852,
+  "example": false,
+  "title": "Connections between source and target",
+  "caption": "34 endpoints and 78 distinct links, 1 connected component and 4 Louvain groups. Node P00 has the highest normalized betweenness (0.4376).",
+  "question": "用 source 和 target 作为无向关系的两端，weight 作强度，展示社群，找出中介中心性最高的成员。",
+  "snapshot": "ce823a60039cf5019d44d28f28ec2ae608ed2061fcf9c1c7b229c5056270ad2d",
+  "fingerprint": "1895c3b8cff25b57",
+  "profile": {
+    "abstractions": [
+      "network",
+      "multivariate",
+      "network+hierarchy",
+      "table"
+    ],
+    "rows": {
+      "entities": 34,
+      "links": 78
+    },
+    "scale_source": "measured local result",
+    "nodes": 34,
+    "edges": 78,
+    "density": 0.13903743315508021,
+    "directed": false,
+    "weighted": true,
+    "multiple": false,
+    "bipartite": null,
+    "network": {
+      "table": "entities",
+      "key": "id",
+      "edges": "links",
+      "source": "source",
+      "target": "target",
+      "weight": "weight",
+      "directed": false
+    },
+    "tasks": [
+      "topology",
+      "bridges"
+    ],
+    "items": 34,
+    "reasons": [
+      "Using the selected calculation and field assignments."
+    ]
+  },
+  "tables": {
+    "entities": [
+      {
+        "id": "P00",
+        "degree": 16,
+        "component": 1,
+        "community": 1,
+        "betweenness": 0.43763528138528146,
+        "display_betweenness": 0.4376
+      },
+      {
+        "id": "P01",
+        "degree": 9,
+        "component": 1,
+        "community": 2,
+        "betweenness": 0.053936688311688304,
+        "display_betweenness": 0.0539
+      },
+      {
+        "id": "P02",
+        "degree": 10,
+        "component": 1,
+        "community": 2,
+        "betweenness": 0.14365680615680618,
+        "display_betweenness": 0.1437
+      },
+      {
+        "id": "P03",
+        "degree": 6,
+        "component": 1,
+        "community": 2,
+        "betweenness": 0.011909271284271283,
+        "display_betweenness": 0.0119
+      },
+      {
+        "id": "P04",
+        "degree": 3,
+        "component": 1,
+        "community": 1,
+        "betweenness": 0.0006313131313131313,
+        "display_betweenness": 0.0006
+      },
+      {
+        "id": "P05",
+        "degree": 4,
+        "component": 1,
+        "community": 1,
+        "betweenness": 0.02998737373737374,
+        "display_betweenness": 0.03
+      },
+      {
+        "id": "P06",
+        "degree": 4,
+        "component": 1,
+        "community": 1,
+        "betweenness": 0.029987373737373736,
+        "display_betweenness": 0.03
+      },
+      {
+        "id": "P07",
+        "degree": 4,
+        "component": 1,
+        "community": 2,
+        "betweenness": 0,
+        "display_betweenness": 0
+      },
+      {
+        "id": "P08",
+        "degree": 5,
+        "component": 1,
+        "community": 3,
+        "betweenness": 0.05592682780182781,
+        "display_betweenness": 0.0559
+      },
+      {
+        "id": "P09",
+        "degree": 2,
+        "component": 1,
+        "community": 3,
+        "betweenness": 0.0008477633477633478,
+        "display_betweenness": 0.0008
+      },
+      {
+        "id": "P10",
+        "degree": 3,
+        "component": 1,
+        "community": 1,
+        "betweenness": 0.0006313131313131313,
+        "display_betweenness": 0.0006
+      },
+      {
+        "id": "P11",
+        "degree": 1,
+        "component": 1,
+        "community": 1,
+        "betweenness": 0,
+        "display_betweenness": 0
+      },
+      {
+        "id": "P12",
+        "degree": 2,
+        "component": 1,
+        "community": 2,
+        "betweenness": 0,
+        "display_betweenness": 0
+      },
+      {
+        "id": "P13",
+        "degree": 5,
+        "component": 1,
+        "community": 2,
+        "betweenness": 0.04586339586339586,
+        "display_betweenness": 0.0459
+      },
+      {
+        "id": "P14",
+        "degree": 2,
+        "component": 1,
+        "community": 3,
+        "betweenness": 0,
+        "display_betweenness": 0
+      },
+      {
+        "id": "P15",
+        "degree": 2,
+        "component": 1,
+        "community": 3,
+        "betweenness": 0,
+        "display_betweenness": 0
+      },
+      {
+        "id": "P16",
+        "degree": 2,
+        "component": 1,
+        "community": 1,
+        "betweenness": 0,
+        "display_betweenness": 0
+      },
+      {
+        "id": "P17",
+        "degree": 2,
+        "component": 1,
+        "community": 1,
+        "betweenness": 0,
+        "display_betweenness": 0
+      },
+      {
+        "id": "P18",
+        "degree": 2,
+        "component": 1,
+        "community": 3,
+        "betweenness": 0,
+        "display_betweenness": 0
+      },
+      {
+        "id": "P19",
+        "degree": 3,
+        "component": 1,
+        "community": 1,
+        "betweenness": 0.03247504810004811,
+        "display_betweenness": 0.0325
+      },
+      {
+        "id": "P20",
+        "degree": 2,
+        "component": 1,
+        "community": 3,
+        "betweenness": 0,
+        "display_betweenness": 0
+      },
+      {
+        "id": "P21",
+        "degree": 2,
+        "component": 1,
+        "community": 1,
+        "betweenness": 0,
+        "display_betweenness": 0
+      },
+      {
+        "id": "P22",
+        "degree": 2,
+        "component": 1,
+        "community": 3,
+        "betweenness": 0,
+        "display_betweenness": 0
+      },
+      {
+        "id": "P23",
+        "degree": 5,
+        "component": 1,
+        "community": 3,
+        "betweenness": 0.017613636363636363,
+        "display_betweenness": 0.0176
+      },
+      {
+        "id": "P24",
+        "degree": 3,
+        "component": 1,
+        "community": 4,
+        "betweenness": 0.0022095959595959595,
+        "display_betweenness": 0.0022
+      },
+      {
+        "id": "P25",
+        "degree": 3,
+        "component": 1,
+        "community": 4,
+        "betweenness": 0.0038404882154882154,
+        "display_betweenness": 0.0038
+      },
+      {
+        "id": "P26",
+        "degree": 2,
+        "component": 1,
+        "community": 3,
+        "betweenness": 0,
+        "display_betweenness": 0
+      },
+      {
+        "id": "P27",
+        "degree": 4,
+        "component": 1,
+        "community": 3,
+        "betweenness": 0.02233345358345358,
+        "display_betweenness": 0.0223
+      },
+      {
+        "id": "P28",
+        "degree": 3,
+        "component": 1,
+        "community": 4,
+        "betweenness": 0.0017947330447330447,
+        "display_betweenness": 0.0018
+      },
+      {
+        "id": "P29",
+        "degree": 4,
+        "component": 1,
+        "community": 3,
+        "betweenness": 0.0029220779220779218,
+        "display_betweenness": 0.0029
+      },
+      {
+        "id": "P30",
+        "degree": 4,
+        "component": 1,
+        "community": 3,
+        "betweenness": 0.014411976911976909,
+        "display_betweenness": 0.0144
+      },
+      {
+        "id": "P31",
+        "degree": 6,
+        "component": 1,
+        "community": 4,
+        "betweenness": 0.13827561327561325,
+        "display_betweenness": 0.1383
+      },
+      {
+        "id": "P32",
+        "degree": 12,
+        "component": 1,
+        "community": 3,
+        "betweenness": 0.145247113997114,
+        "display_betweenness": 0.1452
+      },
+      {
+        "id": "P33",
+        "degree": 17,
+        "component": 1,
+        "community": 3,
+        "betweenness": 0.30407497594997596,
+        "display_betweenness": 0.3041
+      }
+    ],
+    "links": [
+      {
+        "source": "P00",
+        "target": "P01",
+        "weight": 4,
+        "n": 1
+      },
+      {
+        "source": "P00",
+        "target": "P02",
+        "weight": 5,
+        "n": 1
+      },
+      {
+        "source": "P00",
+        "target": "P03",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P00",
+        "target": "P04",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P00",
+        "target": "P05",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P00",
+        "target": "P06",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P00",
+        "target": "P07",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P00",
+        "target": "P08",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P00",
+        "target": "P10",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P00",
+        "target": "P11",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P00",
+        "target": "P12",
+        "weight": 1,
+        "n": 1
+      },
+      {
+        "source": "P00",
+        "target": "P13",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P00",
+        "target": "P17",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P00",
+        "target": "P19",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P00",
+        "target": "P21",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P00",
+        "target": "P31",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P01",
+        "target": "P02",
+        "weight": 6,
+        "n": 1
+      },
+      {
+        "source": "P01",
+        "target": "P03",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P01",
+        "target": "P07",
+        "weight": 4,
+        "n": 1
+      },
+      {
+        "source": "P01",
+        "target": "P13",
+        "weight": 5,
+        "n": 1
+      },
+      {
+        "source": "P01",
+        "target": "P17",
+        "weight": 1,
+        "n": 1
+      },
+      {
+        "source": "P01",
+        "target": "P19",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P01",
+        "target": "P21",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P01",
+        "target": "P30",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P02",
+        "target": "P03",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P02",
+        "target": "P07",
+        "weight": 4,
+        "n": 1
+      },
+      {
+        "source": "P02",
+        "target": "P08",
+        "weight": 5,
+        "n": 1
+      },
+      {
+        "source": "P02",
+        "target": "P09",
+        "weight": 1,
+        "n": 1
+      },
+      {
+        "source": "P02",
+        "target": "P13",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P02",
+        "target": "P27",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P02",
+        "target": "P28",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P02",
+        "target": "P32",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P03",
+        "target": "P07",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P03",
+        "target": "P12",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P03",
+        "target": "P13",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P04",
+        "target": "P06",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P04",
+        "target": "P10",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P05",
+        "target": "P06",
+        "weight": 5,
+        "n": 1
+      },
+      {
+        "source": "P05",
+        "target": "P10",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P05",
+        "target": "P16",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P06",
+        "target": "P16",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P08",
+        "target": "P30",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P08",
+        "target": "P32",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P08",
+        "target": "P33",
+        "weight": 4,
+        "n": 1
+      },
+      {
+        "source": "P09",
+        "target": "P33",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P13",
+        "target": "P33",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P14",
+        "target": "P32",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P14",
+        "target": "P33",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P15",
+        "target": "P32",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P15",
+        "target": "P33",
+        "weight": 4,
+        "n": 1
+      },
+      {
+        "source": "P18",
+        "target": "P32",
+        "weight": 1,
+        "n": 1
+      },
+      {
+        "source": "P18",
+        "target": "P33",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P19",
+        "target": "P33",
+        "weight": 1,
+        "n": 1
+      },
+      {
+        "source": "P20",
+        "target": "P32",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P20",
+        "target": "P33",
+        "weight": 1,
+        "n": 1
+      },
+      {
+        "source": "P22",
+        "target": "P32",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P22",
+        "target": "P33",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P23",
+        "target": "P25",
+        "weight": 5,
+        "n": 1
+      },
+      {
+        "source": "P23",
+        "target": "P27",
+        "weight": 4,
+        "n": 1
+      },
+      {
+        "source": "P23",
+        "target": "P29",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P23",
+        "target": "P32",
+        "weight": 5,
+        "n": 1
+      },
+      {
+        "source": "P23",
+        "target": "P33",
+        "weight": 4,
+        "n": 1
+      },
+      {
+        "source": "P24",
+        "target": "P25",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P24",
+        "target": "P27",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P24",
+        "target": "P31",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P25",
+        "target": "P31",
+        "weight": 7,
+        "n": 1
+      },
+      {
+        "source": "P26",
+        "target": "P29",
+        "weight": 4,
+        "n": 1
+      },
+      {
+        "source": "P26",
+        "target": "P33",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P27",
+        "target": "P33",
+        "weight": 4,
+        "n": 1
+      },
+      {
+        "source": "P28",
+        "target": "P31",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P28",
+        "target": "P33",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P29",
+        "target": "P32",
+        "weight": 4,
+        "n": 1
+      },
+      {
+        "source": "P29",
+        "target": "P33",
+        "weight": 2,
+        "n": 1
+      },
+      {
+        "source": "P30",
+        "target": "P32",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P30",
+        "target": "P33",
+        "weight": 3,
+        "n": 1
+      },
+      {
+        "source": "P31",
+        "target": "P32",
+        "weight": 4,
+        "n": 1
+      },
+      {
+        "source": "P31",
+        "target": "P33",
+        "weight": 4,
+        "n": 1
+      },
+      {
+        "source": "P32",
+        "target": "P33",
+        "weight": 5,
+        "n": 1
+      }
+    ]
+  },
+  "design": {
+    "card": "vis-spring-links",
+    "selected": "Force-directed placement",
+    "options": [
+      {
+        "name": "Force-directed placement",
+        "basis": "Seeded spring attraction, repulsion and collision forces"
+      }
+    ],
+    "rationale": "力导向网络图适合浏览这组由 34 个成员和 78 条无向连边组成的关系。节点颜色区分按 weight 划分的社群，节点大小表示按无权最短路径计算的中介中心性。快捷选择按中介中心性从高到低选中首位成员，便于查看其在网络中的桥接位置。",
+    "primitives": [
+      "d3.forceSimulation",
+      "d3.forceLink",
+      "d3.forceManyBody",
+      "d3.forceCollide",
+      "d3.scaleSqrt"
+    ],
+    "renderer": "svg",
+    "marks": [
+      {
+        "table": "entities",
+        "tag": "circle",
+        "channels": {
+          "fill": "community",
+          "r": "display_betweenness"
+        }
+      },
+      {
+        "table": "links",
+        "tag": "line",
+        "channels": {}
+      }
+    ],
+    "grammar": {
+      "accepts": "links",
+      "marks": [
+        {
+          "table": "entities",
+          "tag": "circle",
+          "channels": {
+            "fill": "community",
+            "r": "display_betweenness"
+          }
+        },
+        {
+          "table": "links",
+          "tag": "line",
+          "channels": {}
+        }
+      ],
+      "primitives": [
+        "d3.forceSimulation",
+        "d3.forceLink",
+        "d3.forceManyBody",
+        "d3.forceCollide",
+        "d3.scaleSqrt"
+      ],
+      "forces": {
+        "seed": 42,
+        "ticks": 240,
+        "charge": -115,
+        "distance": 52,
+        "padding": 4
+      },
+      "radius": 6,
+      "titles": {
+        "x": "source",
+        "y": "target",
+        "color": "Louvain group"
+      },
+      "accent": "#097d76",
+      "directLabels": {
+        "text": "id",
+        "limit": 5,
+        "compact": 3,
+        "by": "betweenness",
+        "order": "high"
+      }
+    },
+    "interactions": [
+      "hover",
+      "keyboard",
+      "selection",
+      "source records"
+    ],
+    "variant": "vis-spring-links"
+  },
+  "algorithm": "Seeded spring attraction, repulsion and collision forces",
+  "method": "Treat endpoints as undirected. Pool repeated pairs by summing weight. Compute connected components, strength-weighted Louvain groups and unweighted shortest-path betweenness.",
+  "goal": "以 source 和 target 为无向关系的两端，以 weight 为连边强度，展示社群并找出中介中心性最高的成员。",
+  "scope": "78 of 78 rows in scope",
+  "network": {
+    "table": "entities",
+    "key": "id",
+    "edges": "links",
+    "source": "source",
+    "target": "target",
+    "weight": "weight",
+    "directed": false
+  },
+  "operators": [
+    {
+      "op": "graph.components",
+      "table": "entities",
+      "key": "id",
+      "edges": "links",
+      "source": "source",
+      "target": "target",
+      "weight": "weight"
+    },
+    {
+      "op": "graph.louvain",
+      "table": "entities",
+      "key": "id",
+      "edges": "links",
+      "source": "source",
+      "target": "target",
+      "weight": "weight"
+    },
+    {
+      "op": "graph.betweenness",
+      "table": "entities",
+      "key": "id",
+      "edges": "links",
+      "source": "source",
+      "target": "target",
+      "weight": "weight"
+    }
+  ],
+  "lineage": [
+    {
+      "op": "graph.components",
+      "source": "entities",
+      "table": "entities",
+      "fields": [
+        "component"
+      ],
+      "edges": "links",
+      "key": "id",
+      "context": "whole graph",
+      "rows": [
+        {
+          "indexes": [
+            0
+          ],
+          "id": "P00",
+          "incident": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        {
+          "indexes": [
+            1
+          ],
+          "id": "P01",
+          "incident": [
+            0,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ]
+        },
+        {
+          "indexes": [
+            2
+          ],
+          "id": "P02",
+          "incident": [
+            1,
+            16,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ]
+        },
+        {
+          "indexes": [
+            3
+          ],
+          "id": "P03",
+          "incident": [
+            2,
+            17,
+            24,
+            32,
+            33,
+            34
+          ]
+        },
+        {
+          "indexes": [
+            4
+          ],
+          "id": "P04",
+          "incident": [
+            3,
+            35,
+            36
+          ]
+        },
+        {
+          "indexes": [
+            5
+          ],
+          "id": "P05",
+          "incident": [
+            4,
+            37,
+            38,
+            39
+          ]
+        },
+        {
+          "indexes": [
+            6
+          ],
+          "id": "P06",
+          "incident": [
+            5,
+            35,
+            37,
+            40
+          ]
+        },
+        {
+          "indexes": [
+            7
+          ],
+          "id": "P07",
+          "incident": [
+            6,
+            18,
+            25,
+            32
+          ]
+        },
+        {
+          "indexes": [
+            8
+          ],
+          "id": "P08",
+          "incident": [
+            7,
+            26,
+            41,
+            42,
+            43
+          ]
+        },
+        {
+          "indexes": [
+            9
+          ],
+          "id": "P09",
+          "incident": [
+            27,
+            44
+          ]
+        },
+        {
+          "indexes": [
+            10
+          ],
+          "id": "P10",
+          "incident": [
+            8,
+            36,
+            38
+          ]
+        },
+        {
+          "indexes": [
+            11
+          ],
+          "id": "P11",
+          "incident": [
+            9
+          ]
+        },
+        {
+          "indexes": [
+            12
+          ],
+          "id": "P12",
+          "incident": [
+            10,
+            33
+          ]
+        },
+        {
+          "indexes": [
+            13
+          ],
+          "id": "P13",
+          "incident": [
+            11,
+            19,
+            28,
+            34,
+            45
+          ]
+        },
+        {
+          "indexes": [
+            14
+          ],
+          "id": "P14",
+          "incident": [
+            46,
+            47
+          ]
+        },
+        {
+          "indexes": [
+            15
+          ],
+          "id": "P15",
+          "incident": [
+            48,
+            49
+          ]
+        },
+        {
+          "indexes": [
+            16
+          ],
+          "id": "P16",
+          "incident": [
+            39,
+            40
+          ]
+        },
+        {
+          "indexes": [
+            17
+          ],
+          "id": "P17",
+          "incident": [
+            12,
+            20
+          ]
+        },
+        {
+          "indexes": [
+            18
+          ],
+          "id": "P18",
+          "incident": [
+            50,
+            51
+          ]
+        },
+        {
+          "indexes": [
+            19
+          ],
+          "id": "P19",
+          "incident": [
+            13,
+            21,
+            52
+          ]
+        },
+        {
+          "indexes": [
+            20
+          ],
+          "id": "P20",
+          "incident": [
+            53,
+            54
+          ]
+        },
+        {
+          "indexes": [
+            21
+          ],
+          "id": "P21",
+          "incident": [
+            14,
+            22
+          ]
+        },
+        {
+          "indexes": [
+            22
+          ],
+          "id": "P22",
+          "incident": [
+            55,
+            56
+          ]
+        },
+        {
+          "indexes": [
+            23
+          ],
+          "id": "P23",
+          "incident": [
+            57,
+            58,
+            59,
+            60,
+            61
+          ]
+        },
+        {
+          "indexes": [
+            24
+          ],
+          "id": "P24",
+          "incident": [
+            62,
+            63,
+            64
+          ]
+        },
+        {
+          "indexes": [
+            25
+          ],
+          "id": "P25",
+          "incident": [
+            57,
+            62,
+            65
+          ]
+        },
+        {
+          "indexes": [
+            26
+          ],
+          "id": "P26",
+          "incident": [
+            66,
+            67
+          ]
+        },
+        {
+          "indexes": [
+            27
+          ],
+          "id": "P27",
+          "incident": [
+            29,
+            58,
+            63,
+            68
+          ]
+        },
+        {
+          "indexes": [
+            28
+          ],
+          "id": "P28",
+          "incident": [
+            30,
+            69,
+            70
+          ]
+        },
+        {
+          "indexes": [
+            29
+          ],
+          "id": "P29",
+          "incident": [
+            59,
+            66,
+            71,
+            72
+          ]
+        },
+        {
+          "indexes": [
+            30
+          ],
+          "id": "P30",
+          "incident": [
+            23,
+            41,
+            73,
+            74
+          ]
+        },
+        {
+          "indexes": [
+            31
+          ],
+          "id": "P31",
+          "incident": [
+            15,
+            64,
+            65,
+            69,
+            75,
+            76
+          ]
+        },
+        {
+          "indexes": [
+            32
+          ],
+          "id": "P32",
+          "incident": [
+            31,
+            42,
+            46,
+            48,
+            50,
+            53,
+            55,
+            60,
+            71,
+            73,
+            75,
+            77
+          ]
+        },
+        {
+          "indexes": [
+            33
+          ],
+          "id": "P33",
+          "incident": [
+            43,
+            44,
+            45,
+            47,
+            49,
+            51,
+            52,
+            54,
+            56,
+            61,
+            67,
+            68,
+            70,
+            72,
+            74,
+            76,
+            77
+          ]
+        }
+      ]
+    },
+    {
+      "op": "graph.louvain",
+      "source": "entities",
+      "table": "entities",
+      "fields": [
+        "community"
+      ],
+      "edges": "links",
+      "key": "id",
+      "context": "whole graph",
+      "rows": [
+        {
+          "indexes": [
+            0
+          ],
+          "id": "P00",
+          "incident": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        {
+          "indexes": [
+            1
+          ],
+          "id": "P01",
+          "incident": [
+            0,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ]
+        },
+        {
+          "indexes": [
+            2
+          ],
+          "id": "P02",
+          "incident": [
+            1,
+            16,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ]
+        },
+        {
+          "indexes": [
+            3
+          ],
+          "id": "P03",
+          "incident": [
+            2,
+            17,
+            24,
+            32,
+            33,
+            34
+          ]
+        },
+        {
+          "indexes": [
+            4
+          ],
+          "id": "P04",
+          "incident": [
+            3,
+            35,
+            36
+          ]
+        },
+        {
+          "indexes": [
+            5
+          ],
+          "id": "P05",
+          "incident": [
+            4,
+            37,
+            38,
+            39
+          ]
+        },
+        {
+          "indexes": [
+            6
+          ],
+          "id": "P06",
+          "incident": [
+            5,
+            35,
+            37,
+            40
+          ]
+        },
+        {
+          "indexes": [
+            7
+          ],
+          "id": "P07",
+          "incident": [
+            6,
+            18,
+            25,
+            32
+          ]
+        },
+        {
+          "indexes": [
+            8
+          ],
+          "id": "P08",
+          "incident": [
+            7,
+            26,
+            41,
+            42,
+            43
+          ]
+        },
+        {
+          "indexes": [
+            9
+          ],
+          "id": "P09",
+          "incident": [
+            27,
+            44
+          ]
+        },
+        {
+          "indexes": [
+            10
+          ],
+          "id": "P10",
+          "incident": [
+            8,
+            36,
+            38
+          ]
+        },
+        {
+          "indexes": [
+            11
+          ],
+          "id": "P11",
+          "incident": [
+            9
+          ]
+        },
+        {
+          "indexes": [
+            12
+          ],
+          "id": "P12",
+          "incident": [
+            10,
+            33
+          ]
+        },
+        {
+          "indexes": [
+            13
+          ],
+          "id": "P13",
+          "incident": [
+            11,
+            19,
+            28,
+            34,
+            45
+          ]
+        },
+        {
+          "indexes": [
+            14
+          ],
+          "id": "P14",
+          "incident": [
+            46,
+            47
+          ]
+        },
+        {
+          "indexes": [
+            15
+          ],
+          "id": "P15",
+          "incident": [
+            48,
+            49
+          ]
+        },
+        {
+          "indexes": [
+            16
+          ],
+          "id": "P16",
+          "incident": [
+            39,
+            40
+          ]
+        },
+        {
+          "indexes": [
+            17
+          ],
+          "id": "P17",
+          "incident": [
+            12,
+            20
+          ]
+        },
+        {
+          "indexes": [
+            18
+          ],
+          "id": "P18",
+          "incident": [
+            50,
+            51
+          ]
+        },
+        {
+          "indexes": [
+            19
+          ],
+          "id": "P19",
+          "incident": [
+            13,
+            21,
+            52
+          ]
+        },
+        {
+          "indexes": [
+            20
+          ],
+          "id": "P20",
+          "incident": [
+            53,
+            54
+          ]
+        },
+        {
+          "indexes": [
+            21
+          ],
+          "id": "P21",
+          "incident": [
+            14,
+            22
+          ]
+        },
+        {
+          "indexes": [
+            22
+          ],
+          "id": "P22",
+          "incident": [
+            55,
+            56
+          ]
+        },
+        {
+          "indexes": [
+            23
+          ],
+          "id": "P23",
+          "incident": [
+            57,
+            58,
+            59,
+            60,
+            61
+          ]
+        },
+        {
+          "indexes": [
+            24
+          ],
+          "id": "P24",
+          "incident": [
+            62,
+            63,
+            64
+          ]
+        },
+        {
+          "indexes": [
+            25
+          ],
+          "id": "P25",
+          "incident": [
+            57,
+            62,
+            65
+          ]
+        },
+        {
+          "indexes": [
+            26
+          ],
+          "id": "P26",
+          "incident": [
+            66,
+            67
+          ]
+        },
+        {
+          "indexes": [
+            27
+          ],
+          "id": "P27",
+          "incident": [
+            29,
+            58,
+            63,
+            68
+          ]
+        },
+        {
+          "indexes": [
+            28
+          ],
+          "id": "P28",
+          "incident": [
+            30,
+            69,
+            70
+          ]
+        },
+        {
+          "indexes": [
+            29
+          ],
+          "id": "P29",
+          "incident": [
+            59,
+            66,
+            71,
+            72
+          ]
+        },
+        {
+          "indexes": [
+            30
+          ],
+          "id": "P30",
+          "incident": [
+            23,
+            41,
+            73,
+            74
+          ]
+        },
+        {
+          "indexes": [
+            31
+          ],
+          "id": "P31",
+          "incident": [
+            15,
+            64,
+            65,
+            69,
+            75,
+            76
+          ]
+        },
+        {
+          "indexes": [
+            32
+          ],
+          "id": "P32",
+          "incident": [
+            31,
+            42,
+            46,
+            48,
+            50,
+            53,
+            55,
+            60,
+            71,
+            73,
+            75,
+            77
+          ]
+        },
+        {
+          "indexes": [
+            33
+          ],
+          "id": "P33",
+          "incident": [
+            43,
+            44,
+            45,
+            47,
+            49,
+            51,
+            52,
+            54,
+            56,
+            61,
+            67,
+            68,
+            70,
+            72,
+            74,
+            76,
+            77
+          ]
+        }
+      ]
+    },
+    {
+      "op": "graph.betweenness",
+      "source": "entities",
+      "table": "entities",
+      "fields": [
+        "betweenness",
+        "display_betweenness"
+      ],
+      "edges": "links",
+      "key": "id",
+      "context": "whole graph",
+      "rows": [
+        {
+          "indexes": [
+            0
+          ],
+          "id": "P00",
+          "incident": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        {
+          "indexes": [
+            1
+          ],
+          "id": "P01",
+          "incident": [
+            0,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ]
+        },
+        {
+          "indexes": [
+            2
+          ],
+          "id": "P02",
+          "incident": [
+            1,
+            16,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ]
+        },
+        {
+          "indexes": [
+            3
+          ],
+          "id": "P03",
+          "incident": [
+            2,
+            17,
+            24,
+            32,
+            33,
+            34
+          ]
+        },
+        {
+          "indexes": [
+            4
+          ],
+          "id": "P04",
+          "incident": [
+            3,
+            35,
+            36
+          ]
+        },
+        {
+          "indexes": [
+            5
+          ],
+          "id": "P05",
+          "incident": [
+            4,
+            37,
+            38,
+            39
+          ]
+        },
+        {
+          "indexes": [
+            6
+          ],
+          "id": "P06",
+          "incident": [
+            5,
+            35,
+            37,
+            40
+          ]
+        },
+        {
+          "indexes": [
+            7
+          ],
+          "id": "P07",
+          "incident": [
+            6,
+            18,
+            25,
+            32
+          ]
+        },
+        {
+          "indexes": [
+            8
+          ],
+          "id": "P08",
+          "incident": [
+            7,
+            26,
+            41,
+            42,
+            43
+          ]
+        },
+        {
+          "indexes": [
+            9
+          ],
+          "id": "P09",
+          "incident": [
+            27,
+            44
+          ]
+        },
+        {
+          "indexes": [
+            10
+          ],
+          "id": "P10",
+          "incident": [
+            8,
+            36,
+            38
+          ]
+        },
+        {
+          "indexes": [
+            11
+          ],
+          "id": "P11",
+          "incident": [
+            9
+          ]
+        },
+        {
+          "indexes": [
+            12
+          ],
+          "id": "P12",
+          "incident": [
+            10,
+            33
+          ]
+        },
+        {
+          "indexes": [
+            13
+          ],
+          "id": "P13",
+          "incident": [
+            11,
+            19,
+            28,
+            34,
+            45
+          ]
+        },
+        {
+          "indexes": [
+            14
+          ],
+          "id": "P14",
+          "incident": [
+            46,
+            47
+          ]
+        },
+        {
+          "indexes": [
+            15
+          ],
+          "id": "P15",
+          "incident": [
+            48,
+            49
+          ]
+        },
+        {
+          "indexes": [
+            16
+          ],
+          "id": "P16",
+          "incident": [
+            39,
+            40
+          ]
+        },
+        {
+          "indexes": [
+            17
+          ],
+          "id": "P17",
+          "incident": [
+            12,
+            20
+          ]
+        },
+        {
+          "indexes": [
+            18
+          ],
+          "id": "P18",
+          "incident": [
+            50,
+            51
+          ]
+        },
+        {
+          "indexes": [
+            19
+          ],
+          "id": "P19",
+          "incident": [
+            13,
+            21,
+            52
+          ]
+        },
+        {
+          "indexes": [
+            20
+          ],
+          "id": "P20",
+          "incident": [
+            53,
+            54
+          ]
+        },
+        {
+          "indexes": [
+            21
+          ],
+          "id": "P21",
+          "incident": [
+            14,
+            22
+          ]
+        },
+        {
+          "indexes": [
+            22
+          ],
+          "id": "P22",
+          "incident": [
+            55,
+            56
+          ]
+        },
+        {
+          "indexes": [
+            23
+          ],
+          "id": "P23",
+          "incident": [
+            57,
+            58,
+            59,
+            60,
+            61
+          ]
+        },
+        {
+          "indexes": [
+            24
+          ],
+          "id": "P24",
+          "incident": [
+            62,
+            63,
+            64
+          ]
+        },
+        {
+          "indexes": [
+            25
+          ],
+          "id": "P25",
+          "incident": [
+            57,
+            62,
+            65
+          ]
+        },
+        {
+          "indexes": [
+            26
+          ],
+          "id": "P26",
+          "incident": [
+            66,
+            67
+          ]
+        },
+        {
+          "indexes": [
+            27
+          ],
+          "id": "P27",
+          "incident": [
+            29,
+            58,
+            63,
+            68
+          ]
+        },
+        {
+          "indexes": [
+            28
+          ],
+          "id": "P28",
+          "incident": [
+            30,
+            69,
+            70
+          ]
+        },
+        {
+          "indexes": [
+            29
+          ],
+          "id": "P29",
+          "incident": [
+            59,
+            66,
+            71,
+            72
+          ]
+        },
+        {
+          "indexes": [
+            30
+          ],
+          "id": "P30",
+          "incident": [
+            23,
+            41,
+            73,
+            74
+          ]
+        },
+        {
+          "indexes": [
+            31
+          ],
+          "id": "P31",
+          "incident": [
+            15,
+            64,
+            65,
+            69,
+            75,
+            76
+          ]
+        },
+        {
+          "indexes": [
+            32
+          ],
+          "id": "P32",
+          "incident": [
+            31,
+            42,
+            46,
+            48,
+            50,
+            53,
+            55,
+            60,
+            71,
+            73,
+            75,
+            77
+          ]
+        },
+        {
+          "indexes": [
+            33
+          ],
+          "id": "P33",
+          "incident": [
+            43,
+            44,
+            45,
+            47,
+            49,
+            51,
+            52,
+            54,
+            56,
+            61,
+            67,
+            68,
+            70,
+            72,
+            74,
+            76,
+            77
+          ]
+        }
+      ],
+      "display": {
+        "source": "betweenness",
+        "field": "display_betweenness",
+        "decimals": 4
+      }
+    }
+  ],
+  "measurements": [
+    {
+      "op": "graph.components",
+      "method": "Connected components of the undirected graph, including isolates.",
+      "input": "entities",
+      "output": "entities",
+      "rows": 34,
+      "elapsed_ms": 1,
+      "count": 1,
+      "networkx": "3.5"
+    },
+    {
+      "op": "graph.louvain",
+      "method": "Louvain modularity groups. Edge weights represent strength.",
+      "input": "entities",
+      "output": "entities",
+      "rows": 34,
+      "elapsed_ms": 6.6,
+      "networkx": "3.5",
+      "seed": 42,
+      "levels": 2,
+      "groups": 4,
+      "modularity": 0.4266224396094526,
+      "resolution": 1
+    },
+    {
+      "op": "graph.betweenness",
+      "method": "Normalized betweenness on minimum-hop paths. Equal paths share credit.",
+      "input": "entities",
+      "output": "entities",
+      "rows": 34,
+      "elapsed_ms": 5.9,
+      "networkx": "3.5",
+      "distance": "hops",
+      "normalization": "global",
+      "display": {
+        "source": "betweenness",
+        "field": "display_betweenness",
+        "decimals": 4
+      }
+    }
+  ],
+  "selection": {},
+  "queries": {},
+  "history": [
+    {
+      "role": "DataProfiler",
+      "action": "Profile approved",
+      "detail": "3 fields · 78 rows",
+      "seconds": 5.291
+    },
+    {
+      "role": "Planner",
+      "action": "以 source 和 target 为无向关系的两端，以 weight 为连边强度，展示社群并找出中介中心性最高的成员。",
+      "detail": "该方法可合并重复边，并用连边强度进行 Louvain 社群划分。中介中心性按无权最短路径计算并归一化，weight 不作为路径距离。",
+      "seconds": 5.292
+    },
+    {
+      "role": "Analyst",
+      "action": "Undirected connections",
+      "detail": "第 0、1 列作为无向关系的两端，第 2 列作为社群划分的连边强度。中介中心性按无权最短路径计算并归一化，报告得分最高的成员。",
+      "seconds": 5.292
+    },
+    {
+      "role": "Browser",
+      "action": "Compute from local rows",
+      "detail": "Treat endpoints as undirected. Pool repeated pairs by summing weight. Compute connected components, strength-weighted Louvain groups and unweighted shortest-path betweenness.",
+      "seconds": 5.292
+    },
+    {
+      "role": "Analyst",
+      "action": "graph.components",
+      "detail": "Connected components of the undirected graph, including isolates.",
+      "seconds": 5.292,
+      "measurement": {
+        "op": "graph.components",
+        "method": "Connected components of the undirected graph, including isolates.",
+        "input": "entities",
+        "output": "entities",
+        "rows": 34,
+        "elapsed_ms": 1,
+        "count": 1,
+        "networkx": "3.5"
+      }
+    },
+    {
+      "role": "Analyst",
+      "action": "graph.louvain",
+      "detail": "Louvain modularity groups. Edge weights represent strength.",
+      "seconds": 5.292,
+      "measurement": {
+        "op": "graph.louvain",
+        "method": "Louvain modularity groups. Edge weights represent strength.",
+        "input": "entities",
+        "output": "entities",
+        "rows": 34,
+        "elapsed_ms": 6.6,
+        "networkx": "3.5",
+        "seed": 42,
+        "levels": 2,
+        "groups": 4,
+        "modularity": 0.4266224396094526,
+        "resolution": 1
+      }
+    },
+    {
+      "role": "Analyst",
+      "action": "graph.betweenness",
+      "detail": "Normalized betweenness on minimum-hop paths. Equal paths share credit.",
+      "seconds": 5.292,
+      "measurement": {
+        "op": "graph.betweenness",
+        "method": "Normalized betweenness on minimum-hop paths. Equal paths share credit.",
+        "input": "entities",
+        "output": "entities",
+        "rows": 34,
+        "elapsed_ms": 5.9,
+        "networkx": "3.5",
+        "distance": "hops",
+        "normalization": "global",
+        "display": {
+          "source": "betweenness",
+          "field": "display_betweenness",
+          "decimals": 4
+        }
+      }
+    },
+    {
+      "role": "Visualization",
+      "action": "Force-directed placement",
+      "detail": "力导向网络图适合浏览这组由 34 个成员和 78 条无向连边组成的关系。节点颜色区分按 weight 划分的社群，节点大小表示按无权最短路径计算的中介中心性。快捷选择按中介中心性从高到低选中首位成员，便于查看其在网络中的桥接位置。",
+      "seconds": 5.292
+    },
+    {
+      "role": "Verifier",
+      "action": "Checked bindings and sample interactions",
+      "detail": "112 marks · 3 viewports",
+      "seconds": 9.496
+    },
+    {
+      "role": "Reviewer",
+      "action": "Checked the plan and measured bindings",
+      "detail": "端点与强度绑定正确，行数核算一致且交互检查通过；图中颜色区分加权社群，节点大小表示无权中介中心性，快捷选择可定位得分最高的成员而不筛除其他成员。",
+      "seconds": 9.496
+    }
+  ],
+  "libraries": {
+    "d3": "7.9.0",
+    "@observablehq/plot": "0.6.17"
+  },
+  "model": "gpt-6.2-sol",
+  "tokens": 4067,
+  "calls": 4,
+  "costs": null,
+  "agents": {
+    "question": "用 source 和 target 作为无向关系的两端，weight 作强度，展示社群，找出中介中心性最高的成员。",
+    "profile": {
+      "size": 78,
+      "scope": "all",
+      "fields": [
+        {
+          "index": 0,
+          "name": "source",
+          "kind": "category",
+          "unit": "",
+          "valid": 78,
+          "missing": 0,
+          "invalid": 0,
+          "distinct": 26
+        },
+        {
+          "index": 1,
+          "name": "target",
+          "kind": "category",
+          "unit": "",
+          "valid": 78,
+          "missing": 0,
+          "invalid": 0,
+          "distinct": 25
+        },
+        {
+          "index": 2,
+          "name": "weight",
+          "kind": "number",
+          "unit": "",
+          "valid": 78,
+          "missing": 0,
+          "invalid": 0,
+          "distinct": 7
+        }
+      ],
+      "available": [
+        "compare",
+        "connections",
+        "counts",
+        "crosstab",
+        "distribution"
+      ],
+      "previous": null
+    },
+    "planner": {
+      "method": "connections",
+      "goal": "以 source 和 target 为无向关系的两端，以 weight 为连边强度，展示社群并找出中介中心性最高的成员。",
+      "reason": "该方法可合并重复边，并用连边强度进行 Louvain 社群划分。中介中心性按无权最短路径计算并归一化，weight 不作为路径距离。",
+      "alternative": "交叉表可统计端点配对的出现次数，但两列的类别数均超过其上限，且它无法识别社群或计算中介中心性。"
+    },
+    "analyst": {
+      "x": 0,
+      "y": 1,
+      "z": 2,
+      "stat": null,
+      "period": null,
+      "focus": null,
+      "reason": "第 0、1 列作为无向关系的两端，第 2 列作为社群划分的连边强度。中介中心性按无权最短路径计算并归一化，报告得分最高的成员。"
+    },
+    "measurements": {
+      "used": 78,
+      "excluded": 0,
+      "tables": {
+        "entities": 34,
+        "links": 78
+      },
+      "views": [
+        "vis-spring-links"
+      ],
+      "selectable": [
+        "betweenness",
+        "degree"
+      ]
+    },
+    "visualization": {
+      "view": "vis-spring-links",
+      "accent": "teal",
+      "spotlight": {
+        "field": "betweenness",
+        "order": "high",
+        "count": 1
+      },
+      "reason": "力导向网络图适合浏览这组由 34 个成员和 78 条无向连边组成的关系。节点颜色区分按 weight 划分的社群，节点大小表示按无权最短路径计算的中介中心性。快捷选择按中介中心性从高到低选中首位成员，便于查看其在网络中的桥接位置。"
+    },
+    "checks": [
+      {
+        "width": 900,
+        "height": 560,
+        "marks": 112,
+        "tooltip": true,
+        "keyboard": true,
+        "click": true,
+        "covered": 112
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "marks": 112,
+        "tooltip": true,
+        "keyboard": true,
+        "click": true,
+        "covered": 112
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "marks": 112,
+        "tooltip": true,
+        "keyboard": true,
+        "click": true,
+        "covered": 112
+      }
+    ],
+    "reviewer": {
+      "approved": true,
+      "reason": "端点与强度绑定正确，行数核算一致且交互检查通过；图中颜色区分加权社群，节点大小表示无权中介中心性，快捷选择可定位得分最高的成员而不筛除其他成员。"
+    }
+  },
+  "spotlight": {
+    "field": "betweenness",
+    "order": "high",
+    "count": 1,
+    "label": "Betweenness",
+    "table": "entities",
+    "indices": [
+      0
+    ]
+  },
+  "checks": {
+    "views": [
+      {
+        "width": 900,
+        "height": 560,
+        "marks": 112,
+        "bindings": [
+          {
+            "table": "entities",
+            "covered": 34,
+            "total": 34,
+            "coverage": 1
+          },
+          {
+            "table": "links",
+            "covered": 78,
+            "total": 78,
+            "coverage": 1
+          }
+        ],
+        "tooltip": true,
+        "select": true,
+        "keyboard_select": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "marks": 112,
+        "bindings": [
+          {
+            "table": "entities",
+            "covered": 34,
+            "total": 34,
+            "coverage": 1
+          },
+          {
+            "table": "links",
+            "covered": 78,
+            "total": 78,
+            "coverage": 1
+          }
+        ],
+        "tooltip": true,
+        "select": true,
+        "keyboard_select": true
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "marks": 112,
+        "bindings": [
+          {
+            "table": "entities",
+            "covered": 34,
+            "total": 34,
+            "coverage": 1
+          },
+          {
+            "table": "links",
+            "covered": 78,
+            "total": 78,
+            "coverage": 1
+          }
+        ],
+        "tooltip": true,
+        "select": true,
+        "keyboard_select": true
+      }
+    ],
+    "marks": 112,
+    "byTable": {
+      "entities": 34,
+      "links": 78
+    },
+    "protocol": "browser-bindings-and-sample-interactions-v1"
+  },
+  "receipts": [
+    {
+      "role": "planner",
+      "model": "gpt-6.2-sol",
+      "prompt": "file-planner.v1",
+      "tokens": 1118,
+      "temperature": 0.15,
+      "seed": null,
+      "cost": null,
+      "elapsed_ms": 4247
+    },
+    {
+      "role": "analyst",
+      "model": "gpt-6.2-sol",
+      "prompt": "file-analyst.v1",
+      "tokens": 796,
+      "temperature": 0.15,
+      "seed": null,
+      "cost": null,
+      "elapsed_ms": 3471
+    },
+    {
+      "role": "visualization",
+      "model": "gpt-6.2-sol",
+      "prompt": "file-visualization.v1",
+      "tokens": 1026,
+      "temperature": 0.15,
+      "seed": null,
+      "cost": null,
+      "elapsed_ms": 4489
+    },
+    {
+      "role": "reviewer",
+      "model": "gpt-6.2-sol",
+      "prompt": "file-reviewer.v1",
+      "tokens": 1127,
+      "temperature": 0.15,
+      "seed": null,
+      "cost": null,
+      "elapsed_ms": 2928
+    }
+  ],
+  "trace": [
+    {
+      "run_id": "file-a3749257212e49e2a2eee3e8b7cce9fd",
+      "node": "DataProfiler",
+      "role": "DataProfiler",
+      "action": "Profile approved",
+      "detail": "3 fields · 78 rows",
+      "seconds": 5.291
+    },
+    {
+      "run_id": "file-a3749257212e49e2a2eee3e8b7cce9fd",
+      "node": "Planner",
+      "role": "planner",
+      "action": "以 source 和 target 为无向关系的两端，以 weight 为连边强度，展示社群并找出中介中心性最高的成员。",
+      "detail": "该方法可合并重复边，并用连边强度进行 Louvain 社群划分。中介中心性按无权最短路径计算并归一化，weight 不作为路径距离。",
+      "seconds": 5.292,
+      "model": "gpt-6.2-sol",
+      "prompt": "file-planner.v1",
+      "tokens": 1118,
+      "temperature": 0.15,
+      "seed": null,
+      "cost": null,
+      "elapsed_ms": 4247
+    },
+    {
+      "run_id": "file-a3749257212e49e2a2eee3e8b7cce9fd",
+      "node": "Analyst",
+      "role": "analyst",
+      "action": "Undirected connections",
+      "detail": "第 0、1 列作为无向关系的两端，第 2 列作为社群划分的连边强度。中介中心性按无权最短路径计算并归一化，报告得分最高的成员。",
+      "seconds": 5.292,
+      "model": "gpt-6.2-sol",
+      "prompt": "file-analyst.v1",
+      "tokens": 796,
+      "temperature": 0.15,
+      "seed": null,
+      "cost": null,
+      "elapsed_ms": 3471
+    },
+    {
+      "run_id": "file-a3749257212e49e2a2eee3e8b7cce9fd",
+      "node": "Browser",
+      "role": "Browser",
+      "action": "Compute from local rows",
+      "detail": "Treat endpoints as undirected. Pool repeated pairs by summing weight. Compute connected components, strength-weighted Louvain groups and unweighted shortest-path betweenness.",
+      "seconds": 5.292
+    },
+    {
+      "run_id": "file-a3749257212e49e2a2eee3e8b7cce9fd",
+      "node": "Analyst",
+      "role": "analyst",
+      "action": "graph.components",
+      "detail": "Connected components of the undirected graph, including isolates.",
+      "seconds": 5.292,
+      "measurement": {
+        "op": "graph.components",
+        "method": "Connected components of the undirected graph, including isolates.",
+        "input": "entities",
+        "output": "entities",
+        "rows": 34,
+        "elapsed_ms": 1,
+        "count": 1,
+        "networkx": "3.5"
+      },
+      "model": "gpt-6.2-sol",
+      "prompt": "file-analyst.v1",
+      "tokens": 796,
+      "temperature": 0.15,
+      "seed": null,
+      "cost": null,
+      "elapsed_ms": 3471
+    },
+    {
+      "run_id": "file-a3749257212e49e2a2eee3e8b7cce9fd",
+      "node": "Analyst",
+      "role": "analyst",
+      "action": "graph.louvain",
+      "detail": "Louvain modularity groups. Edge weights represent strength.",
+      "seconds": 5.292,
+      "measurement": {
+        "op": "graph.louvain",
+        "method": "Louvain modularity groups. Edge weights represent strength.",
+        "input": "entities",
+        "output": "entities",
+        "rows": 34,
+        "elapsed_ms": 6.6,
+        "networkx": "3.5",
+        "seed": 42,
+        "levels": 2,
+        "groups": 4,
+        "modularity": 0.4266224396094526,
+        "resolution": 1
+      },
+      "model": "gpt-6.2-sol",
+      "prompt": "file-analyst.v1",
+      "tokens": 796,
+      "temperature": 0.15,
+      "seed": null,
+      "cost": null,
+      "elapsed_ms": 3471
+    },
+    {
+      "run_id": "file-a3749257212e49e2a2eee3e8b7cce9fd",
+      "node": "Analyst",
+      "role": "analyst",
+      "action": "graph.betweenness",
+      "detail": "Normalized betweenness on minimum-hop paths. Equal paths share credit.",
+      "seconds": 5.292,
+      "measurement": {
+        "op": "graph.betweenness",
+        "method": "Normalized betweenness on minimum-hop paths. Equal paths share credit.",
+        "input": "entities",
+        "output": "entities",
+        "rows": 34,
+        "elapsed_ms": 5.9,
+        "networkx": "3.5",
+        "distance": "hops",
+        "normalization": "global",
+        "display": {
+          "source": "betweenness",
+          "field": "display_betweenness",
+          "decimals": 4
+        }
+      },
+      "model": "gpt-6.2-sol",
+      "prompt": "file-analyst.v1",
+      "tokens": 796,
+      "temperature": 0.15,
+      "seed": null,
+      "cost": null,
+      "elapsed_ms": 3471
+    },
+    {
+      "run_id": "file-a3749257212e49e2a2eee3e8b7cce9fd",
+      "node": "Visualization",
+      "role": "visualization",
+      "action": "Force-directed placement",
+      "detail": "力导向网络图适合浏览这组由 34 个成员和 78 条无向连边组成的关系。节点颜色区分按 weight 划分的社群，节点大小表示按无权最短路径计算的中介中心性。快捷选择按中介中心性从高到低选中首位成员，便于查看其在网络中的桥接位置。",
+      "seconds": 5.292,
+      "model": "gpt-6.2-sol",
+      "prompt": "file-visualization.v1",
+      "tokens": 1026,
+      "temperature": 0.15,
+      "seed": null,
+      "cost": null,
+      "elapsed_ms": 4489
+    },
+    {
+      "run_id": "file-a3749257212e49e2a2eee3e8b7cce9fd",
+      "node": "Verifier",
+      "role": "Verifier",
+      "action": "Checked bindings and sample interactions",
+      "detail": "112 marks · 3 viewports",
+      "seconds": 9.496
+    },
+    {
+      "run_id": "file-a3749257212e49e2a2eee3e8b7cce9fd",
+      "node": "Reviewer",
+      "role": "reviewer",
+      "action": "Checked the plan and measured bindings",
+      "detail": "端点与强度绑定正确，行数核算一致且交互检查通过；图中颜色区分加权社群，节点大小表示无权中介中心性，快捷选择可定位得分最高的成员而不筛除其他成员。",
+      "seconds": 9.496,
+      "model": "gpt-6.2-sol",
+      "prompt": "file-reviewer.v1",
+      "tokens": 1127,
+      "temperature": 0.15,
+      "seed": null,
+      "cost": null,
+      "elapsed_ms": 2928
+    },
+    {
+      "run_id": "file-a3749257212e49e2a2eee3e8b7cce9fd",
+      "node": "Browser",
+      "model": null,
+      "calls": 0,
+      "tokens": 0,
+      "cost": 0,
+      "engine": "file-browser-v1",
+      "elapsed_ms": 9496.4,
+      "digest": "ce823a60039cf5019d44d28f28ec2ae608ed2061fcf9c1c7b229c5056270ad2d",
+      "config": {
+        "method": "connections",
+        "stat": null,
+        "x": 0,
+        "y": 1,
+        "z": 2,
+        "types": {}
+      },
+      "sheet": "edges",
+      "facts": {
+        "nodes": 34,
+        "links": 78,
+        "components": 1,
+        "groups": 4,
+        "peak": 0.43763528138528146,
+        "scope": 78,
+        "used": 78,
+        "excluded": 0
+      }
+    }
+  ]
+}

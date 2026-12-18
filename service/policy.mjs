@@ -42,12 +42,12 @@ function safeStart(ctx, methods) {
   return b === null || keys(b,['method', ...bindingKeys]) && typeof b.method === 'string' &&
     Object.hasOwn(methods,b.method) && binding(b,p.fields,methods[b.method],true)
 }
-function measurements(m, n, designs) {
+function measurements(m, n, designs, method) {
   if (!keys(m,['used','excluded','tables','views','selectable']) || !count(m.used,1) ||
       !count(m.excluded) || m.used + m.excluded !== n ||
       !list(m.views,16,v => typeof v === 'string' && Object.hasOwn(designs,v)) || !distinct(m.views)) return false
   const first = designs[m.views[0]]
-  return keys(m.tables,first.marks.map(x => x.table)) && Object.values(m.tables).every(x => count(x,1)) &&
+  return method?.outputs.includes(first.accepts) && keys(m.tables,first.marks.map(x => x.table)) && Object.values(m.tables).every(x => count(x,1)) &&
     m.views.every(id => designs[id].accepts === first.accepts) &&
     list(m.selectable,32,s => typeof s === 'string' && Object.hasOwn(first.fields,s),0) && distinct(m.selectable)
 }
@@ -67,7 +67,7 @@ export function validateStep(data, catalog) {
   else requireThat(c?.profile && c.planner && (step < 2 || c.analyst) &&
     (step < 3 || c.visualization && c.measurements?.tables))
   if (step < 2) requireThat(report === null)
-  if (step === 2) requireThat(measurements(report,c.profile.size,catalog.designs))
+  if (step === 2) requireThat(measurements(report,c.profile.size,catalog.designs,catalog.methods[c.planner.method]))
   if (step === 3) requireThat(checks(report,Object.values(c.measurements.tables).reduce((a,b) => a+b,0)))
 }
 export function prepare(data, catalog) {

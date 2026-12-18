@@ -4,16 +4,16 @@
     "sha256": "43e455c0c30f54bf4c2e83864402ca44f116e80bb53f2f0bd0ce214f285fb06b"
   },
   "app.css": {
-    "bytes": 42712,
-    "sha256": "15014ffb111f6171d1a8237cf81d4c389f00e08e8b13c3ac90e2646ae873a169"
+    "bytes": 49451,
+    "sha256": "78c84be9203afc83c827b10906bc483959d3493a3d67c593658d109c86eae9a3"
   },
   "app.js": {
-    "bytes": 828247,
-    "sha256": "73547e3b8cb77a3bcdc421f32228eea3d2c9f3ed176303e07cb63359b364d302"
+    "bytes": 852863,
+    "sha256": "56d426e4710051a751982090ae48bc57ee0faf0ee20ea2a3c4afb2f8fb6df824"
   },
   "engine.zip": {
-    "bytes": 1429024,
-    "sha256": "a8afa139eca1d3d31975f5b1d5c558db9bac7d7054a35aba0b79c234e087768a"
+    "bytes": 1433662,
+    "sha256": "aa4b0d9ba9c10f57907bc8d3bc4494af4a72e854ca0a30745e3efe61311e6966"
   },
   "examples/atmosphere.xlsx": {
     "bytes": 6682,
@@ -57,6 +57,6 @@
   },
   "worker.js": {
     "bytes": 1956,
-    "sha256": "1397d0030f0ddfaa117681a0551c1ac41c02c9119482a1cd2e6101726866dba9"
+    "sha256": "c114d8fcc277185c3adaff5e58e6c825911e45a3f69fe39a40f4b49ecc2cc505"
   }
 }

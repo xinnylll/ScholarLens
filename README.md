@@ -12,7 +12,11 @@
 
 **[Try a different question](https://xinnylll.github.io/ScholarLens/#turn-4)** · How concentrated are citations to papers published in 2022? Open any bar to check its ranked paper IDs. This independent run starts with no earlier result or selection.
 
-The public page replays real `gpt-6.2-sol` results. It starts in Chinese to match the original figures. Choose **English** for English navigation and reading notes. Select a mark to inspect its source row. **Data & SQL**, **Code** and **Activity** expose the computation, generated program and repair history. New questions run in the local app. The static page makes no model calls.
+The public page replays real `gpt-6.2-sol` results. It starts in Chinese to match the original figures. Choose **English** for English navigation and reading notes. Select a mark to inspect its source row. **Data & SQL**, **Code** and **Activity** expose the computation, generated program and repair history. For new questions about the article corpus, run the local app. Replaying a study makes no model calls.
+
+**[Use your own CSV, Excel or JSON file](https://xinnylll.github.io/ScholarLens/#files)** · Analyze locally in the tab. The [file agents](https://xinnylll.github.io/ScholarLens/#live) currently offer a field-summary preview and three real interactive runs. The separate model service is private. [What runs where](docs/file-agents.md)
+
+[Penguin body mass](https://xinnylll.github.io/ScholarLens/#file-run/csv) · [Atmospheric CO₂](https://xinnylll.github.io/ScholarLens/#file-run/xlsx) · [Social network](https://xinnylll.github.io/ScholarLens/#file-run/json)
 
 ## How it works
 
@@ -24,7 +28,7 @@ The public page replays real `gpt-6.2-sol` results. It starts in Chinese to matc
 | [Verifier](scripts/preflight.mjs) and [Reviewer](engine/prompts/reviewer.v4.md) | Chrome checks marks, encodings, interactions and layout at three sizes. An undersized dominant component can trigger a new rendering. The Reviewer can request a repair. |
 | [Follow-up](engine/agents.py) | Selected row indices constrain new queries. A layout-only change reuses the prior tables. |
 
-The [file analysis service](service/worker.mjs) is a separate four-role workflow for explicitly authorized file questions. It uses typed calculations and constrained visual specifications with browser-side row inspection. The [service plan](docs/plan/sol-files.md) describes the disclosure and review boundaries.
+The [file analysis service](service/worker.mjs) is a separate four-role workflow for explicitly authorized file questions. It uses typed calculations and constrained visual specifications with browser-side row inspection. The [public records](docs/file-runs/sol-v1/manifest.json) include all four roles. The [service plan](docs/plan/sol-files.md) describes disclosure and verification.
 
 The [follow-up study](docs/revised-study.md) inherits Q1 unchanged from the [v3 study](docs/live-study.md). Q2, Q3 and the independent question use v4, recorded across several revisions. At 900 × 560, the main component in Q2 went from 6.1% to 58.9% of the SVG plot by [bounding-box area](docs/results/v4-geometry.json). Q3 shows nine names at this size. Its ring layout has fewer node–edge overlaps and more crossings.
 

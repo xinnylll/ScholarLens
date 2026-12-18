@@ -1,0 +1,28 @@
+{
+  "release": "sol-v1",
+  "model": "gpt-6.2-sol",
+  "service_revision": "f7cf4c9e4aef0a700e32199402cb1ba57fccf8ff",
+  "files": {
+    "csv": {
+      "source": "penguins.csv",
+      "source_sha256": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93",
+      "tokens": 4769,
+      "json_sha256": "55f403119a1cfa4004679dd4fc46d2ade77ce8fd7366d8c857b1d2a273a73913",
+      "html_sha256": "4fcc4aee7599ecf27f01bd594e942efc708b2d00e4973240384157d2cb46c8f4"
+    },
+    "xlsx": {
+      "source": "atmosphere.xlsx",
+      "source_sha256": "1b6b028c35a9b0d039511851c846175137ed230433e1f4a6efb48740f2da5d67",
+      "tokens": 4318,
+      "json_sha256": "ccea43f24a581bb60632ba22ce18465331b6b63d4267195f424d0bd40ed3763b",
+      "html_sha256": "a0cebc5bb344b64314b3735dc9d37c5b7796339b09a1d056c31bc59dc9d2cd7f"
+    },
+    "json": {
+      "source": "club.json",
+      "source_sha256": "ce823a60039cf5019d44d28f28ec2ae608ed2061fcf9c1c7b229c5056270ad2d",
+      "tokens": 4067,
+      "json_sha256": "a7d8ab30d87ac9bbf889e469885e403174bedf26495d03bf1c8733174fd02dd3",
+      "html_sha256": "60f16f48df3a480c26987fa30922d481581852b55b0ed5ced00cdeeae2f2e061"
+    }
+  }
+}

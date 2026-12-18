@@ -82,7 +82,7 @@ class PagesTests(unittest.TestCase):
         with self.assertRaises(FileError):
             engine.handle("unrecognized", {})
 
-    def test_distribution_has_exact_hashes_and_no_backend(self):
+    def test_distribution_has_exact_hashes_and_no_provider_credentials(self):
         manifest = json.loads((PUBLIC / "manifest.json").read_bytes())
         paths = {path.relative_to(PUBLIC).as_posix() for path in PUBLIC.rglob("*") if path.is_file()}
         self.assertEqual(paths, set(manifest) | {"manifest.json"})
@@ -96,7 +96,13 @@ class PagesTests(unittest.TestCase):
         for name in ("app.js", "worker.js"):
             js = (PUBLIC / name).read_bytes()
             self.assertNotIn(b"/api/", js)
-            self.assertNotIn(b"Authorization:", js)
+            for forbidden in (b"Authorization:", b"FILE_PROVIDER_KEY", b"FILE_SIGNING_KEY",
+                              b"/chat/completions", b"FILE_ACCESS_CODE", b"168hours.top"):
+                self.assertNotIn(forbidden, js)
+        settings = json.loads((ROOT / "pages/file-access.json").read_bytes())
+        self.assertEqual(set(settings), {"origin", "audience"})
+        self.assertIn(settings["audience"], ("owner", "reviewers"))
+        self.assertIn("connect-src 'self' " + settings["origin"] + ";", index)
         with ZipFile(PUBLIC / "engine.zip") as archive:
             permitted = {"engine/" + path for path in MODULES}
             self.assertEqual({n for n in archive.namelist() if n.startswith("engine/")}, permitted)

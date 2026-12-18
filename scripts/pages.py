@@ -27,7 +27,7 @@ RUNTIME = ("pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "pyodide-lock.jso
 MODULES = (
     "__init__.py", "serialization.py", "compute/__init__.py", "compute/graph.py", "compute/stats.py",
     "vis/__init__.py", "vis/retrieval.py", "vis/profile.py", "vis/signals.yaml", "files/__init__.py",
-    "files/analysis.py", "files/encoding.py", "files/store.py", "files/planner.py", "files/methods.yaml",
+    "files/analysis.py", "files/assisted.py", "files/encoding.py", "files/store.py", "files/planner.py", "files/methods.yaml",
     "files/profile.py", "files/measures.py", "files/reader.py",
 )
 

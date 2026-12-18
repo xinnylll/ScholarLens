@@ -15,3 +15,9 @@ Keep the existing article replays, review Worker and device-only file workflow i
 ## Checks
 
 Use fake responses for all automated tests. Exercise the Worker against SQLite, including wrong codes, races, replay, altered context, malformed outputs, deadlines and outages. Verify the Python worker's minimized projection, typed bindings, selected rows, design and publication gates. Drive desktop and mobile Pages with synthetic inputs, capture request bodies, check no egress before consent or after cancellation, and inspect interactive exports. Run the core suites, artifact hashes, Pages build and publication checks. Verify the hosted service separately with public or synthetic inputs only. Never include access credentials in screenshots, logs, test fixtures, URLs or Git.
+
+## Publishing with a private origin
+
+A public Pages URL alone cannot run the provider client. Ship a compile-time audience setting. While the separate origin remains restricted, the production UI offers the local disclosure preview and on-device analysis, omits the access-code form, and refuses outbound calls. Use loopback with a controlled test transport for authentication tests. The access-code check on the server remains mandatory in either audience.
+
+Publish three successful public-data exports, unchanged, under a new immutable path. A read-only route verifies each record against its SHA-256 before rendering, shows decisions and selection provenance, and never enters upload history or provides input to a new question. Test record digests, independent data recomputation, selection and link navigation, blocked service access and zero outbound POSTs in private preview.

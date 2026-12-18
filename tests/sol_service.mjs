@@ -7,7 +7,7 @@ const profile = {scope:'all', size:4, fields:['area','mass'].map((name,index)=>(
   kind:index ? 'number' : 'category',valid:4,missing:0,invalid:0,distinct:index?4:2,unit:''})),
   available:['compare','counts'], previous:null}
 const start = () => ({job:crypto.randomUUID(),step:0,context:{question:'Median mass by area',profile}, report:null})
-const measurements = {used:4,excluded:0,tables:{observations:2},selectable:['value','n'].slice(0,1),
+const measurements = {used:4,excluded:0,tables:{observations:2},selectable:['value'],
   views:Object.keys(fixtures.designs).filter(k => fixtures.designs[k].accepts === 'ranked')}
 const checks = [[900,560],[390,844],[1440,900]].map(([width,height])=>({width,height,
   marks:2,covered:2,tooltip:true,keyboard:true,click:true}))
@@ -44,10 +44,18 @@ assert.equal(calls.length,1)
 assert.equal(first.receipt.model,'gpt-6.2-sol')
 assert.equal(first.receipt.tokens,120)
 assert.match(calls[0].url,/^https:\/\/www\.168hours\.top:20004\/v1\/chat\/completions$/)
-assert.equal(calls[0].options.redirect,'error')
+assert.equal(calls[0].options.redirect,'manual')
 assert.equal(calls[0].message.stream,true)
 assert.equal(calls[0].message.model,first.receipt.model)
 assert.equal(calls[0].message.messages.length,2)
+assert.deepEqual(Object.keys(calls[0].data.methods),profile.available)
+assert(Object.values(fixtures.methods).every(method=>method.capabilities && !method.keywords))
+assert.match(fixtures.methods.connections.capabilities,/Louvain.*betweenness/)
+for (const method of Object.values(fixtures.methods)) {
+  assert.equal(method.outputs.length, method.presentations.length)
+  assert(method.presentations.every(choices=>choices.length>0))
+}
+assert(calls[0].data.methods.compare.presentations.flat().some(name=>/horizontal bars/i.test(name)))
 for(const s of [a,b,...Object.values(env).filter(x=>typeof x==='string')]){
   assert(!JSON.stringify(first).includes(s))
   assert(!JSON.stringify(calls[0].message).includes(s))
@@ -60,7 +68,8 @@ const analyst = await (await status(send(second),200)).json()
 await status(send(second),409)
 assert.equal(calls.length,2)
 const third = {...req,context:analyst.context,step:2,report:measurements}
-for (const invalid of [{used:5},{views:['constructor']},{tables:{rows:2}},{selectable:['secret']},{cells:[1]}]) {
+const incompatible = Object.keys(fixtures.designs).find(k=>fixtures.designs[k].accepts === 'bins')
+for (const invalid of [{views:[incompatible]},{used:5},{views:['constructor']},{tables:{rows:2}},{selectable:['secret']},{cells:[1]}]) {
   await status(send({...third,report:{...measurements,...invalid}}),400)
 }
 const visual = await (await status(send(third),200)).json()
@@ -94,7 +103,7 @@ for(const flight of flights) await status(flight,200)
 for(let i=0;i<52;i++) await status(slow.invoke('/step',start(),tokens[0]),200)
 slow.db.close()
 for(const fail of [
-  ()=>new Response('upstream detail',{status:500}),()=>new Response('malformed'),
+  ()=>new Response('upstream detail',{status:500}),()=>Response.redirect('https://other.invalid'),()=>new Response('malformed'),
   ()=>answer({method:'not_authorized'}),()=>new Response('x'.repeat(524289)),
   (_,e)=>answer({decline:e.FILE_PROVIDER_KEY}), ()=>{throw Error('upstream detail')},
 ]) {

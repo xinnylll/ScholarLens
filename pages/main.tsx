@@ -2,16 +2,20 @@ import { Activity, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowRight, BookOpen, CheckCircle2, CircleAlert, Database, Github, History as Clock,
-  LoaderCircle, RotateCw, X,
+  LoaderCircle, RotateCw, X, LogOut,
 } from 'lucide-react'
 import { Lens } from '../src/Lens'
 import type { FileJob } from '../src/types'
 import { empty, Engine } from './client'
 import type { Draft, Opened, Published, Result, Status, Workspace } from './client'
 import { download, verify } from './figure'
+import { AgentDialog } from './Agents'
+import { signOut } from './live'
+import type { Access, Pending, Profile } from './live'
 import { Analysis } from './Analysis'
 import { Upload } from './Upload'
 import { Recorded } from './Recorded'
+import { FileReplay, fileRunFor } from './FileReplay'
 import { Exports, Guide, History, Modal } from './Dialogs'
 import './style.css'
 import '../src/files.css'
@@ -21,11 +25,13 @@ type Dialog = '' | 'guide' | 'history' | 'export' | 'confirm'
 const home = 'https://github.com/xinnylll/ScholarLens/tree/codex/scholarlens-p0'
 const workspaceOf = ({files, runs}: Workspace) => ({files, runs})
 
-function FilesApp({visible}: {visible:boolean}) {
+function FilesApp({visible, live}: {visible:boolean; live:boolean}) {
   const worker = useRef<Engine | null>(null)
   const [status, setStatus] = useState<Status>({phase: 'loading', message: 'Preparing the analysis engine'})
   const [workspace, update] = useState<Workspace>(empty)
   const [result, setResult] = useState<Result>()
+  const [consent, review] = useState<Pending>()
+  const [access, remember] = useState<Access>()
   const [busy, stage] = useState('')
   const [message, error] = useState('')
   const [question, ask] = useState('')
@@ -37,6 +43,7 @@ function FilesApp({visible}: {visible:boolean}) {
   const running = useRef(false)
 
   function reset() {
+    remember(undefined); review(undefined)
     setResult(undefined); update(empty()); queue(undefined); setSheet(undefined)
     ask(''); error(''); offer(''); remove(''); show('')
   }
@@ -63,6 +70,15 @@ function FilesApp({visible}: {visible:boolean}) {
     }
   }, [])
 
+  useEffect(()=>{
+    if (!visible) review(undefined)
+  },[visible])
+  useEffect(()=>{
+    if (!access) return
+    const timer = setTimeout(()=>remember(undefined), Math.max(0, access.expires-Date.now()))
+    return () => clearTimeout(timer)
+  },[access])
+
   async function task(label: string, run: (engine: Engine) => Promise<void>) {
     if (running.current || !worker.current) return
     running.current = true
@@ -72,6 +88,24 @@ function FilesApp({visible}: {visible:boolean}) {
     finally { stage(''); running.current = false }
   }
 
+  function publish(value: Published) {
+    review(undefined); update(workspaceOf(value)); setResult(value.study); ask('')
+    window.scrollTo(0, 0)
+  }
+
+  async function preview(engine:Engine, job: FileJob, name?:string) {
+    const profile = await engine.send<Profile>('disclosure',{job})
+    const table = workspace.files.active.find(f=>f.id===job.uploadId)
+    review({job, profile, name:name || table?.name || 'Current table'})
+  }
+  function requestAI(job:FileJob) {
+    return task('Preparing a field summary', engine=>preview(engine,job))
+  }
+  function lock() {
+    const old = access
+    remember(undefined)
+    if (old) void signOut(old).catch(()=>error('Signed out of this tab. The server session will expire automatically.'))
+  }
   async function compute(engine: Engine, job: FileJob) {
     stage('Analyzing fields and computing results')
     try {
@@ -79,8 +113,7 @@ function FilesApp({visible}: {visible:boolean}) {
       stage('Checking the figure at three sizes')
       const checked = await verify(draft)
       const value = await engine.send<Published>('publish', checked)
-      update(workspaceOf(value)); setResult(value.study); ask('')
-      window.scrollTo(0, 0)
+      publish(value)
     } catch (e) {
       await engine.send('cancel').catch(() => {})
       if (job.question || job.parent) offer(job.uploadId)
@@ -102,7 +135,9 @@ function FilesApp({visible}: {visible:boolean}) {
       const opened = await engine.send<Opened>('open', {name: file.name, sheet: index}, await file.arrayBuffer())
       update(workspaceOf(opened))
       if ('chooseSheet' in opened.result) { setSheet({file, sheets: opened.result.sheets}); return }
-      await compute(engine, {uploadId: opened.result.id, scope: 'all', question: question.trim()})
+      const job:FileJob = {uploadId:opened.result.id, scope:'all', question:question.trim()}
+      if (live) await preview(engine,job,file.name)
+      else await compute(engine,job)
     })
   }
   useEffect(() => {
@@ -123,7 +158,7 @@ function FilesApp({visible}: {visible:boolean}) {
   }
   function discard(id: string) { remove(id); show('confirm') }
   function confirm() {
-    if (!removal) { reset(); worker.current?.start(); return }
+    if (!removal) { lock(); reset(); worker.current?.start(); return }
     void task('Removing the table', async engine => {
       const state = await engine.send<Workspace>('remove', {uploadId: removal})
       update(state); remove('')
@@ -155,7 +190,8 @@ function FilesApp({visible}: {visible:boolean}) {
         <span className="edition">File explorer</span>
         <nav aria-label="Resources">
           <a href="#session" aria-label="Recorded agent session"><ArrowRight className="backToSession" /><span>Agent session</span></a>
-          {active.length > 0 && <button onClick={() => show('history')}><Clock /> History</button>}
+          {access && <button aria-label="Sign out of AI agents" onClick={lock}><LogOut/><span>Sign out</span></button>}
+          {active.length > 0 && <button aria-label="History" onClick={() => show('history')}><Clock /><span className="historyText">History</span></button>}
           <button aria-label="Guide" onClick={() => show('guide')}><BookOpen /><span>Guide</span></button>
           <a href={home} target="_blank" rel="noreferrer" aria-label="GitHub repository"><Github /><span>GitHub</span></a>
         </nav>
@@ -170,8 +206,8 @@ function FilesApp({visible}: {visible:boolean}) {
         </>}
     </div>}
     {result && worker.current ? <Analysis key={result.id} study={result} back={back} analyze={analyze}
-        query={worker.current.query} exportFile={() => show('export')} /> :
-      <Upload question={question} ask={ask} choose={choose} disabled={!!busy || failed}
+        query={worker.current.query} requestAI={requestAI} exportFile={() => show('export')} /> :
+      <Upload live={live} question={question} ask={ask} choose={choose} disabled={!!busy || failed}
         pending={pending} cancel={() => queue(undefined)} sample={sample} />}
     <footer className="pageFoot">
       <span role="status">{ready ? <CheckCircle2 /> : failed ? <CircleAlert /> : <LoaderCircle className="spin" />}
@@ -179,6 +215,9 @@ function FilesApp({visible}: {visible:boolean}) {
       <button onClick={() => show('guide')}>File limits and privacy</button>
     </footer>
     {busy && <div role="status" className="busy"><span><LoaderCircle className="spin" />{busy}…</span></div>}
+    {consent && visible && worker.current && <AgentDialog pending={consent} engine={worker.current}
+      access={access} remember={remember} close={()=>review(undefined)} done={publish}
+      local={job=>{review(undefined); void analyze(job)}}/>}
     {sheet && <Modal title="Choose a table" close={() => setSheet(undefined)}>
       <p className="hint">{sheet.file.name}</p>
       {sheet.sheets.map((name,i) => <button className="choice" key={i} onClick={() => choose(sheet.file, i)}>
@@ -187,7 +226,7 @@ function FilesApp({visible}: {visible:boolean}) {
     {dialog === 'guide' && <Modal title="Using ScholarLens" close={() => show('')}><Guide /></Modal>}
     {dialog === 'history' && <Modal title="History" close={() => show('')}>
       <History workspace={workspace} open={open} discard={discard} clear={() => discard('')}
-        retry={uploadId => analyze({uploadId, scope:'all'})} />
+        retry={uploadId => (live ? requestAI : analyze)({uploadId, scope:'all'})} />
     </Modal>}
     {dialog === 'confirm' && <Modal title={removal ? 'Remove this file?' : 'Clear this workspace?'} close={() => show('history')}>
       <p className="hint">{removal ? active.find(f => f.id === removal)?.name + ' and its results' : 'All files and results'}
@@ -203,26 +242,28 @@ function FilesApp({visible}: {visible:boolean}) {
 
 function App() {
   const [route, setRoute] = useState(location.hash)
-  const [opened, setOpened] = useState(location.hash === '#files')
+  const [opened, setOpened] = useState(['#files','#live'].includes(location.hash))
   useEffect(() => {
     function routeChanged() {
       setRoute(location.hash)
-      if (location.hash === '#files') setOpened(true)
+      if (['#files','#live'].includes(location.hash)) setOpened(true)
       window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', routeChanged)
     return () => window.removeEventListener('hashchange', routeChanged)
   }, [])
-  const files = route === '#files'
+  const live = route === '#live'
+  const files = route === '#files' || live
+  const replay = fileRunFor(route)
   useEffect(() => {
     if (files) {
       document.documentElement.lang = 'en'
-      document.title = 'ScholarLens · File explorer'
+      document.title = live ? 'ScholarLens · AI file analysis' : 'ScholarLens · File explorer'
     }
-  }, [files])
+  }, [files,live])
   return <>
-    {!files && <Recorded route={route} home={home} />}
-    {opened && <FilesApp visible={files}/>}
+    {!files && (replay ? <FileReplay key={replay} name={replay}/> : <Recorded route={route} home={home} />)}
+    {opened && <FilesApp visible={files} live={live}/>}
   </>
 }
 

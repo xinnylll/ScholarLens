@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 import { ReviewLanguage } from '../src/reviewLanguage'
 import { Lens } from '../src/Lens'
+import { previewOnly } from './live'
 import type { Study, Design } from '../src/types'
 import { Comparison, EvidenceMetrics } from '../src/Review'
 import { sameRows } from '../src/metrics'
@@ -372,7 +373,7 @@ export function Recorded({route,home}:{route:string;home:string}) {
       <footer className="recordFooter">
         <div><a href={home.replace('/tree/','/blob/')+'/docs/revised-study.md'} target="_blank" rel="noreferrer">{t('Study notes','实验记录')} <ArrowUpRight/></a>
           <span>{t('New runs','本轮新增')} · {index.requests} {t('requests including failed attempts','次请求，含失败尝试')} · {format(index.reported_tokens)} {t('reported tokens','个已报告 token')}</span></div>
-        <a href="#files">{t('CSV, Excel & JSON · rule-based file explorer','CSV、Excel 和 JSON · 本地规则分析')} <ArrowRight/></a>
+        <a href="#live">{previewOnly?t('File agent examples','查看多智能体文件分析示例'):t('Ask AI agents about a file','用多智能体分析自己的数据')} <ArrowRight/></a>
       </footer>
     </main>
   </ReviewLanguage.Provider>

@@ -18,7 +18,7 @@
   "derivations": [
     "Sorted category totals"
   ],
-  "algorithm": "Common zero baseline and uniform bands",
+  "algorithm": "Horizontal bars on a common zero baseline with uniform category bands",
   "parameters": {
     "padding": 0.18,
     "local": {
@@ -88,7 +88,9 @@
             "labels": "label",
             "title": "x"
           },
-          "radius": 5
+          "radius": 6,
+          "endValues": true,
+          "guides": ["x", "y"]
         }
       }
     ]

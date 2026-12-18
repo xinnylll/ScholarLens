@@ -9,8 +9,8 @@ declare const __PREVIEWS__: {
 const source = __PREVIEWS__
 const colors = ['#168b83', '#c08432', '#336595']
 
-// Only display thumbnails of the public samples here. Opening one always reads
-// the file with the same reader and analysis path as a visitor's own data.
+// Public sample thumbnails. Sample buttons open a source file in the reader.
+// The separate replay links leave the workspace and never run an analysis.
 function Scatter() {
   const {points} = source
   const xs = points.map(p => p[0]), ys = points.map(p => p[1])
@@ -61,16 +61,23 @@ export const samples = [
   {label: 'Karate club', about: 'Social network', file: 'club.json', picture: Network},
 ]
 
-export function Examples({open, disabled}: {open: (name: string) => void; disabled: boolean}) {
+export function Examples({open, disabled, replays=false}: {
+  open: (name: string) => void; disabled: boolean; replays?: boolean
+}) {
   return <section className="samples" aria-labelledby="sampleHeading">
-    <h2 id="sampleHeading">Try an example</h2>
+    <h2 id="sampleHeading">{replays?'Recorded runs · gpt-6.2-sol':'Try an example'}</h2>
     <div className="exampleGrid">
-      {samples.map(({label,about,file,picture: Picture}) =>
-        <button type="button" className="sample" key={file} disabled={disabled} onClick={() => open(file)}>
+      {samples.map(({label,about,file,picture: Picture}) => {
+        const type = file.split('.')[1]
+        const tile = <>
           <span className="thumbnail"><Picture /></span>
-          <span><b>{label}</b><small>{file.split('.')[1].toUpperCase()} · {about}</small></span>
+          <span><b>{label}</b><small>{type.toUpperCase()} · {replays?'Interactive replay':about}</small></span>
           <ArrowUpRight className="corner" />
-        </button>)}
+        </>
+        return replays
+          ? <a className="sample" key={file} href={'#file-run/'+type}>{tile}</a>
+          : <button type="button" className="sample" key={file} disabled={disabled} onClick={() => open(file)}>{tile}</button>
+      })}
     </div>
   </section>
 }

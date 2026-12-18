@@ -1,5 +1,7 @@
 # Using the public file explorer
 
+[File agents](https://xinnylll.github.io/ScholarLens/#live) has a private model service. Anyone can preview what fields would be shared, use **On device**, or interact with [three saved file analyses](file-agents.md). No code is needed for those activities.
+
 [Open the file explorer](https://xinnylll.github.io/ScholarLens/#files) directly. The [main entry](https://xinnylll.github.io/ScholarLens/) opens a recorded multi-agent session. Choose **分析文件** or **Explore a file** to start the independent rule-based analysis. The first file visit downloads about 14 MiB of program files. The page can start reading a table as soon as the engine is ready. No local setup, access code, API key or model credits are needed for this route.
 
 1. Leave the question blank for automatic analysis, or enter a question with field names and a calculation. Choose a file or drop it onto the page. Choose a visible sheet or JSON array if asked. A CSV or TSV should have a header row. Save formula results in Excel before opening a workbook.
@@ -18,15 +20,15 @@ Switch to **Agent session** to inspect the recorded figures. Your file workspace
 | Mauna Loa CO₂, XLSX | Choose **Annual means**, select a year and inspect it | The series covers 67 observations, from 315.98 ppm in 1959 to 427.35 ppm in 2025. |
 | Zachary’s karate club, JSON | Select a node and inspect its incident records | The full undirected graph has 34 endpoints and 78 links. Louvain uses edge weights and seed 42. Betweenness uses unweighted paths through the entire graph. |
 
-These examples use public inputs from [Palmer Station LTER](https://github.com/allisonhorst/palmerpenguins), [NOAA GML](https://github.com/datasets/co2-ppm) and [NetworkX](https://github.com/networkx/networkx/blob/networkx-3.5/networkx/generators/social.py). See [fixture provenance](../tests/fixtures/files/README.md) for the exact CSV sources. The small drawings on the file page depict those inputs. All three buttons open the actual files with the ordinary reader. No stored answers are used.
+These examples use public inputs from [Palmer Station LTER](https://github.com/allisonhorst/palmerpenguins), [NOAA GML](https://github.com/datasets/co2-ppm) and [NetworkX](https://github.com/networkx/networkx/blob/networkx-3.5/networkx/generators/social.py). See [fixture provenance](../tests/fixtures/files/README.md) for the exact CSV sources. The small drawings depict those inputs. In **On device**, all three buttons open the actual files with the ordinary reader. The separate **Recorded runs** links open saved public examples. A new file question never uses those answers.
 
 ## Scope and limits
 
 * CSV, TSV, Excel XLSX or XLS, and JSON record tables. The limits apply together. Up to 8 MiB per file, 50,000 data rows, 80 columns and 250,000 cells. Additional limits include a 32 MiB expanded workbook, 6 million text characters, 4,096 characters per cell and 48 visible tables. Memory pressure or parsing time can impose lower limits.
 * Methods include counts, comparisons, series, numeric pairs, distributions, proportions with Wilson intervals, cross-tabulation and undirected network analysis. File networks support up to 300 endpoints and 1,400 distinct pairs. The article corpus and its larger WebGL experiments are separate.
 * Up to eight tables and 32 revisions per table share a bounded in-memory store. A normal refusal leaves prior results available. A worker crash or a hard processing timeout discards the worker session. Export important results before loading demanding inputs.
-* The public URL and program assets are accessible to anyone. The browser fetches assets from the Pages host, including a sample if selected. Page requests can be logged by the host. File bytes and questions stay in the current browser tab. This is intended for use on a trusted device. A browser extension, a shared screen or an exported record can expose information.
-* The separate protected review site retains its own address, sign-in, model service and usage limits. This explorer uses no provider. It does not offer the article agent pipeline or the full native visual diagnostics.
+* The public URL and program assets are accessible to anyone. The browser fetches assets from the Pages host, including a sample if selected. Page requests can be logged by the host. File bytes stay in the current tab. Questions in **On device** and private preview also stay in the tab. This is intended for use on a trusted device. A browser extension, a shared screen or an exported record can expose information.
+* The separate protected review site retains its own address, sign-in, model service and usage limits. The optional file-agent workflow uses a different service. See [approved disclosures and limitations](file-agents.md) for its scope.
 
 ## Build and review
 
@@ -36,4 +38,4 @@ The separate [runtime manifest](../pages/package.json) pins Pyodide. The [asset 
 
 The publishing source is the `/docs` directory on `codex/scholarlens-p0`, using [GitHub Pages branch publishing](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). Treat the entire directory as public. Do not add personal inputs or credentials. The checked-in entry point uses project-relative URLs. No site token, Pages workflow or settings change to the original review service is required. To withdraw the new URL, unpublish this Pages site in repository settings.
 
-Run `npm run test:pages` locally. After publication, `npm run test:pages:published` checks the deployed entry point against the build, exercises the same user interface with public or synthetic data, and audits downloaded values. The tests use Chrome. The deliberately damaged-archive simulation and the large limit test run on loopback only. See [evaluation](evaluation.md) for the test boundaries.
+Run `npm run test:pages` and `npm run test:agents` locally. After publication, `npm run test:pages:published` checks the deployed entry point against the build, exercises the same user interface with public or synthetic data, and audits downloaded values. The tests use Chrome. The deliberately damaged-archive simulation and the large limit test run on loopback only. See [evaluation](evaluation.md) for the test boundaries.

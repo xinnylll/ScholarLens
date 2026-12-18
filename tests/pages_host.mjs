@@ -10,7 +10,11 @@ export const artifacts = '.local/pages-tests'
 export const manifest = JSON.parse(readFileSync('docs/browser/manifest.json', 'utf8'))
 export const recordedPath = 'agent-runs/v4-20261218/'
 export const recording = JSON.parse(readFileSync('docs/'+recordedPath+'manifest.json','utf8'))
-export const files = new Set([recordedPath+'manifest.json',...Object.keys(recording.files).map(n=>recordedPath+n),
+export const fileRuns = 'file-runs/sol-v1/'
+export const fileManifest = JSON.parse(readFileSync('docs/'+fileRuns+'manifest.json','utf8'))
+export const files = new Set([fileRuns+'manifest.json',
+  ...Object.keys(fileManifest.files).flatMap(k => [fileRuns+k+'.html', fileRuns+k+'.json']),
+  recordedPath+'manifest.json',...Object.keys(recording.files).map(n=>recordedPath+n),
   'index.html','third-party.md','browser/manifest.json','results/v4-geometry.json',
   ...['q2.png','receipts.json'].map(n=>'agent-runs/'+recording.inherited.release+'/'+n),
   ...Object.keys(manifest).map(name => 'browser/' + name)])

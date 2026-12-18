@@ -1,5 +1,7 @@
 {
   "series": {
+    "outputs": ["ordered", "ranked"],
+    "capabilities": "Group observed dates into at most 480 ordered periods. Measure mean, median, sum or count records without a measure. Compare first and last. No extrapolation.",
     "periods": ["auto", "year", "month", "day"],
     "label": "Change over time",
     "priority": 80,
@@ -44,6 +46,8 @@
     ]
   },
   "compare": {
+    "outputs": ["ranked"],
+    "capabilities": "Compare mean, median or sum of one quantitative field across groups. Identify highest or lowest. More than 14 labels require pooling the tail.",
     "label": "Compare groups",
     "priority": 62,
     "keywords": [
@@ -108,6 +112,8 @@
     ]
   },
   "counts": {
+    "outputs": ["ranked"],
+    "capabilities": "Count source records for each distinct label. Identify highest or lowest frequency. More than 14 labels require pooling the tail.",
     "label": "Count records",
     "priority": 42,
     "keywords": [
@@ -148,6 +154,8 @@
     ]
   },
   "pairs": {
+    "outputs": ["paired", "ranked"],
+    "capabilities": "Pair two measures per source row. Compute overall Pearson correlation from all complete pairs when defined. Optional color groups do not get separate correlations.",
     "label": "Paired measurements",
     "priority": 70,
     "keywords": [
@@ -187,6 +195,8 @@
     "stats": []
   },
   "distribution": {
+    "outputs": ["bins", "ranked"],
+    "capabilities": "Compute one overall summary of a quantitative measurement and its observed range. Bin frequencies into equal-width occupied intervals.",
     "label": "Distribution",
     "priority": 50,
     "keywords": [
@@ -219,6 +229,8 @@
     ]
   },
   "rates": {
+    "outputs": ["interval"],
+    "capabilities": "Pool integer successes and positive trial totals by group. Estimate the proportion and its 95% Wilson interval for up to 30 groups.",
     "label": "Proportion with 95% interval",
     "priority": 95,
     "keywords": [
@@ -262,6 +274,8 @@
     ]
   },
   "connections": {
+    "outputs": ["links"],
+    "capabilities": "Compute undirected components, degree, strength-weighted Louvain communities (seed 42), and normalized unweighted shortest-path betweenness centrality. Supports identifying bridges by score. Combine repeated edges. Optional weights are positive. No self-loops. Up to 300 endpoints and 1400 pairs.",
     "label": "Undirected connections",
     "priority": 98,
     "keywords": [
@@ -302,6 +316,8 @@
     "stats": []
   },
   "crosstab": {
+    "outputs": ["cells", "ranked"],
+    "capabilities": "Count rows for each observed combination of two discrete fields. Up to 16 distinct labels per field. No hypothesis test.",
     "label": "Cross-tabulate counts",
     "priority": 48,
     "keywords": [

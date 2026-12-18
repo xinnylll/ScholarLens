@@ -1,7 +1,7 @@
 function render({ container, tables, grammar, width, height, d3, mark, pick, relation }) {
   const spec = grammar
   const primary = spec.marks[0], rows = tables[primary.table], titles = spec.titles
-  const ink = '#183852', muted = '#456177', teal = '#097d76', pale = '#dce9ea'
+  const ink = '#183852', muted = '#456177', teal = spec.accent || '#097d76', pale = '#dce9ea'
   const compact = width < 560
   const svg = d3.select(container).append('svg').attr('width', width).attr('height', height)
     .attr('viewBox', [0, 0, width, height].join(' ')).attr('aria-label', titles.y + ' · ' + titles.x)
@@ -120,7 +120,7 @@ function render({ container, tables, grammar, width, height, d3, mark, pick, rel
       const axis = sideways ? d3.axisBottom(scale) : d3.axisLeft(scale)
       const domain = scale.domain()
       const captionSize = sideways ? plotWidth / Math.min(ticks, domain.length) : marginLeft - 17
-      const isGrid = !item.names && !item.dates && (sideways === horizontal)
+      const isGrid = spec.guides ? spec.guides.includes(k) : !item.names && !item.dates && (sideways === horizontal)
       axis.tickSizeOuter(0).tickSizeInner(isGrid ? -step : 0).tickPadding(10)
       if (item.names) {
         const every = Math.max(1, Math.ceil(domain.length / ticks))
@@ -272,10 +272,7 @@ function render({ container, tables, grammar, width, height, d3, mark, pick, rel
       } else if (layer.tag === 'rect') {
         const [x, y, w, h] = boxFor(r)
         el.attr('x', x).attr('y', y).attr('width', w).attr('height', h).attr('fill', fill(r)).attr('rx', 1.5)
-        if (spec.endValues) {
-          if (r[spec.x.field] === 0) el.attr('stroke', '#156c73').attr('stroke-width', 2)
-          note(width - 9, Y(r) + 4, format(r.value, titles.unit, true), marginRight - 9, 'end', true)
-        }
+        if (spec.endValues && r[spec.x.field] === 0) el.attr('stroke', '#156c73').attr('stroke-width', 2)
         if (spec.inscribe && w > 40 && h > 20) {
           note(X(r), Y(r) + 4, format(r[spec.inscribe]), w, 'middle', true)
         }
@@ -284,10 +281,41 @@ function render({ container, tables, grammar, width, height, d3, mark, pick, rel
         el.attr('x1', a[0]).attr('x2', b[0]).attr('y1', a[1]).attr('y2', b[1])
           .attr('stroke', '#78949d').attr('stroke-width', 1.85).attr('stroke-opacity', .65)
       }
+      if (spec.endValues && layer === primary) {
+        note(width - 9, Y(r) + 4, format(r[spec.x.field], titles.unit, true), marginRight - 9, 'end', true)
+      }
       mark(el.node(), layer.table, i, tooltip(r))
       if (layer === primary) centers.push([X(r), Y(r), i])
       layers.push({el, r, layer})
     })
+  }
+  // A card can request a few direct names for the ranked point selection.
+  // Fit labels around existing marks without moving their measured coordinates.
+  if (spec.directLabels) {
+    const label = spec.directLabels, limit = compact ? label.compact : label.limit
+    const ranked = centers.map(([x,y,i]) => [x,y,i,rows[i][label.by]])
+      .sort((a,b) => (a[3] - b[3]) * (label.order === 'low' ? 1 : -1))
+    const occupied = centers.map(([x,y,i]) => {
+      const r = rad(rows[i]) + 3
+      return [x-r, y-r, x+r, y+r]
+    })
+    for (const [x,y,i] of ranked.slice(0,limit)) {
+      const line = note(0,0,rows[i][label.text],compact ? 80 : 135,'middle',true)
+        .attr('data-direct-label',primary.table+':'+i)
+        .attr('stroke','#fff').attr('stroke-width',3.5).attr('paint-order','stroke')
+      const hw = line.node().getComputedTextLength()/2+3, hh = font*.65+2
+      const dx = rad(rows[i])+hw+6, dy = rad(rows[i])+hh+6
+      const offsets = [[0,-dy],[dx,0],[-dx,0],[0,dy],[dx,-dy],[-dx,-dy],[dx,dy],[-dx,dy]]
+      const fits = offsets.find(([a,b]) => {
+        const l=x+a-hw, r=x+a+hw, t=y+b-hh, end=y+b+hh
+        return l>=3 && r<=width-3 && t>=header+1 && end<=height-26 &&
+          occupied.every(box => r<box[0] || l>box[2] || end<box[1] || t>box[3])
+      })
+      if (!fits) { line.remove(); continue }
+      const u = x+fits[0], v = y+fits[1]
+      line.attr('x',u).attr('y',v+font*.34)
+      occupied.push([u-hw,v-hh,u+hw,v+hh])
+    }
   }
   if (points) {
     function emphasize(id) {

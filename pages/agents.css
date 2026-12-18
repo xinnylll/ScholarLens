@@ -1,0 +1,123 @@
+.fileModes, .followModes {
+  display:inline-flex; padding:4px; gap:3px; border:1px solid #d9e4e8; border-radius:12px;
+  background:#eaf0f2; vertical-align:top; color:var(--slate);
+}
+.fileModes { margin-bottom:21px }
+.fileModes a, .followModes button {
+  background:none; justify-content:center; min-width:122px; padding:7px 16px; border:1px solid transparent;
+  border-radius:8px; font-weight:630;
+}
+.fileModes [aria-current], .followModes [aria-pressed=true] {
+  background:white; color:var(--deep); border-color:#d1dfe1; box-shadow:0 1px 4px #1633460e;
+}
+.fileModes .lucide { width:17px }
+.followModes { display:flex; margin:10px 0; padding:3px; border-radius:10px; min-width:0 }
+.followModes button { flex:1; padding:4px 8px; min-width:0; font-size:14px }
+.agentBadge { color:var(--deep) }
+.agentNotes .quickPick {
+  display:inline-flex; justify-content:center; margin-bottom:14px; padding:7px 12px; background:var(--tint);
+  color:#05655f; font-size:15px;
+}
+.agentNotes .quickPick:hover { background:#cdf0e8 }
+.roleNote { padding-left:13px; border-left:2px solid #8fcfc5; font-size:15px }
+.roleNote small { display:inline-block; margin-left:7px; font-size:13px }
+.roleNote b { color:var(--ink) }
+.findings .roleNote p { margin-top:3px }
+
+.modal:has(.agentDialog) { width:min(610px,calc(100vw - 24px)); max-height:94dvh }
+.agentDialog { color:var(--ink); line-height:1.38 }
+.agentDialog .fileScope, .agentDialog .verifiedAccess, .aiField span {
+  display:flex; align-items:center; gap:8px; font-size:15px; color:var(--deep)
+}
+.agentDialog .fileScope { padding-bottom:12px }
+.fileScope b { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.fileScope span { flex-shrink:0; color:var(--slate) }
+.aiField { display:block; font-weight:650; font-size:16px }
+.aiField input, .aiField textarea {
+  display:block; width:100%; max-height:115px; margin-top:5px; padding:9px 12px;
+  border:1px solid #b7cbd2; border-radius:8px; font-weight:450; resize:vertical; line-height:1.4;
+}
+.aiField.access { margin-top:15px }
+.aiField.access span { font-size:16px; color:var(--ink) }
+.aiField.access input { height:42px }
+.agentDialog .shareText { margin:11px 0 9px; font-size:15px; color:#455e73 }
+.shareTable { max-height:145px; overflow:auto; border:1px solid var(--rule); border-radius:9px }
+.shareTable table { border-collapse:collapse; text-align:right; width:100%; font-size:14px; color:#324d61 }
+.shareTable th, .shareTable td { padding:6px 9px; border-bottom:1px solid #e7eef0; white-space:nowrap }
+.shareTable tr:last-child :is(th,td) { border:0 }
+.shareTable th:first-child, .shareTable th:nth-child(2), .shareTable td:nth-child(2) { text-align:left }
+.shareTable th:first-child { max-width:175px; overflow-wrap:anywhere; white-space:normal; min-width:110px }
+.shareTable thead th { position:sticky; top:0; color:var(--slate); font-weight:600; background:#f0f6f6 }
+.sharedData { font-size:14px; margin-bottom:12px }
+.sharedData summary { display:inline-flex; gap:5px; align-items:center; cursor:pointer; font-weight:600; color:var(--deep) }
+.sharedData[open] summary svg { transform:rotate(180deg) }
+.sharedData pre {
+  border-radius:8px; overflow:auto; max-height:160px; white-space:pre-wrap; margin:8px 0 0;
+  padding:12px; font:13px/1.5 Consolas,monospace; background:var(--wash);
+}
+.consent { display:flex; align-items:start; gap:10px; margin:16px 0; font-size:15px; cursor:pointer }
+.consent input { accent-color:var(--teal); flex:none; width:18px; height:18px; margin:1px 0 0 }
+.consent.aliases { margin:9px 0; align-items:center; font-size:14px; color:var(--deep) }
+.aliasNote { color:#794814; font-size:14px; margin-bottom:9px }
+.localName { display:block; font-size:13px; font-weight:450; color:var(--slate) }
+.agentActions { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; padding-top:3px }
+.agentError { background:#ffefe7; color:#893a1d; margin:0 0 14px; padding:10px 12px; border-radius:9px }
+.stageName { font-weight:620; color:var(--deep); padding:10px 0 2px }
+.agentProgress { list-style:none; margin:0; padding:3px 0 }
+.agentProgress li { display:flex; gap:13px; align-items:center; padding:10px 13px; margin:3px 0; border-radius:10px }
+.agentProgress li>span {
+  border-radius:50%; width:29px; height:29px; font-size:14px; border:1px solid #bad0d4;
+  display:grid; place-items:center; flex-shrink:0;
+}
+.agentProgress small { display:block; color:var(--slate); font-size:15px }
+.agentProgress [data-state="next"] { color:#536978 }
+.agentProgress [data-state="done"]>span { color:white; background:var(--teal); border-color:var(--teal) }
+.agentProgress [data-state="active"] { background:var(--tint); color:#064f4a }
+.agentProgress [data-state="active"]>span { background:white; border-color:#82c2b9 }
+.agentDialog .hint { margin:10px 0 15px }
+@media (max-width:420px) {
+  .pageHead .historyText { display:none }
+  .pageHead nav { gap:0 }
+}
+@media (max-width:660px) {
+  .fileModes { margin-bottom:14px }
+  .fileModes a { min-width:0; padding:7px 13px; font-size:15px }
+  .fileModes svg { display:none }
+  .agentActions { flex-direction:column-reverse; gap:9px }
+  .shareTable { max-height:160px }
+  .shareTable thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  .shareTable table, .shareTable tbody { display:block }
+  .shareTable tbody tr { padding:6px 10px 7px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px 6px }
+  .shareTable tbody tr:nth-child(odd) { background:#f3f8f9 }
+  .shareTable tbody td,.shareTable tbody th { border:0; text-align:left; padding:0 }
+  .shareTable tbody th:first-child { max-width:none; grid-column:span 3 }
+  .shareTable td.kind { justify-self:end; color:var(--deep) }
+  .shareTable td[data-label]::before { content:attr(data-label); display:block; color:var(--slate); font-size:12px }
+  .agentActions button { width:100% }
+  .agentProgress li { padding:8px 7px }
+  .agentProgress small { font-size:14px }
+  .agentDialog .shareText { font-size:14px }
+  .modal:has(.agentDialog) .dialogHead h2 { font-size:19px }
+  .fileScope span { font-size:14px }
+}
+
+.hostNotice { color:#1a4d59; padding:12px 15px; margin:12px 0; border-radius:8px; background:#e9f6f4 }
+.runShortcut { text-align:center; margin-top:18px; color:var(--deep) }
+a.sample:hover { border-color:#7ebcb5; box-shadow:0 6px 17px #132e460c; background:#fff }
+.runLinks, .runDownloads { display:flex; align-items:center; gap:6px; flex-wrap:wrap; color:var(--slate) }
+.runLinks { margin:0 0 19px }
+.runLinks b { font-size:12px; padding:3px 6px; font-weight:720; border-radius:5px; background:#fff; border:1px solid var(--rule) }
+.runLinks [aria-current] { color:var(--deep); background:var(--tint) }
+.runDownloads { padding:6px 12px; border-top:1px solid var(--rule) }
+.rowRefs { overflow-wrap:anywhere; font-size:14px; padding:12px 24px; max-height:120px; overflow:auto; color:var(--slate); background:var(--wash) }
+.rowRefs strong { margin-right:8px; color:var(--ink) }
+.fileReplay .method { margin:16px 0 }
+.fileReplay .finding { overflow-wrap:anywhere }
+@media (max-width:670px) {
+  .fileReplay { padding-top:12px }
+  .runLinks { align-items:stretch; gap:4px; margin-bottom:12px }
+  .runLinks a { flex:1; min-width:0; flex-direction:column; align-items:start; font-size:14px; padding:6px 9px; gap:4px }
+  .runDownloads { gap:0; padding:4px 6px }
+  .runDownloads button { font-size:14px; padding:7px 8px }
+  .rowRefs { padding:12px 16px }
+}

@@ -35,6 +35,28 @@ async function waitForPaint(page) {
   }
   throw Error('Blank rendering after resize')
 }
+// A resize or language switch can rebuild the nested SVG after 120 ms.
+// Observe the complete mark set across a quiet interval before measurement
+// or a keyboard action. A stable but incorrect rendering still fails.
+async function settledMarks(marks, expected) {
+  await marks.first().waitFor({state:'attached'})
+  await marks.first().evaluate(async (mark,n)=>{
+    const doc = mark.ownerDocument
+    const deadline = performance.now()+7000
+    let first, since, size
+    do {
+      const list = doc.querySelectorAll('[data-mark]')
+      const box = [innerWidth,innerHeight].join('x')
+      if (list.length !== n || first !== list[0] || box !== size) {
+        since = performance.now()
+        first = list[0]
+        size = box
+      } else if (performance.now()-since>200) return
+      await new Promise(resolve=>requestAnimationFrame(resolve))
+    } while (performance.now()<deadline)
+    throw Error('Incomplete or unstable recorded drawing')
+  },expected,{timeout:10000})
+}
 const report = []
 await session(live, async(p,ctx,url)=>{
   const errors=[],unexpected=[],seen=[]
@@ -87,6 +109,17 @@ await session(live, async(p,ctx,url)=>{
     const outer=p.frameLocator('.savedFigure iframe')
     const child=outer.frameLocator('iframe')
     const marks=child.locator('[data-mark]')
+    async function resetViewer() {
+      const old=await p.locator('.savedFigure iframe').elementHandle()
+      await tab('Reset view').click()
+      // Wait for React to replace the whole subtree before inspecting its child.
+      await p.waitForFunction(frame=>!frame.isConnected,old)
+      await old.dispose()
+      await marks.first().waitFor({state:'attached',timeout:60000})
+      await settledMarks(marks,audit.marks)
+      assert.equal(await marks.count(),audit.marks)
+      await p.locator('.selectionStrip > button').waitFor({state:'detached'})
+    }
     await marks.first().waitFor({state:'attached',timeout:60000})
     assert.equal(await marks.count(),audit.marks)
     assert.equal(await p.locator('iframe').getAttribute('sandbox'),'allow-scripts')
@@ -133,6 +166,7 @@ await session(live, async(p,ctx,url)=>{
       await screenshot(name+'-zh-'+width,true)
       await english()
       if(turn===2||turn===3){
+        await settledMarks(marks,audit.marks)
         const spec=doc.operators.find(o=>o.op==='graph.louvain')
         const people=doc.tables[spec.table].map(n=>n.author_name)
         const labels=await child.locator('svg text').evaluateAll(els=>els.filter(e=>{
@@ -172,7 +206,7 @@ await session(live, async(p,ctx,url)=>{
       }
     }
     await p.setViewportSize({width:1440,height:900})
-    await p.waitForTimeout(350)
+    await settledMarks(marks,audit.marks)
     const sample=marks.first()
     await sample.focus()
     await p.keyboard.press('Enter')
@@ -248,9 +282,8 @@ await session(live, async(p,ctx,url)=>{
       await screenshot('locate-author')
       await p.locator('.sessionLanguage').click()
       assert.equal(await child.locator('select').inputValue(),who.id)
-      await tab('Reset view').click()
+      await resetViewer()
       await picked.waitFor({state:'attached'})
-      await p.locator('.selectionStrip > button').waitFor({state:'detached'})
       await picked.click()
       await p.getByText('1 selected · View rows',{exact:true}).waitFor()
       await p.locator('.selectionStrip > button').click()
@@ -332,9 +365,7 @@ await session(live, async(p,ctx,url)=>{
       }
       assert.equal(checked,2*audit.summary.cross_group_pairs)
       console.log('Both endpoints verified for',checked/2,'cross-community ties')
-      await tab('Reset view').click()
-      await child.locator('[data-mark]').first().waitFor({state:'attached'})
-      await p.locator('.selectionStrip > button').waitFor({state:'detached'})
+      await resetViewer()
     }
     if(turn===4){
       assert.equal(doc.parent,null)
@@ -404,8 +435,8 @@ await session(live, async(p,ctx,url)=>{
       const offlineMarks=offline.frameLocator('iframe').locator('[data-mark]')
       await offlineMarks.first().waitFor({state:'attached',timeout:12000})
       assert.equal(await offlineMarks.count(),audit.marks)
-      await offlineMarks.first().focus()
-      await offline.keyboard.press('Enter')
+      await settledMarks(offlineMarks,audit.marks)
+      await offlineMarks.first().press('Enter')
       await offline.frameLocator('iframe').locator('.sl-selected').first().waitFor({state:'attached'})
     }finally{await offline.close()}
     if(turn!==recording.turns.at(-1))await chinese()

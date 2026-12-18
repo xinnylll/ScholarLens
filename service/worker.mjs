@@ -39,7 +39,7 @@ async function run(data, env, session, catalog, send) {
   }
   return json(next ? {context:next,receipt:result.receipt} : {decline:result.answer.decline,receipt:result.receipt})
 }
-export function createService(catalog, send=fetch) {
+export function createService(catalog, send=(url,options) => fetch(url,options)) {
   return {async fetch(request, env) {
     const url = new URL(request.url), path = url.pathname
     if (request.method === 'GET' && path === '/') {

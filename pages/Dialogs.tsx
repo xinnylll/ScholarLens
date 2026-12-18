@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { ArrowRight, Code2, FileJson, FileSpreadsheet, Trash2, X } from 'lucide-react'
 import type { Workspace } from './client'
+import { previewOnly } from './live'
 
 export function Modal({title, close, children}: {title: string; close: () => void; children: ReactNode}) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -26,11 +27,14 @@ export function Guide() {
     <p>Each file can contain up to 8 MiB, 50,000 data rows, 80 columns and 250,000 cells. All limits apply together. A large or complex file may exceed the memory or processing time available on this device.</p>
     <h3>Let the data guide the first view</h3>
     <p>Leave the question blank to infer column types and find a suitable calculation. Supported methods include counts, grouped comparisons, time series, distributions, paired measurements, proportions, cross-tabulation and network analysis.</p>
-    <p>For a specific question, include exact column names and a calculation in English or Chinese. Try “median body_mass_g by species” on the penguin sample. Questions use local rules and can be ambiguous. Check the result and use Edit analysis to adjust fields, types and methods.</p>
+    <p>For a specific question, include exact column names and a calculation in English or Chinese. Try “median body_mass_g by species” on the penguin sample. On-device questions use local rules and can be ambiguous. Check the result and use Edit analysis to adjust fields, types and methods.</p>
+    <h3>Work with the agents</h3>
+    {previewOnly && <p className="hostNotice">The model service is currently private. You can inspect recorded file analyses and preview a field summary. Use On device for new analyses.</p>}
+    <p>When access is enabled, choose AI agents before opening a file or on a follow-up. Enter your host's code. The Planner chooses a method and the Analyst assigns columns. After the local calculation, Visualization chooses a mark mapping and selection action. The Reviewer checks the choices against browser measurements. You can inspect agent activity and source records in the result.</p>
     <h3>Check the evidence</h3>
     <p>Hover for details. Click a mark, press Enter or drag across a group. Shift-click to add marks. View source rows to trace a value, or run a follow-up on selected records. History keeps up to 8 files and 32 results per file in this tab.</p>
     <h3>Privacy and exports</h3>
-    <p>The page downloads code and public examples from GitHub Pages. Your file and questions are processed in this tab, with no model requests. Refreshing the page clears the session. Downloaded figures and records can contain sensitive values and remain on your device.</p>
+    <p>On device keeps both your data and question in this tab. AI agents requires an access code. Before each run, review the question, field names and counts sent through the protected service to 168hours for gpt-6.2-sol. Later steps share analysis decisions, result counts and browser checks. Avoid sensitive questions and column names. Refreshing the page clears this tab. Downloaded figures and records can contain sensitive values and remain on your device.</p>
     <h3>Public examples</h3>
     <p><a href="https://github.com/allisonhorst/palmerpenguins" target="_blank" rel="noreferrer">Palmer Station LTER</a> · Palmer penguins, Horst, Hill and Gorman (CC0). <a href="https://github.com/datasets/co2-ppm" target="_blank" rel="noreferrer">NOAA Global Monitoring Laboratory</a> · Annual atmospheric CO₂ at Mauna Loa, in ppm. <a href="https://github.com/networkx/networkx/blob/networkx-3.5/networkx/generators/social.py" target="_blank" rel="noreferrer">Zachary’s karate club</a> · NetworkX edge data.</p>
     <p><a href="./browser/NOTICE.txt" target="_blank" rel="noreferrer">Runtime licenses</a> · <a href="./third-party.md" target="_blank" rel="noreferrer">Third-party notices</a></p>

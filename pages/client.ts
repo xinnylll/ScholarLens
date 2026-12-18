@@ -1,3 +1,4 @@
+import type { Decision, Receipt, Spotlight } from './live'
 import type { FileQuery } from '../src/Files'
 import type { Brief, Design, FileProfile, FileSource, FileStudy, Study, Tables } from '../src/types'
 
@@ -9,6 +10,9 @@ export type Workspace = {
 export const empty = (): Workspace => ({files: {active: [], maxBytes: 8388608}, runs: []})
 export type Opened = Workspace & { result: FileProfile | { name: string; chooseSheet: true; sheets: string[] } }
 export type Result = Omit<Study, 'code'> & {
+  agents?: Decision
+  receipts?: Receipt[]
+  spotlight?: Spotlight | null
   file: FileStudy
   design: Design
   checks: Study['checks'] & { marks: number }

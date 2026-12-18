@@ -29,6 +29,7 @@ It shares analysis.py, encoding.py, render.js and the source index. A browser-on
 binding and sample interaction check gates publication to that tab's FileStore.
 The separate service/worker.mjs handles the optional Planner, Analyst, Visualization
 and Reviewer calls over an approved file profile. Raw records remain in the tab.
+A separate read-only file replay consumes an integrity-checked record from docs/file-runs/.
 The file service is outside the article diagram and the old review deployment.
 """
 

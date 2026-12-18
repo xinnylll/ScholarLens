@@ -55,7 +55,7 @@ export async function ask(send, env, prompt, role, payload) {
   const timeout = setTimeout(() => controller.abort(),90_000)
   try {
     const response = await send(endpoint, {
-      method:'POST', redirect:'error', signal:controller.signal,
+      method:'POST', redirect:'manual', signal:controller.signal,
       headers:{'Content-Type':'application/json',Authorization:'Bearer ' + env.FILE_PROVIDER_KEY},
       body:JSON.stringify({model,temperature,max_tokens:1600,stream:true,stream_options:{include_usage:true},
         response_format:{type:'json_object'},messages:[
@@ -77,6 +77,10 @@ export async function ask(send, env, prompt, role, payload) {
   } catch (e) {
     if (e instanceof Failure) throw e
     if (controller.signal.aborted) throw new Failure(504,'timeout')
-    throw new Failure(502,e instanceof SyntaxError ? 'unusable' : 'unreachable')
+    if (e instanceof SyntaxError) throw new Failure(502,'unusable')
+    // Only coarse categories cross the service boundary. Never relay request details.
+    if (/certificat|tls|ssl/i.test(e.message)) throw new Failure(502,'provider_tls')
+    if (/network|connect|dns|resolv/i.test(e.message)) throw new Failure(502,'provider_network')
+    throw new Failure(502,'unreachable')
   } finally { clearTimeout(timeout) }
 }

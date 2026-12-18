@@ -57,10 +57,10 @@
       },
       "radius": 6
     },
+    "directLabels": {"text": "id", "limit": 5, "compact": 3},
     "selections": {
       "betweenness": "Betweenness",
-      "degree": "Neighbors",
-      "strength": "Strength"
+      "degree": "Neighbors"
     }
   },
   "libraries": [

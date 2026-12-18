@@ -316,3 +316,23 @@ Use a two-stage prepare and publish protocol. The page passes structured data to
 **Choice and reason.** Keep the supported file readers, calculations, provenance and chart verifier in the tab. Use a separate Cloudflare Worker for the four narrowly defined file roles, with a server-side secret, explicit schema consent and no provider selection. The host authenticates the next step against the previous context with an ephemeral HMAC in D1. The user removed cumulative limits for this new service. Login backoff, expiring sessions, per-step replay prevention and a concurrency ceiling limit accidents. These are not spending limits. The old service is independent.
 
 **Rollback.** Restrict the new service to its owner and remove its model credential. Revert the file workspace and its generated assets to `6fbc889` to remove the online option. The previous recordings and the other service do not need any migration.
+
+## What the file Planner can see
+
+**Problem.** In owner testing one feasible network question and one comparison with an explicit layout were declined. The early method projection omitted the scope of the operator and the compatible presentations.
+
+**Options.** Add examples to a prompt, retry the same model call, or project the supported calculations and presentation choices from the catalog.
+
+**Choice and reason.** Describe the calculation and possible output schemas in each method. Join these to the technique cards by schema. An exact local check of the measured result still determines the final choices. This allows the Planner to handle explicit presentation requests without selecting by filename, question or card ID. A refusal is visible to the visitor and triggers no extra request.
+
+**Rollback.** Restore the prior service catalog, method metadata, policy and client together. Keep public exports read-only.
+
+## Availability of the file service
+
+**Problem.** A GitHub Pages deployment can display the upload workspace while the Worker is restricted to its owner. Inviting a visitor to enter an access code in that state would lead to a failed request.
+
+**Options.** Delay the entire workspace, present an unusable sign-in screen, or separate local previews and verified replays from model service availability.
+
+**Choice and reason.** Ship the workspace, show the real access state, and omit sign-in and model requests while the service remains private. The audience in `pages/file-access.json` controls display. The platform and server retain their own authorization. Loopback tests intercept the service transport. The public reader loads a saved run only at its own URL and verifies hashes before rendering or saving any of its three downloads. It shares no state with the analysis worker.
+
+**Rollback.** The owner can restrict the service separately at any time. Set the release audience back to `owner` and rebuild the Pages assets to return to local preview. No recordings need to change.
