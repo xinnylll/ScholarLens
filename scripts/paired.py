@@ -16,6 +16,7 @@ TASKS = ROOT/"tests/paired.json"
 DIRECT = ROOT/"tests/direct.v1.md"
 EDITION = "paired-20261219"
 HOME = STATE/"paired"/EDITION
+REPEAT = HOME.with_name(EDITION+"-r2")
 MODEL = "gpt-6.2-sol"
 
 
@@ -101,9 +102,29 @@ def attempt(home: Path, number, case, question, mode):
     print(case["id"], mode, info["status"], info["calls"], "requests", flush=True)
 
 
+def dispatch(home, *, pause_on_error):
+    for i, case, question, mode in protocol():
+        folder = home/case["id"]/mode
+        file = folder/"attempt.json"
+        if file.exists():
+            previous = read(file)
+            if (previous.get("status") not in ("failed","returned") or previous["question"] != question
+                    or previous["revision"] != revision()):
+                raise Stopped("Frozen or incomplete trial. Preserve the ledger for review.")
+            continue
+        attempt(home, i, case, question, mode)
+        if pause_on_error:
+            calls = [read(p) for p in (folder/"receipts").glob("*.json")]
+            if not calls or any(r.get("http")!=200 for r in calls):
+                print("Provider interruption. Paused before next task. This trial stays recorded.")
+                return False
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execute", action="store_true", help="One charged run per new trial")
+    parser.add_argument("--repeat",action="store_true",help="Independent second batch after the upstream incident")
     args = parser.parse_args()
     if not args.execute:
         for i, case, question, mode in protocol():
@@ -114,14 +135,8 @@ def main():
             or not os.getenv("OPENAI_API_KEY") or os.getenv("SL_ENDPOINT","").rstrip("/") != "https://www.168hours.top:20004/v1"):
         parser.error("Requires the explicitly authorized model and streaming endpoint")
     prepare()
-    for i, case, question, mode in protocol():
-        file = HOME/case["id"]/mode/"attempt.json"
-        if file.exists():
-            previous = read(file)
-            if previous.get("status") not in ("failed","returned") or previous["question"] != question:
-                raise Stopped("Incomplete trial. Preserve the ledger for review.")
-            continue
-        attempt(HOME, i, case, question, mode)
+    if not dispatch(REPEAT if args.repeat else HOME, pause_on_error=args.repeat):
+        raise SystemExit(2)
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ from statistics import median
 
 from engine.data import META, ROOT
 from scripts.intent_live import digest, read
-from scripts.paired import DIRECT, EDITION, HOME, MODEL, TASKS, protocol
+from scripts.paired import DIRECT, EDITION, HOME, MODEL, REPEAT, TASKS, protocol
 from scripts.release_contract import REDACT, encode
 from tests.function_audit import verify_functions
 from tests.intent_audit import DATA, check
@@ -153,7 +153,7 @@ def report(home):
         totals = {k:sum(r["score"][k] for r in group) for k in group[0]["score"]}
         totals.update({k:sum(r[k] for r in group) for k in ("calls","tokens","unknown","repairs")})
         summary[mode] = dict(n=len(group), **totals, wall_median_s=round(median(r["wall_s"] for r in group),4))
-    return dict(edition=EDITION, model=MODEL, summary=summary, trials=rows, reference=answers, cost_usd=None)
+    return dict(edition=home.name, model=MODEL, summary=summary, trials=rows, reference=answers, cost_usd=None)
 
 def publish(source, dest):
     """Copy only bounded, credential-scanned receipts and public results."""
@@ -226,9 +226,12 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--publish", action="store_true", help="Freeze a completed local study")
     cli.add_argument("--browser", action="store_true", help="Re-run the public SQL and isolated renderers")
+    cli.add_argument("--repeat", action="store_true", help="Check the independent repeat")
     args = cli.parse_args()
+    source = REPEAT if args.repeat else HOME
+    target = PUBLIC.with_name(source.name)
     if args.publish:
-        publish(HOME,PUBLIC)
-    print(json.dumps(verify(PUBLIC)["summary"],ensure_ascii=False))
+        publish(source,target)
+    print(json.dumps(verify(target)["summary"],ensure_ascii=False))
     if args.browser:
-        replay(PUBLIC)
+        replay(target)

@@ -1,0 +1,7 @@
+# Independent repeat after the provider incident
+
+The first run is frozen in [paired-20261219](../../runs/paired-20261219/). The single successful HTTP response was followed by 11 upstream HTTP 500 errors in both arms. The original denominator, prompt, result and missing usage entries stay in place. There are no complete pairs in that run. One separately metered catalog probe subsequently returned HTTP 200 and confirmed the requested function call (148 tokens).
+
+Run **one additional batch** under a separate identity. Include all twelve legs in order, including the previously successful task. Use the [frozen questions and rules](paired.md), same temperature, same model, no provider switch, no extra retries, and exactly the same generation and scoring functions. Do not select among answers. Do not claim independence of provider conditions or model training. Report each batch separately with its own denominator and a combined operational count if useful.
+
+The only dispatch change is a circuit breaker between tasks. On a non-200 or a missing response, stop before the next reserved trial. Wait for service recovery before continuing with the **next unstarted trial**. Never rerun a completed leg in either batch. Each normal model attempt still has its original resource limits and harness-internal correction policy. Availability probes are separate from the scores. The repeat's fixed identifier is `paired-20261219-r2`.

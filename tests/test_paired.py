@@ -70,6 +70,23 @@ class PairedTests(TestCase):
                 candidate["gate"]["status"] = "must_fix"
             self.assertFalse(signal(candidate,expected)["pass"], mutation)
 
+    def test_transport_error_stops_new_dispatch_without_replacing_a_failure(self):
+        from scripts.paired import dispatch
+        from scripts.intent_live import write
+        home = Path(self.enterContext(TemporaryDirectory()))
+        visited = []
+        def fixture(base,i,case,question,mode):
+            folder = base/case["id"]/mode
+            (folder/"receipts").mkdir(parents=True)
+            visited.append((i,mode))
+            write(folder/"attempt.json",dict(status="failed",question=question,revision="frozen"))
+            write(folder/"receipts/01.json",dict(http=500))
+        with patch("scripts.paired.attempt",side_effect=fixture), patch("scripts.paired.revision",return_value="frozen"):
+            self.assertFalse(dispatch(home,pause_on_error=True))
+            self.assertEqual(visited,[(1,"direct")])
+            self.assertFalse(dispatch(home,pause_on_error=True))
+            self.assertEqual(visited,[(1,"direct"),(1,"harness")])
+
     def test_direct_arm_one_call_no_feedback_and_no_overwrite(self):
         home = Path(self.enterContext(TemporaryDirectory()))
         self.enterContext(patch('scripts.paired.revision',return_value='0'*40))
