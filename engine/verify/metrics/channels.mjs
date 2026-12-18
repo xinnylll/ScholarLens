@@ -68,7 +68,7 @@ export function channels(design,tables,marks) {
     const total=rows.length, count=covered.size
     if(!count || valid.length!==bound.length || count+exempt.size!==total || exempt.size!==excluded.length)
       issues.add('coverage')
-    tablesRead.push({table,total,covered:count,excluded:exempt.size,
+    tablesRead.push({table,total,visible:bound.length,covered:count,excluded:exempt.size,
       coverage:total?count/total:null,accounted:total?(count+exempt.size)/total:null})
     for(const [channel,field] of Object.entries(contract.channels||{})){
       const report=readChannel(valid,rows,channel,field,contract.scales?.[channel])

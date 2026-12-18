@@ -1,6 +1,7 @@
 """Exercise the real browser verifier with a synthetic contract, never a live model."""
 
 from engine.agents import preflight
+from engine.gates import contract, evaluate
 from engine.compute import execute, hierarchy
 from tests.test_compute import GRAPH, triangles
 
@@ -23,6 +24,11 @@ code = """function render({container,tables,d3,mark,hierarchy}){
  }
 }"""
 checks = preflight(result.tables, code, design=design, tree=tree)
+declared = contract(design, [{"table": "points", "fields": ["id"], "count": 7}])
+assert evaluate(declared, result.tables, checks)["status"] != "must_fix"
+assert [v["bindings"][0]["visible"] for v in checks["views"]] == [7] * 3
+declared["targets"][0]["count"] = 8
+assert evaluate(declared, result.tables, checks)["status"] == "must_fix"
 assert checks["design"]["leaves"] == 7 and checks["design"]["groups"] == 3
 assert checks["design"]["calls"] == ["d3.select"]
 try:

@@ -55,14 +55,27 @@ try {
     return route.abort()
   })
   await page.goto(origin)
-  const worker=await page.evaluate(async question=>{
+  const {worker,frames}=await page.evaluate(async question=>{
+    // Measure the attached preview before its synchronous script runs. A cold
+    // headless browser may otherwise defer layout of this hidden iframe.
+    const frames=[]
+    const observer=new MutationObserver(records=>{
+      for(const change of records)for(const frame of change.addedNodes) {
+        if(frame.nodeName!=='IFRAME') continue
+        const rect=frame.getBoundingClientRect()
+        frames.push([frame.clientWidth,frame.clientHeight,rect.width>0,rect.height>0])
+      }
+    })
+    observer.observe(document.body,{childList:true})
     const {appFetch}=await import('/adapter.js')
     const stream=await appFetch('/api/analyze',{body:JSON.stringify({key:'mock',question})})
     const end=(await stream.text()).trim().split('\n\n').map(line=>JSON.parse(line.slice(6))).at(-1)
     if(!end.result) throw Error(end.error)
     const {queries,tables,calls,checks}=await (await appFetch('/api/version/'+end.result)).json()
-    return {question,queries,tables,calls,checks}
+    observer.disconnect()
+    return {worker:{question,queries,tables,calls,checks},frames}
   },local.question)
+  assert.deepEqual(frames,[[900,560,true,true]])
   assert.deepEqual(local.tables.counts,[{year:2020,n:2},{year:2021,n:3},{year:2022,n:1}])
   assert.deepEqual(pageErrors,[])
   assert.deepEqual(repairs,[])
