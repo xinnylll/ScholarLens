@@ -26,6 +26,10 @@ class Design(Extensible):
     rationale: str
     card: Name | None = None
     proposal: str | None = None
+    # Match the optional fields consumed later by VisIR, before any data is read.
+    task: dict | None = None
+    interactions: list[str] | None = None
+    objectives: list[str] | None = None
     renderer: Renderer | None = None
     libraries: list[Name] | None = None
     primitives: list[Name] = Field(max_length=8)
@@ -83,6 +87,8 @@ class RenderPatch(Arguments):
 
 
 PLAN = Function("declare_plan", "Check scope, data requirements and design choices.", Plan)
+REVISE_DESIGN = Function("revise_design", "Correct only the visual design at the measured scale. Keep the same "
+                         "primary tables, exclusions and hierarchy. No queries or changes to scope.", Design)
 PREPARE = Function("execute_readonly", "Run ordered read-only SQL and requested registered operators.", Preparation)
 DRAW = Function("verify_render", "Render and measure new JavaScript against the supplied rows.", Render)
 FIX_DATA = Function("patch_analysis", "Edit the active query or operator arguments and execute again.", DataPatch)

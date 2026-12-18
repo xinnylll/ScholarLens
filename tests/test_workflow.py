@@ -8,7 +8,7 @@ from unittest.mock import patch
 from tests.tool_replies import replies, fake_browser
 
 from engine.agents import Run, Stopped, fingerprint
-from engine.data import prepare
+from engine.data import prepare, query
 from engine.design import validate_plan
 from engine.server import rerun
 from tests.test_compute import GRAPH, PROPORTIONS
@@ -233,6 +233,66 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("Expected 5 visible marks, measured 6", review["messages"][-1]["content"])
         self.assertEqual([e["gate"]["status"] for e in result["trace"] if e["node"] == "Verifier"],
                          ["must_fix", "pass"])
+
+    def test_planner_corrects_the_interaction_shape_before_querying(self):
+        # Replay the rejected arguments alone. Never send recorded answers to a real model.
+        from engine import actions
+        from tests.paired_score import PUBLIC
+        path = PUBLIC.with_name("paired-20261219-r2") / "internal/harness/responses.json"
+        raw = json.loads(path.read_bytes())[0]["arguments"]
+        with self.assertRaisesRegex(ValueError, r"declare_plan\.design\.interactions"):
+            actions.PLAN.validate(raw)
+        first = deepcopy(ANNUAL)
+        first["design"]["interactions"] = {"select": "focus a row"}
+        with patch("engine.agents.query", wraps=query) as sql:
+            result, sent, _ = self.invoke([first, ANNUAL, ANALYSIS, CODE, REVIEW])
+        sql.assert_called_once()
+        self.assertEqual(result["repairs"], 1)
+        correction = sent.call_args_list[1].kwargs["json"]
+        self.assertEqual(correction["tool_choice"]["function"]["name"], "declare_plan")
+        self.assertIn("design.interactions", json.loads(correction["messages"][-1]["content"])["fix"])
+        for field, invalid in (("task", "compare"), ("objectives", False), ("interactions", [45])):
+            first = deepcopy(ANNUAL)
+            first["design"][field] = invalid
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "design." + field):
+                actions.PLAN.validate(json.dumps(first))
+
+    def test_measured_scale_returns_to_planner_without_recomputing(self):
+        # Limit a real retrieved test card to five items. The query returns six.
+        from engine.vis.retrieval import retrieve
+        first = deepcopy(ANNUAL)
+        del first["design"]["proposal"]
+
+        def limited(*args):
+            card = deepcopy(retrieve(*args)[0])
+            card["size"].update(min=1, max=5)
+            first["design"]["card"] = card["id"]
+            return [card]
+
+        changed_rows = deepcopy(ANNUAL["design"])
+        changed_rows["marks"][0]["excluded"] = [
+            dict(index=5, kind="filter", reason="omit the last item")
+        ]
+        with patch("engine.agents.query", wraps=query) as sql, patch("engine.agents.retrieve", limited):
+            result, sent, browser = self.invoke([first, ANALYSIS, changed_rows, ANNUAL["design"], CODE, REVIEW])
+        sql.assert_called_once()
+        browser.assert_called_once()
+        requests = [call.kwargs["json"] for call in sent.call_args_list]
+        self.assertEqual([r["tool_choice"]["function"]["name"] for r in requests],
+                         ["declare_plan", "execute_readonly", "revise_design", "revise_design",
+                          "verify_render", "review_result"])
+        feedback = json.loads(requests[2]["messages"][-1]["content"])
+        self.assertEqual(feedback["counts"], {"counts": 6, "delta": 1, "trend": 1})
+        self.assertIn("scale", feedback["fix"])
+        self.assertNotIn("tables", feedback)
+        self.assertIn("exclusions", requests[3]["messages"][-1]["content"])
+        self.assertEqual(result["repairs"], 2)
+        self.assertEqual(result["design"], ANNUAL["design"])
+        self.assertEqual(result["scope"], ANNUAL["scope"])
+        self.assertEqual(result["vis_ir"]["technique"]["status"], "proposed")
+        self.assertEqual(result["queries"], ANALYSIS["queries"])
+        edits = [e for e in result["trace"] if e["node"] == "Patch"]
+        self.assertEqual([e["stage"] for e in edits], ["design"])
 
     def test_planner_can_correct_an_invalid_output_name_before_sql(self):
         conflict = deepcopy(ANNUAL)

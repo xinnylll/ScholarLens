@@ -242,6 +242,14 @@ class Run:
             return raw
         return json.loads(raw)
 
+    @staticmethod
+    def _dependencies(design, cards, libraries):
+        card = choose(design, cards)
+        packages = required(design)
+        if not packages.keys() <= libraries.keys():
+            raise ValueError("Planner requested unavailable libraries. Check local bundles.")
+        return card, packages
+
     def plan(self, context, cards, libraries):
         request = {**context, "reserved_source_names": TABLES, "mark_policy": mark_policy()}
         for correction in range(2):
@@ -251,11 +259,7 @@ class Run:
                 validate_plan(proposal)
                 if proposal["mode"] == "clarify":
                     raise Stopped(proposal["scope"])
-                design = proposal["design"]
-                card = choose(design, cards)
-                packages = required(design)
-                if not packages.keys() <= libraries.keys():
-                    raise ValueError("Planner requested unavailable libraries. Check local bundles.")
+                card, packages = self._dependencies(proposal["design"], cards, libraries)
                 if proposal["mode"] == "reuse":
                     if not self.previous:
                         raise ValueError("Cannot reuse rows without a parent analysis")
@@ -267,6 +271,30 @@ class Run:
                     raise
                 self._reject("plan", error, {})
                 request = {"fix": feedback} if proposal else {**request, "fix": feedback}
+
+    def _revise_design(self, plan, tables, lineage, cards, libraries):
+        """After measuring a result, patch its design without changing what was counted."""
+        request = dict(fix=self.repairs.previous["repair"], counts={k: len(v) for k, v in tables.items()},
+                       columns={k: a["columns"] for k, a in self.artifacts.items()})
+        design = self.ask("Planner", PLAN, request, tool=actions.REVISE_DESIGN)
+        revised = {**plan, "design": design}
+        validate_plan(revised)
+        before = plan["design"]
+
+        def population(item):
+            return {m["table"]: m.get("excluded", []) for m in item["marks"]}
+
+        if population(before) != population(design) or before.get("hierarchy") != design.get("hierarchy"):
+            raise ValueError("Keep the same marked tables, exclusions and hierarchy")
+        validate_inputs(revised, tables, lineage)
+        card, packages = self._dependencies(design, cards, libraries)
+        if before == design:
+            raise ValueError("The unchanged design cannot address the reported problem")
+        delta = dict(before=fingerprint(before), after=fingerprint(design),
+                     fields=sorted(k for k in before.keys() | design.keys() if before.get(k) != design.get(k)))
+        self.trace.append(dict(run_id=self.id, node="Patch", stage="design", **delta))
+        self.event("Planner", "Revised design for measured data", design["rationale"], design=design, patch=delta)
+        return revised, card, packages
 
     def _request_arguments(self, phase, initial, prior):
         """Submit a new artifact once. Later calls can only patch that exact revision."""
@@ -415,6 +443,7 @@ class Run:
             self.trace.append(dict(run_id=self.id, node="Reuse", parent=prev["id"],
                                    fingerprint=prev["fingerprint"], measurements=measurements, execution=self.reuse_proof))
         current = {"sql": None, "visual": None}
+        ir = None
         stage = "visual" if reuse else "sql"
         while True:
             try:
@@ -452,10 +481,26 @@ class Run:
                     for item in measurements:
                         self.trace.append(dict(run_id=self.id, node="Operator", **item))
                         self.event("Analyst", item["op"], item["method"], measurement=item)
-                    # After a data correction recheck existing JS before requesting any additional changes.
+                    ir = None
+                if stage == "design":
+                    plan, card, packages = self.measured(
+                        "plan", self._revise_design, plan, tables, lineage, cards, libraries)
+                    base["plan"], design = plan, plan["design"]
+                    self.trace.append(dict(run_id=self.id, node="Planner decision", design=design, card=card))
+                if ir is None:
+                    # Only the Planner can correct an incompatible design. Never recompile
+                    # an unchanged plan in the Visualization or Reviewer repair cycle.
+                    stage = "design"
+                    network = RELATIONS[projection]["graph"] if projection else None
+                    try:
+                        ir = compile_ir(plan, candidates, card, tables, operators, prev.get("id"), network)
+                    except (ValueError, KeyError, TypeError) as exc:
+                        if current["visual"]:
+                            raise Stopped("Corrected data invalidates the active design. "
+                                          "Start a new design to preserve the existing renderer.") from exc
+                        raise
+                    # After a data edit, verify the existing JS before requesting another edit.
                     stage = "check" if current["visual"] else "visual"
-                network = RELATIONS[projection]["graph"] if projection else None
-                ir = compile_ir(plan, candidates, card, tables, operators, prev.get("id"), network)
                 if stage == "visual":
                     self.event("Visualization", "Implement selected design", design["selected"])
                     data = {
