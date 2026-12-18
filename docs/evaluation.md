@@ -4,9 +4,66 @@ The saved outputs are a small, deliberately inspected case study. These are func
 
 [Workflow tests](../tests/test_workflow.py) check that the correct agent receives each mark, query and renderer capability. [Syntax tests](../tests/ast.mjs) exercise every identifier in the shared policy, the local document methods, the original 30 rejection cases and seven earlier renderers.
 
+## Project 1 · current release, 19 December 2026
+
+[Start at the first question](https://xinnylll.github.io/ScholarLens/#v5-1) · [Compare the two layouts](https://xinnylll.github.io/ScholarLens/#v5-compare-3) · [All five attempts](../runs/v5-20261219/) · [Independent checks](../tests/contract_audit.py)
+
+### What the three live turns establish
+
+The 168hours gateway returned model ID `gpt-6.2-sol` for the public OpenAlex corpus. The three delivered turns used 4, 4 and 3 function requests. The study includes two earlier unsuccessful attempts. One ended over the reported token budget after a SQL edit and a rendering error. The other stopped when the reviewer challenged unchanged input on a reuse turn. We improved the harness between attempts. This is an engineering trace across revisions, with one accepted result per task. It cannot estimate first-try success on one fixed version.
+
+1. **Uncertainty.** Known multi-institution papers divided by classifiable papers give 225/313 for 2019 and 385/554 for 2024. The 95% Newcombe interval for the change is [−8.53, +4.00] percentage points and includes zero. The two-sided trend test gives p = 0.202. The denominators exclude 6 and 19 unclassifiable papers at the endpoints. The independent binomial calculations do not correct for repeated researchers or selection into this venue.
+2. **Coauthorship.** The browser selection contains 2022, 2023 and 2024. The next query uses all articles in those years, including articles with uncertain institutions. Fifty authors, 78 distinct pairs, 14 components, 9 isolates and 19 weighted Louvain communities (seed 42). Eighteen other authors tied at eight works were outside the cutoff after the ID tie-break. A cross-community neighbor count and unweighted shortest-path betweenness answer different questions.
+3. **Revision.** Identical ordered tables and the earlier partition support a radial hierarchy. At 900 × 560, obstruction of nodes by unrelated edges fell from 14 to 0, and label–edge intersections from 13 to 0. Crossings rose from 120 to 277. Ambiguous path length rose from 2.88% to 27.83%. See [all three measured sizes](../runs/v5-20261219/README.md) and the [definitions](#screen-space-verification). These numbers refer to the initial views at matched sizes, even when a reader changes the panel width.
+
+### A task that can be checked in the browser
+
+At 1100 × 700 select each of the ten communities with at least one incident tie, using the first view’s selector and the revision’s focusable sectors. A visible path counts as emphasized when its computed stroke opacity times its own and ancestor opacities is at least 0.5. Count a path once per selection. The original emphasized 106 incidences, including 50 within-community ties and both endpoints of 28 cross-community ties. The revision emphasized precisely the 56 cross-community incidences, retaining all 28 distinct pairs. Nine single-author communities have no incident tie. The [per-community row indices](results/v5-interactions.json) and [browser test](../tests/recorded_interactions.mjs) also check all six annual details, all 78 pair weights and their supporting work IDs.
+
+This supports a narrower claim about isolating links between communities. The revision changes interaction as well as geometry. Selecting a community suppresses unrelated internal paths. The original layout has fewer initial crossings. There was no user experiment or human reading-time measure.
+
+### Timing and usage
+
+[Stage measurements](../runs/v5-20261219/manifest.json) are from the accepted live turns only. Each stage includes the associated model request where one exists. Reuse checks belong to preparation. Compute has two observations because the revision used the earlier results. Median times do not add to the median wall time.
+
+| Median seconds | Profile | Plan | Prepare | Compute | Generate view | Verify | Deliver | Wall |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Live study | 0.019 | 21.89 | 17.55 | 0.37 | 80.12 | 3.15 | 6.94 | 112.74 |
+| Observations | 3 | 3 | 3 | 2 | 3 | 3 | 3 | 3 |
+
+### Six other questions
+
+The [protocol](plan/paired.md) fixes the [questions](../tests/paired.json) and [scoring code](../tests/paired_score.py) before collection. Both arms return SQL and executable visualizations for the same six bounded count tables using one model. Exact agreement with independent counts, verified bindings, a quantitative channel, tooltip, pointer and keyboard selection at three sizes are required. Each direct trial has one response. The harness gets intermediate results and a larger total budget. There are no replacement answers.
+
+| Batch | Direct | Harness | Requests | Reported tokens | Requests missing usage |
+|---|---:|---:|---:|---:|---:|
+| [First](../runs/paired-20261219/) | 1/6 | 0/6 | 12 | 2,228 | 11 |
+| [Full repeat](../runs/paired-20261219-r2/) | 5/6 | 4/6 | 30 | 129,955 | 0 |
+
+The first batch had 11 HTTP 500 responses and no complete pairs. After an availability check, a [separately registered repeat](plan/paired-repeat.md) included all twelve trials. Direct generation passed one more task. The direct failure was a conservative JavaScript loop rejection. The harness failures were a planner field with the wrong type and code using an unavailable library. Neither failure has been reclassified. This small, single-corpus comparison cannot isolate the effect of agent coordination.
+
+Across the live study (20 requests), both batches (42) a [capability check](../runs/v5-20261219/probe/receipts/01.json) and a [recovery check](../runs/availability-20261219/h1/receipts/01.json), the client recorded 64 requests and 289,680 reported tokens. Eleven requests have unknown usage. Charges are unknown. Each receipt is a client observation.
+
+### Offline reproduction
+
+Use the active environment after [setup](../README.md#quickstart). None of the following commands invokes a provider.
+
+```sh
+python -m scripts.release_contract
+python -m tests.replay_contract
+python -m tests.render_diagnostics
+npm run test:verified
+python -m tests.paired_score --browser
+python -m tests.paired_score --repeat --browser
+```
+
+The first check uses the original compressed data, verifies manifest digests and recomputes the published results. The second injects the 11 accepted function replies only at the transport boundary. The current harness runs queries, operators, frame validation and Chrome again. The original timestamps and request receipts remain unchanged. The diagnostic regression localizes a retained failure, including its source line. The two scored replays check every returned program without regenerating answers. To check original prompt and engine bytes in a Git checkout with history, also run `python -m tests.recorded_sources runs/v5-20261219`.
+
+After both batches, revisions [52a896e](https://github.com/xinnylll/ScholarLens/commit/52a896e) and [91cac79](https://github.com/xinnylll/ScholarLens/commit/91cac79) tightened the plan schema, routed scale errors to the Planner and clarified renderer inputs and source locations. The archived calls predate these fixes. Offline regression tests do not predict how often a model will now recover.
+
 ## Follow-up and independent question, 18 December 2026
 
-The [public reader](https://xinnylll.github.io/ScholarLens/) now opens the [new release](revised-study.md). It preserves Q1 from the original study and includes three freshly metered results. Nine attempts took 43 requests with 343,005 reported tokens. Three attempts were accepted, six failed. See the [attempt log](agent-runs/v4-20261218/attempts.json) for each outcome. All requests reported token usage. Monetary cost was unavailable.
+The [v4 reader](https://xinnylll.github.io/ScholarLens/#session) preserves the [earlier release](revised-study.md). It preserves Q1 from the original study and includes three freshly metered results. Nine attempts took 43 requests with 343,005 reported tokens. Three attempts were accepted, six failed. See the [attempt log](agent-runs/v4-20261218/attempts.json) for each outcome. All requests reported token usage. Monetary cost was unavailable.
 
 Run `python -m tests.audit --live-archive docs/agent-runs/v4-20261218 --geometry` to check results and all twelve rendered views. Use `python -m tests.recorded_geometry docs/agent-runs/v4-20261218` for the matched comparison with the preceding nine views. [The independent measurements](results/v4-geometry.json) include the component area, direct labels, overflow, occlusions, crossings and ambiguity. [Mutation tests](../tests/test_revision_archive.py) cover changed tables, labels, geometry, receipts and source identity. The [historical source check](../tests/recorded_sources.py) uses Git objects from a complete checkout.
 
@@ -197,7 +254,7 @@ Run `python -m unittest tests.test_file_server` after the build to test file ses
 
 Added **after** the v3 study. Run `node tests/component-area.mjs`. The test uses an unrelated transport network and the untouched archived second figure at three sizes. For complete visible SVG registrations, traverse endpoint IDs without direction. Intersect each member glyph rectangle with its root SVG and the viewport. Divide the enclosing rectangle area of the largest set by the visible SVG area. A disconnected outlier in a different set cannot enlarge the numerator. This extent is sensitive to extremes within the set. It says nothing about internal crowding, ink, usability or semantic quality.
 
-The repair threshold is strictly below 30% when the component has at least eight members, more than half the vertices, at least half the links and neither position mapped to a data channel. Missing or ambiguous IDs, ties for first, partial marks, split plots, raster images and exceeded geometry budgets do not receive a size penalty. For eligible plots with a declared name field and at least two distinct names, fewer than two distinct full SVG labels triggers feedback. The readback requires normalized text equality, visibility, no clipping, and at least 11 CSS px. It cannot prove that a label is attached to the correct glyph. Other checks count collisions. For relational views an internal horizontal scroller exceeding 3 CSS px also returns feedback. Measurements precede interaction. Older runs lack these fields. Reading them now leaves their original assessments intact.
+The historical repair threshold, now an advisory signal for new v5 turns, is strictly below 30% when the component has at least eight members, more than half the vertices, at least half the links and neither position mapped to a data channel. Missing or ambiguous IDs, ties for first, partial marks, split plots, raster images and exceeded geometry budgets do not receive a size penalty. For eligible plots with a declared name field and at least two distinct names, fewer than two distinct full SVG labels triggers feedback. The readback requires normalized text equality, visibility, no clipping, and at least 11 CSS px. It cannot prove that a label is attached to the correct glyph. Other checks count collisions. For relational views an internal horizontal scroller exceeding 3 CSS px also returns feedback. Measurements precede interaction. Older runs lack these fields. Reading them now leaves their original assessments intact.
 
 ## File agent service
 

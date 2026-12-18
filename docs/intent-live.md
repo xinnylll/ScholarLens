@@ -2,9 +2,21 @@
 
 `npm run study:intent` uses scripted responses. `npm run study:intent -- --live` only prints this checklist. Neither route passes credentials to the simulated provider. Tests never select the paid route.
 
+## Reproduce the accepted runs without a provider
+
+Activate the environment described in the [setup guide](../README.md#quickstart). The current archived [three-turn study](../runs/v5-20261219/) uses `gpt-6.2-sol`, streaming responses and checked function calls. The following checks read the archived outputs. The second command feeds their exact function arguments back through the current selection, SQL, operator, browser and verification layers with HTTP disabled.
+
+```sh
+python -m scripts.release_contract
+python -m tests.replay_contract
+python -m tests.recorded_sources runs/v5-20261219
+```
+
+The last command requires the historical Git commits. A downloaded ZIP can run the first two without Git history. Each receipt is tied to the original commit and prompt digest. The current planner schema and renderer diagnostics were revised later. These checks do not request or predict another response from the provider.
+
 ## Explicit execution
 
-With a separately authorized provider, an operator can supply `SL_ENDPOINT` (an HTTPS OpenAI-compatible base ending in /v1), `SL_MODEL` and `OPENAI_API_KEY` privately in the parent environment. Verify the intended provider and model before enabling it. Keep the same study identifier across all three turns and retries. A new identifier starts a new budget and requires separate authorization. The example below incurs actual usage if credentials are present.
+With a separately authorized provider, an operator can supply `SL_PROVIDER=openai`, `SL_TOOL_MODE=functions`, `SL_ENDPOINT` (an HTTPS OpenAI-compatible base ending in /v1), `SL_MODEL` and `OPENAI_API_KEY` privately in the parent environment. Verify the intended provider and model before enabling it. Keep the same study identifier across all three turns and retries. A new identifier starts a new budget and requires separate authorization. The example below incurs actual usage if credentials are present.
 
 ```sh
 npm run study:intent -- --live --execute --study live-example --turn 1
@@ -20,7 +32,17 @@ Record the returned model identifier separately from the requested model. No raw
 
 Results go to a fresh directory under `.local/intent/`. A rendered attempt must pass an independent audit before the next question can use it. The follow-up uses a real selection, and a layout revision must preserve all ordered data. Do not replace a missing step with a replay. Keep old recordings separate.
 
-## Verify an accepted result
+## Audit a fresh v5 candidate
+
+In a separate process without provider settings, inspect the original model reply and the display. This example targets the first attempt of the first turn.
+
+```sh
+python -m tests.contract_audit .local/intent/live-example 1 1 --capture --accept
+```
+
+The last two arguments before the flags are the turn and attempt numbers. The audit is specific to the published schema, tool receipts, supported marks and names. A new valid program can have different fields or semantics. Write and review an independent check for that output before using it as a parent. Keep failed attempts. Never revise a model answer by hand. `scripts.release_contract` verifies a fixed edition by default. Its write option is a release operation bound to the original input directories.
+
+## Historical v3 checks
 
 The [published session](live-study.md) can be checked without sending a prompt. From the repository root, with the project environment active, run
 
@@ -28,7 +50,7 @@ The [published session](live-study.md) can be checked without sending a prompt. 
 python -m tests.audit --live-archive docs/agent-runs/v3-20261218 --geometry
 ```
 
-For a newly authorized run, use the actual turn number and rendered attempt number in the same study directory. The following example is the first slot of a new study. The capture and audit read local files and require Chrome. Run this step in a process without provider settings.
+The original v3 source tree used the command below for a fresh v3 study. The capture and audit read local files and require Chrome. Run this step in a process without provider settings.
 
 ```sh
 python -m tests.live_audit --study live-example --turn 1 --attempt 1 --capture --accept
@@ -38,7 +60,7 @@ The audit compares source IDs, numeric results, the saved model receipts and the
 
 The [packager](../scripts/release_intent.py) writes a fresh version under `docs/agent-runs/`. It checks the receipts and original render output before export. Packaging does not change the public entry or push files. A different public session also needs a matching guide, reader checks and a new build. Keep all older versions intact.
 
-## Follow-up from an accepted selection
+## Historical v4 follow-up from an accepted selection
 
 The opt-in follow-up protocol can start from a verified first turn. Run `python -m scripts.fork_intent --from-release v3-20261218 --study live-example-followup` offline. It validates the entire original archive, copies only the first study and audit byte-for-byte, and records the manifest and selection fingerprints in a fresh directory. This step does not create provider receipts. It refuses an existing study directory. Historical charges stay in the original ledger.
 
@@ -53,4 +75,4 @@ python -m tests.revision_audit --study live-example-followup --turn 2 --attempt 
 python -m tests.revision_audit --study live-example-followup --turn 2 --attempt 3 --accept
 ```
 
-Accept the verified second result before the dependent third turn. Apply the same checks to the standalone question. Keep the previous release in the same parent directory. In a clone with the referenced commits, `python -m scripts.release_revision --study live-example-followup --release v5-20261219` packages an unused release name after checking the source, parent, receipts, final programs, display records and summaries. It refuses an existing destination. The sample name does not identify a published release.
+Accept the verified second result before the dependent third turn. Apply the same checks to the standalone question. Keep the previous release in the same parent directory. In a clone with the referenced commits, `python -m scripts.release_revision --study live-example-followup --release v6-20270101` packages an unused release name after checking the source, parent, receipts, final programs, display records and summaries. It refuses an existing destination. The sample name does not identify a published release.
