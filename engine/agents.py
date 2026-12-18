@@ -104,11 +104,21 @@ class Run:
         self.events = []
         self.dialogues = {}
         self.artifacts = {}
+        self.timings = {}
         self.repairs = Repairs()
         self.calls = 0
         self.tokens = 0
         self.start = time.monotonic()
         self.config, self.key, self.endpoint = configuration()
+
+    def measured(self, phase, function, *args, **kwargs):
+        """Accumulate actual elapsed time including failed attempts and local edits."""
+        started = time.monotonic()
+        try:
+            return function(*args, **kwargs)
+        finally:
+            elapsed = (time.monotonic() - started) * 1000
+            self.timings[phase] = round(self.timings.get(phase, 0) + elapsed, 2)
 
     def check(self):
         if self.cancel.is_set():
@@ -122,7 +132,8 @@ class Run:
             "role": role,
             "action": action,
             "detail": detail,
-            "seconds": round(time.monotonic() - self.start, 1),
+            "seconds": round(time.monotonic() - self.start, 2),
+            "elapsed_ms": dict(self.timings), "budget": {"requests": self.calls, "tokens": self.tokens},
             **extra,
         }
         self.events.append(e)
@@ -289,7 +300,7 @@ class Run:
         code = artifact["code"]
         validate(code)
         self.event("Visualization", "Compile and test figure", code.splitlines()[0].lstrip("/ ")[:220],
-                   contract=intent, code_hash=fingerprint(code))
+                   contract=intent, code_hash=fingerprint(code), source_preview=code[:1600])
         checks = preflight(tables, code, design=design, tree=tree, network=network, reference=reference,
                            observe=True)
         gate = evaluate(intent, tables, checks)
@@ -316,14 +327,16 @@ class Run:
     def run(self):
         if not self.question:
             raise ValueError("Enter a question")
-        self.event("Planner", "Inspect data catalog", "Schema, row counts and field samples")
+        self.event("DataProfiler", "Inspect data catalog", "Schema, row counts and field samples")
         prev = self.parent or {}
-        source_catalog = profile()
-        inferred = DataProfiler.infer(self.question, source_catalog, prev, self.focus)
-        libraries = available()
-        cards = retrieve(self.question, inferred, libraries)
+        source_catalog = self.measured("profile", profile)
+        inferred = self.measured("profile", DataProfiler.infer, self.question, source_catalog, prev, self.focus)
+        libraries = self.measured("profile", available)
+        cards = self.measured("profile", retrieve, self.question, inferred, libraries)
         candidates = shortlist(cards)
         self.trace.append(dict(run_id=self.id, node="DataProfiler", profile=inferred, candidates=candidates))
+        self.event("DataProfiler", "Catalog profiled", f"{len(candidates)} candidate techniques",
+                   profile=inferred, catalog={k: v.get("count") for k, v in source_catalog.items()})
         base = {
             "dictionary": NOTES,
             "catalog": source_catalog,
@@ -340,7 +353,7 @@ class Run:
             "selection": summarize({"picked_" + k: r for k, r in self.focus.items()}, 3),
             "question": self.question,
         }
-        plan, card, packages = self.plan(base, cards, libraries)
+        plan, card, packages = self.measured("plan", self.plan, base, cards, libraries)
         base["plan"] = plan
         self.event("Planner", "Set analysis scope", plan["scope"])
         design = plan["design"]
@@ -362,8 +375,9 @@ class Run:
             if fingerprint(tables) != prev["fingerprint"]:
                 raise ValueError("Previous table fingerprint changed")
             tree = hierarchy(prev, design.get("hierarchy"))
-            self.artifacts = artifacts.persist(tables)
-            self.event("Analyst", "Reuse verified rows", fingerprint(tables), artifacts=self.artifacts)
+            self.artifacts = self.measured("prepare", artifacts.persist, tables)
+            self.event("Analyst", "Reuse verified rows", fingerprint(tables),
+                       artifacts=self.artifacts, preview=summarize(tables, 2))
             if tree:
                 self.event(
                     "Analyst", "Reuse computed hierarchy",
@@ -378,23 +392,27 @@ class Run:
                 if stage == "sql":
                     self.event("Analyst", "Compose read-only SQL", "Inspect identifiers, scope and aggregation")
                     request = {**base, "query_policy": query_policy(), "priorSQL": prev.get("queries")}
-                    a = self._request_arguments(stage, request, current[stage])
+                    a = self.measured("prepare", self._request_arguments, stage, request, current[stage])
                     current[stage] = a
                     projection = a.get("projection")
                     method, operators = a["method"], a.get("operators", [])
                     queries = a.get("queries", {})
-                    raw = query(queries, self.previous, self.selection, self.cancel.is_set, projection=projection)
+                    raw = self.measured("prepare", query, queries, self.previous, self.selection,
+                                        self.cancel.is_set, projection=projection)
                     if projection:
                         queries = RELATIONS[projection]["queries"]
                         self.trace.append(dict(run_id=self.id, node="Projection", name=projection,
                                                roles=RELATIONS[projection]["graph"], query_hash=fingerprint(queries),
                                                counts={k: len(r) for k, r in raw.items()}))
-                    analysis = execute(raw, operators, check=self.check, projection=projection)
+                    self.event("Analyst", "Read-only query returned", f"{sum(map(len, raw.values())):,} rows",
+                               preview=summarize(raw, 2), sql=queries)
+                    analysis = self.measured("compute", execute, raw, operators,
+                                             check=self.check, projection=projection)
                     tables, lineage, measurements = analysis.tables, analysis.lineage, analysis.trace
                     validate_inputs(plan, tables, lineage)
-                    self.artifacts = artifacts.persist(tables)
+                    self.artifacts = self.measured("compute", artifacts.persist, tables)
                     self.event("Analyst", "Query complete", method, rows={k: len(v) for k, v in tables.items()},
-                               artifacts=self.artifacts)
+                               artifacts=self.artifacts, preview=summarize(tables, 2))
                     for item in measurements:
                         self.trace.append(dict(run_id=self.id, node="Operator", **item))
                         self.event("Analyst", item["op"], item["method"], measurement=item)
@@ -418,16 +436,19 @@ class Run:
                             data["priorCode"] = prev["code"]
                         else:
                             data["priorMarks"] = (prev.get("design") or {}).get("marks", [])
-                    current[stage] = self._request_arguments(stage, data, current[stage])
+                    current[stage] = self.measured("visualize", self._request_arguments, stage, data, current[stage])
                     stage = "check"
                 if stage == "check":
                     stage = "visual"
                     code = current["visual"]["code"]
-                    diagnostics, gate, intent = self._verify(
-                        current["visual"], tables, design, tree, ir["data_abstraction"].get("network"),
+                    diagnostics, gate, intent = self.measured(
+                        "verify", self._verify, current["visual"], tables, design, tree,
+                        ir["data_abstraction"].get("network"),
                         prev if reuse else None)
                     stage = "review"
-                review = self._review(base, method, queries, tables, operators, measurements, code, diagnostics, gate)
+                self.event("Reviewer", "Review evidence", gate["status"], status=gate["status"])
+                review = self.measured("deliver", self._review, base, method, queries, tables,
+                                       operators, measurements, code, diagnostics, gate)
                 verdict = review["decision"]
                 if verdict in ("sql", "visual"):
                     if not review.get("location"):
@@ -465,6 +486,7 @@ class Run:
                     method=method,
                     tables=tables,
                     artifacts=self.artifacts,
+                    elapsed_ms=dict(self.timings, wall=round((time.monotonic() - self.start) * 1000, 2)),
                     queries=queries,
                     code=code,
                     algorithm=code.splitlines()[0].lstrip("/ ")[:250],

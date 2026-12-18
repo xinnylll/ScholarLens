@@ -36,6 +36,7 @@ import {
 import { Inspect } from './Inspect'
 import { Figure } from './Figure'
 import { LinkedRows } from './LinkedRows'
+import { LiveRun, Suggestions } from './LiveRun'
 import { FileOverview, FilePanel, UploadDialog, selectedRows, request as fileRequest } from './Files'
 import { get, count, entries, label, saveFile } from './types'
 import type { Study, Step, Info, Selection, FileJob } from './types'
@@ -389,10 +390,23 @@ function App() {
                     <Check /> {v.history.length} steps <b>·</b>{' '}
                     {Math.round(v.history.at(-1)?.seconds || 0)}s <ChevronRight />
                   </button>
+                  {!busy && v.gate && <Suggestions gate={v.gate} edit={items=>{
+                    const zh = /[\u4e00-\u9fff]/.test(v.question)
+                    setDraft((zh ? '保留相同的数据、分析和交互，检查下列提示并优化可读性。'
+                      : 'Keep the same data, analysis and interactions. Review these readability suggestions. ')+items)
+                    setFull(false)
+                    setChat(true)
+                    window.setTimeout(()=>input.current?.focus(), 50)
+                  }} />}
                 </div>
               </>
             )}
-            {!v && (
+            {!v && busy && <section aria-label="Run progress" className="runSteps">
+              <h3>Run progress</h3>
+              {steps.filter(s=>s.action!==last?.action).slice(-6).map((s,i)=>
+                <p key={i}><Check/>{s.action}<small>{s.seconds}s</small></p>)}
+            </section>}
+            {!v && !busy && (
               <div className="hello">
                 <div className="spark">
                   <Sparkles />
@@ -444,6 +458,7 @@ function App() {
                 </button>
                 <p>
                   {last?.role || 'Workspace'} · {steps.length} steps
+                  {last?.budget && <> · {last.budget.requests} requests</>}
                 </p>
               </div>
             )}
@@ -525,7 +540,7 @@ function App() {
                       : v.calls
                         ? 'Live analysis'
                         : 'Linked update'
-                : 'Collection overview'}
+                : busy ? 'Analysis in progress' : 'Collection overview'}
             </span>
             <span className="slice">{file ? file.fields.length + ' fields · ' + file.count.toLocaleString() + ' rows'
               : d.records.toLocaleString() + ' papers · 2019–2024'}</span>
@@ -698,16 +713,18 @@ function App() {
               </div>
             </>
           ) : (
-            <div className="welcome">
+            busy && !fileRun.current ?
+              <LiveRun steps={steps} question={pending} inspect={()=>setDrawer('Activity')} cancel={stop} />
+            : <div className="welcome">
               <Lens />
-              <h1>{info.files ? 'Explore a dataset' : 'Explore the TVCG collection'}</h1>
+              <h1>Ask about the TVCG collection</h1>
               <p>
                 {info.files && <>Upload a local table or explore the TVCG collection of </>}
                 {d.records.toLocaleString()} publications by {d.counts.authors.toLocaleString()}{' '}
                 authors, indexed by OpenAlex.
               </p>
               {info.files && <button className="filePrimary" onClick={() => uploadDialog()}>
-                <FileUp /> Analyze CSV, Excel or JSON
+                <FileUp /> Offline demo · CSV, Excel or JSON
               </button>}
               <button className="secondary" onClick={() => setDrawer('Data source')}>
                 <Database />
@@ -715,7 +732,7 @@ function App() {
               </button>
             </div>
           )}
-          {busy && (
+          {busy && (v || fileRun.current) && (
             <div className="running">
               <button onClick={() => setDrawer('Activity')}>
                 <LoaderCircle className="spin" />

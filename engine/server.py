@@ -139,6 +139,7 @@ def rerun(child, base, selection, stop, notify):
         created=int(time.time()),
         tables=rows,
         artifacts=persist(rows),
+        elapsed_ms={"linked": round((time.monotonic() - started) * 1000, 2)},
         vis_ir=ir,
         lineage=result.lineage,
         measurements=result.trace,

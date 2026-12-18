@@ -12,7 +12,21 @@ export type Design = {
   marks: { table: string; tag: string; channels?: Record<string, string> }[]
   hierarchy?: { table: string; field: string }
 }
+type Issue = { kind:string; at:string; detail:string }
+export type Gate = {
+  status:'pass'|'soft_optimize'|'must_fix'
+  failures:Issue[]
+  suggestions:Issue[]
+  tables:{table:string; rows:number; fields:Record<string,{missing:number;nulls:number;null_rate:number}>}[]
+}
 export type Step = {
+  budget?: { requests:number; tokens:number }
+  gate?: Gate
+  preview?: Record<string,{columns:string[]; count:number; sample:Row[]}>
+  artifacts?: Record<string,{id:string; storage:string}>
+  sql?: Record<string,string>
+  source_preview?: string
+  code_hash?: string
   role: string
   action: string
   detail: string
@@ -52,6 +66,8 @@ export type Brief = {
   fileName?: string
 }
 export type Study = Brief & {
+  elapsed_ms?:Record<string,number>
+  gate?:Gate
   file?: FileStudy
   libraries?: Record<string, string>
   scripted_calls?: number

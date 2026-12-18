@@ -3,8 +3,8 @@ import { once } from 'node:events'
 import { chromium } from 'playwright'
 import { mkdirSync } from 'node:fs'
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
-export async function session(act, port = 18767) {
-  const app = spawn('python', ['-X', 'utf8', '-m', 'tests.serve', '--port', String(port)], {
+export async function session(act, port = 18767, module = 'tests.serve') {
+  const app = spawn('python', ['-X', 'utf8', '-m', module, '--port', String(port)], {
     stdio: ['ignore', 'pipe', 'inherit'],
   })
   let b

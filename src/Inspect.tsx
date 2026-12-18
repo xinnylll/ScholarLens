@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { Clipboard, Download, X, ExternalLink, Database, ArrowRight, History } from 'lucide-react'
 import { entries, get, label, saveFile } from './types'
 import { EvidenceMetrics, Missing } from './Review'
+import { GateReport, TableSample } from './LiveRun'
 import type { Row, Step, Study, Info, Selection, Design } from './types'
 function Decision({ design }: { design: Design }) {
   return (
@@ -44,6 +45,12 @@ function Timeline({ steps }: { steps: Step[] }) {
             </small>
           )}
           {e.stage && <small>Target · {e.stage}</small>}
+          {e.preview && <TableSample step={e} />}
+          {e.sql && <details><summary>Inspect SQL</summary>
+            {Object.entries(e.sql).map(([k,v])=><pre key={k}>{k}{'\n'}{v}</pre>)}</details>}
+          {e.source_preview && <details><summary>JavaScript excerpt · {e.code_hash}</summary>
+            <pre>{e.source_preview}</pre></details>}
+          {e.gate && <GateReport gate={e.gate} />}
           {e.checks?.design && (
             <div className="observations">
               {e.checks.design.coverage.map((c) => (
@@ -84,6 +91,7 @@ export function Activity({ steps, study }: { steps: Step[]; study?: Study }) {
   const analysis = steps.filter((e) => e.role === 'Analyst')
   const checks = study?.checks ?? [...steps].reverse().find((e) => e.checks)?.checks
   const repairs = steps.filter((e) => e.stage != null)
+  const gate = study?.gate ?? [...steps].reverse().find(e=>e.gate)?.gate
   const hasRecord = !!study && !!checks?.metric_version && !!design
   const outputs = analysis.filter((e) => e.measurement)
   return (
@@ -99,6 +107,7 @@ export function Activity({ steps, study }: { steps: Step[]; study?: Study }) {
         </Stage>
         <Stage title="Verification" name="验证指标"
           count={checks?.views?.length ? checks.views.length + ' sizes' : <Missing />}>
+          <GateReport gate={gate} />
           <EvidenceMetrics checks={checks} />
         </Stage>
         <Stage title="Repairs" name="修复"
@@ -107,6 +116,10 @@ export function Activity({ steps, study }: { steps: Step[]; study?: Study }) {
            hasRecord ? 'No repairs requested.' : <Missing />}
         </Stage>
       </div>
+      {study?.elapsed_ms && <details className="runTiming">
+        <summary>Stage timings · seconds</summary>
+        {Object.entries(study.elapsed_ms).map(([k,ms])=><div key={k}>{k} · {(ms/1000).toFixed(2)} s</div>)}
+      </details>}
       <details className="activity-log" open={!study}>
         <summary>Event log · {steps.length} steps</summary>
         <Timeline steps={steps} />
