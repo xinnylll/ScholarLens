@@ -13,8 +13,8 @@ resume = Event()
 CODE = CODE.replace("d.n*5", "d.n/40")
 FLOW = iter([
     PLAN, QUERY, CODE, dict(decision="suggest", caption="Review the annual counts.", note="Review label spacing"),
-    dict(PLAN, mode="reuse", title="Edited annual counts"),
-    CODE.replace("#08776b", "#1b476f"), dict(decision="pass", caption="The same years.", note="Same population"),
+    dict(PLAN, mode="reuse", edit_previous=True, title="Edited annual counts"),
+    dict(edits=[dict(find="#08776b", replace="#1b476f")]), dict(decision="pass", caption="The same years.", note="Same population"),
 ])
 
 

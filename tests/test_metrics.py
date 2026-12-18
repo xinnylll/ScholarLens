@@ -15,6 +15,31 @@ class MetricContracts(unittest.TestCase):
     def setUpClass(cls):
         prepare()
 
+    def test_highlight_requires_valid_color_distinct_literals_and_matching_bound_rows(self):
+        draft = deepcopy(ANNUAL)
+        draft["needs"] = []
+        mark = draft["design"]["marks"][0]
+        mark["channels"]["stroke"] = "place"
+        focus = dict(type="highlight", values=["North", "South"], color="#B46502")
+        mark["scales"] = {"stroke":focus}
+        rows = {"counts":[dict(rate=i, place=name) for i, name in enumerate(["North", "East", "South"])]}
+        validate_plan(draft)
+        validate_inputs(draft, rows, [])
+        for delta in (dict(color=""), dict(values=[]), dict(values=["a","a"]), dict(values=[None]),
+                      dict(values=[True]), dict(values=[float("inf")]), dict(values=[" "]),
+                      dict(color="transparent"), dict(color="rgb(256, 20, 4)"), dict(palette={})):
+            mark["scales"]["stroke"] = {**focus, **delta}
+            with self.subTest(delta=delta), self.assertRaisesRegex(ValueError, "highlight"):
+                validate_plan(draft)
+        for absent in [["West"],["North","West"],["North","East","South"]]:
+            mark["scales"]["stroke"] = {**focus, "values":absent}
+            with self.assertRaisesRegex(ValueError, "highlight"):
+                validate_inputs(draft, rows, [])
+        for values in [[1], [2.5]]:
+            mark["scales"]["stroke"] = {**focus, "values":values}
+            validate_plan(draft)
+            validate_inputs(draft, {"counts":[dict(rate=i, place=name) for i,name in enumerate([1,2.5,"1"])]}, [])
+
     def test_compare_binds_the_same_order_and_semantics(self):
         tables = {"n": [dict(k=0), dict(k=1)], "e": [dict(u=0, v=1, w=3)]}
         graph = dict(table="n", key="k", edges="e", source="u", target="v", weight="w")

@@ -25,6 +25,8 @@ def _text(value):
 def validate_plan(plan):
     if not isinstance(plan, dict) or plan.get("mode") not in ("query", "reuse", "clarify"):
         raise ValueError("Planner must choose query, reuse or clarify")
+    if plan.get("edit_previous") and plan["mode"] != "reuse":
+        raise ValueError("An edit of the previous renderer requires reuse")
     if not _text(plan.get("scope")):
         raise ValueError("Planner must explain the scope")
     if plan["mode"] == "clarify":
@@ -105,6 +107,18 @@ def _pair(values):
             and all(type(v) in (float, int) and math.isfinite(v) for v in values))
 
 
+def _check_highlight(scale):
+    values, color = scale.get("values"), scale.get("color")
+    if (set(scale) != {"type", "values", "color"} or not isinstance(values, list)
+            or not 1 <= len(values) <= 128
+            or not all(_text(v) or type(v) in (int, float) and math.isfinite(v) for v in values)
+            or len(set(values)) != len(values)):
+        raise ValueError("A highlight needs distinct, non-null field values and one color")
+    rgb = re.fullmatch(r"rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)", str(color), re.I)
+    if not (re.fullmatch(r"#[0-9a-fA-F]{6}", str(color)) or rgb and max(map(int, rgb.groups())) <= 255):
+        raise ValueError("Use an opaque highlight color in #RRGGBB or rgb(r, g, b)")
+
+
 def _check_scales(mark):
     excluded = mark.get("excluded", [])
     if not isinstance(excluded, list) or not all(
@@ -120,7 +134,9 @@ def _check_scales(mark):
         if not isinstance(scale, dict):
             raise ValueError("Invalid scale")
         if channel in ("fill", "stroke"):
-            if not isinstance(scale.get("palette"), dict):
+            if scale.get("type") == "highlight":
+                _check_highlight(scale)
+            elif not isinstance(scale.get("palette"), dict):
                 raise ValueError("Expected category palette")
             continue
         if (scale.get("type") not in ("linear", "sqrt") or not _pair(scale.get("domain"))
@@ -141,6 +157,12 @@ def validate_inputs(plan, tables, lineage):
             raise ValueError(f"Missing planned table {table}")
         if any(e["index"] >= len(tables[table]) for e in mark.get("excluded", [])):
             raise ValueError("Excluded row outside result")
+        for channel, scale in mark.get("scales", {}).items():
+            if scale.get("type") == "highlight":
+                field = mark["channels"][channel]
+                domain = {row.get(field) for row in tables[table]}
+                if None in domain or not set(scale["values"]) < domain:
+                    raise ValueError(f"{table}.{field} highlight needs existing targets and non-targets")
         label = mark.get("labelField")
         if label and label not in tables[table][0]:
             raise ValueError(f"Missing label field {table}.{label}")

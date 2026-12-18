@@ -35,6 +35,12 @@ Run `.\run.cmd` on Windows or `./run.sh` on macOS and Linux. The launcher instal
 
 For **new questions**, [configure a provider on the server](docs/development.md#enable-fresh-questions) before launch. Choose **New** and ask “Which topics had the most papers in 2021?” Filter or select a row, then ask “Show the ten most cited papers for this topic.” SSE streams stages, sample rows and checks. The inspector holds SQL, code and repair history.
 
+### Revising a figure
+
+With a provider configured, open a result and type a change below it. For example, “Keep the rows and intervals. Highlight one category and put its measured value beside it.” Specify the category in the question. Local v6 lets the Planner choose a bounded edit of the prior source, a new renderer on the same rows, or a fresh calculation. Small edits keep the original tables, bindings and expected counts. Explicit highlighting tests the requested color against the exact target set. Ordinary category colors still have to distinguish all groups. If three automatic repairs fail, the previous figure and the draft remain available. The user can submit another question.
+
+The three published studies used v5. They remain archived under their original prompts and source hashes. [Edit contract and tests](docs/plan/follow-up-edits.md)
+
 ## How a result is checked
 
 - The Planner can clarify, query or reuse. Profiling retrieves candidates from [33 technique cards](engine/vis/techniques/). The model chooses the method and libraries or proposes another design. Recordings and audit answers stay out of prompts.

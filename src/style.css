@@ -410,11 +410,24 @@ main,
   margin-top: 3px;
 }
 .warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.35;
   background: #fff4e7;
   color: #8e480c;
   border-color: #f5d3b2;
   max-height: 135px;
   overflow: auto;
+}
+.warning button,
+.warning summary {
+  font-weight: 600;
+  cursor: pointer;
+  color: inherit;
+}
+.warning summary {
+  margin: 4px 0;
 }
 .progress small {
   overflow: hidden;

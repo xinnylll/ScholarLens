@@ -75,6 +75,47 @@ class WorkflowTests(unittest.TestCase):
         self.assertNotIn("unit-only", json.dumps(result))
         return result, http, browser
 
+    def test_parent_edit_retains_the_render_contract_and_only_sends_source_for_editing(self):
+        source = "function render(){ /*" + (" compact" * 550) + "*/ return 1 }"
+        base, _, _ = self.invoke([ANNUAL, ANALYSIS, source, REVIEW])
+        saved = deepcopy(base)
+        change = dict(deepcopy(ANNUAL), mode="reuse", edit_previous=True)
+        edit = dict(edits=[dict(find="return 1", replace="return 2")])
+        result, http, _ = self.invoke([change, edit, REVIEW], base)
+        payloads = [c.kwargs["json"] for c in http.call_args_list]
+        self.assertEqual([p["tool_choice"]["function"]["name"] for p in payloads],
+                         ["declare_plan","patch_render","review_result"])
+        self.assertTrue(json.loads(payloads[0]["messages"][1]["content"])["prior_figure"]["can_edit"])
+        self.assertNotIn(source, payloads[0]["messages"][1]["content"])
+        self.assertEqual(json.loads(payloads[1]["messages"][1]["content"])["priorCode"], source)
+        self.assertEqual(result["code"], source.replace("return 1", "return 2"))
+        self.assertEqual(result["parent"], base["id"])
+        self.assertEqual(result["tables"], base["tables"])
+        self.assertEqual(result["contract"], base["contract"])
+        self.assertEqual(result["repairs"], 0)
+        self.assertEqual(base, saved)
+        self.assertEqual(result["queries"], {})
+        self.assertTrue(any(e.get("parent")==base["id"] and e["node"]=="Patch" for e in result["trace"]))
+        # Errors remain local. A later edit starts with the last valid source.
+        wrong = dict(edits=[dict(find="missing fragment", replace="x")])
+        fixed, calls, _ = self.invoke([change, wrong, edit, REVIEW], base)
+        self.assertEqual(fixed["repairs"], 1)
+        self.assertEqual(fixed["code"], result["code"])
+        self.assertEqual(calls.call_args_list[2].kwargs["json"]["tool_choice"]["function"]["name"],"patch_render")
+        wrong_count = dict(**edit, expected=[dict(table="counts", fields=["t"], count=1)])
+        result, _, _ = self.invoke([change, wrong_count, edit, REVIEW], base)
+        self.assertEqual(result["repairs"], 1)
+        self.assertEqual(result["contract"], saved["contract"])
+
+    def test_edit_mode_rejects_queries_and_changes_to_mark_type(self):
+        with self.assertRaisesRegex(ValueError, "reuse"):
+            validate_plan(dict(ANNUAL,edit_previous=True))
+        base, _, _ = self.invoke([ANNUAL, ANALYSIS, CODE, REVIEW])
+        change = dict(deepcopy(ANNUAL), mode="reuse", edit_previous=True)
+        change["design"]["marks"][0]["tag"] = "path"
+        with self.assertRaisesRegex(ValueError, "primary"):
+            self.invoke([change,change],base)
+
     def test_query_capabilities_and_sanitized_denials_are_available_to_analyst(self):
         import sqlite3
         from engine.data import SAFE_FUNCTIONS, query

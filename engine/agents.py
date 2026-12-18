@@ -33,7 +33,7 @@ def configuration():
     return dict(provider=provider, model=model, live=bool(key)), key, endpoint
 
 
-PROMPT_VERSION = "v5"
+PROMPT_VERSION = "v6"
 TEMPERATURE = 0.15
 
 
@@ -45,6 +45,32 @@ PLAN = _prompt("planner")
 ANALYST = _prompt("analyst")
 VIS = _prompt("visualization")
 REVIEW = _prompt("reviewer")
+
+
+def prior_figure(parent):
+    """Only expose source to the renderer, after a decision to edit a selected parent."""
+    if not parent:
+        return None
+    design = parent.get("design") or {}
+    code = parent.get("code")
+    editable = bool(isinstance(code, str) and 0 < len(code) <= 12700
+                    and (parent.get("contract") or {}).get("targets") and design.get("marks")
+                    and (parent.get("gate") or {}).get("status") in ("pass", "soft_optimize"))
+    return dict(can_edit=editable, **{k: design[k] for k in
+                ("marks", "libraries", "primitives", "axis", "hierarchy", "renderer") if k in design})
+
+
+def editable_render(parent, design):
+    if not parent or not prior_figure(parent)["can_edit"]:
+        raise ValueError("Parent source unavailable for a bounded edit. Use reuse without edit_previous.")
+    old = parent["design"]
+    if {m["table"]: m["tag"] for m in old["marks"]} != {m["table"]: m["tag"] for m in design["marks"]}:
+        raise ValueError("A local edit needs identical primary tables and mark tags. Redesign under reuse instead.")
+    if required(old).keys() != required(design).keys():
+        raise ValueError("Keep the original libraries for a local edit or redesign under reuse.")
+    expected = [{k: item[k] for k in ("table", "fields", "count")}
+                for item in parent["contract"]["targets"]]
+    return {"code": parent["code"], "expected": expected}
 
 
 def renderer_policy():
@@ -276,6 +302,8 @@ class Run:
                     if not self.previous:
                         raise ValueError("Cannot reuse rows without a parent analysis")
                     validate_inputs(proposal, self.previous, self.parent.get("lineage", []))
+                    if proposal.get("edit_previous"):
+                        editable_render(self.parent, proposal["design"])
                 return proposal, card, packages
             except ValueError as error:
                 feedback = str(error)[:450]
@@ -339,15 +367,26 @@ class Run:
         """Submit a new artifact once. Later calls can only patch that exact revision."""
         sql = phase == "sql"
         role, prompt = ("Analyst", ANALYST) if sql else ("Visualization", VIS)
+        edit = not sql and initial["objective"].get("edit_previous", False)
+        first_edit = edit and prior is None
+        feedback = self.repairs.previous
+        if first_edit:
+            prior = editable_render(self.parent, initial["objective"]["design"])
+            if not (role in self.dialogues and self.dialogues[role].history):
+                feedback = {**initial, "priorCode": prior["code"], "priorExpected": prior["expected"],
+                            "fix": feedback.get("repair") if feedback.get("stage") == phase else None}
         if prior is None:
             fn = actions.PREPARE if sql else actions.DRAW
-            feedback = self.repairs.previous
             if feedback.get("stage") == phase:
                 initial = {**initial, "fix": feedback["repair"]}
             return self.ask(role, prompt, initial, not sql, tool=fn)
         fn = actions.FIX_DATA if sql else actions.FIX_DRAW
-        update = self.ask(role, prompt, self.repairs.previous, not sql, tool=fn)
+        update = self.ask(role, prompt, feedback, not sql, tool=fn)
         changed, delta = apply_patch(prior, update, sql=sql)
+        if edit:
+            if changed["code"] == prior["code"] or changed["expected"] != prior["expected"]:
+                raise ValueError("Edit only the parent renderer. Keep priorExpected unchanged and omit expected.")
+            delta["parent"] = self.parent["id"]
         self.trace.append(dict(run_id=self.id, node="Patch", stage=phase, **delta))
         self.event(role, "Applied local edits", ", ".join(delta["fields"]), stage=phase, patch=delta)
         return changed
@@ -433,6 +472,7 @@ class Run:
             "data_profile": inferred,
             "techniques": candidates,
             "prior_measurements": prev.get("operators", []),
+            "prior_figure": prior_figure(prev),
             "prior_design": prev.get("design", {}).get("selected") if prev.get("design") else None,
             "prior": {k: prev.get(k) for k in ["title", "question", "scope", "method", "goal"]},
             "previous_tables": {"prev_" + k: v for k, v in artifacts.context(
@@ -556,7 +596,9 @@ class Run:
                     # After a data edit, verify the existing JS before requesting another edit.
                     stage = "check" if current["visual"] else "visual"
                 if stage == "visual":
-                    self.event("Visualization", "Implement selected design", design["selected"])
+                    editing = plan.get("edit_previous", False)
+                    self.event("Visualization", "Edit previous figure" if editing else "Implement selected design",
+                               design["selected"])
                     data = {
                         "request": self.question, "objective": plan, "renderer_policy": renderer_policy(),
                         "vis_ir": ir, "technique": card, "libraries": {k: libraries[k] for k in packages},
@@ -567,7 +609,7 @@ class Run:
                         "counts": {k: len(v) for k, v in tables.items()}, "priorDesign": prev.get("algorithm"),
                         "measurements": measurements, "hierarchy": design.get("hierarchy"),
                     }
-                    if reuse:
+                    if reuse and not editing:
                         if len(prev["code"]) <= 3800:
                             data["priorCode"] = prev["code"]
                         else:

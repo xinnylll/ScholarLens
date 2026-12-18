@@ -21,6 +21,37 @@ export function spearman(x,y) {
   return aa && bb ? ab/Math.sqrt(aa*bb) : null
 }
 
+// Compare the declared focus set with browser paint. No predicate is inferred from pixels.
+function opaqueRGB(value) {
+  if (typeof value !== 'string') return null
+  const hex = /^#([0-9a-f]{6})$/i.exec(value)
+  if (hex) return parseInt(hex[1], 16)
+  const rgb = /^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/i.exec(value)
+  if (!rgb) return null
+  const [r,g,b] = rgb.slice(1).map(Number)
+  return Math.max(r,g,b) <= 255 ? (r*256+g)*256+b : null
+}
+
+export function highlightReadback(values, pixels, scale) {
+  const wanted = new Set(scale.values)
+  const found = new Set()
+  const color = opaqueRGB(scale.color)
+  const observed = new Map()
+  let matched = 0
+  let ok = color !== null && wanted.size > 0 && wanted.size === scale.values.length
+  for (let i=0; i<values.length; i++) {
+    const value = values[i], paint = opaqueRGB(pixels[i])
+    if (paint === null || value == null || (paint === color) !== wanted.has(value)) ok = false
+    if (observed.has(value) && observed.get(value) !== paint) ok = false
+    observed.set(value,paint)
+    if (wanted.has(value)) {
+      found.add(value)
+      if (paint === color) matched++
+    }
+  }
+  return {matched,ok:ok && found.size === wanted.size && matched < values.length}
+}
+
 function readChannel(marks,rows,channel,field,scale) {
   const values=marks.map(m=>rows[m.index][field]), pixels=marks.map(m=>m.values[channel])
   const incoming=new Map(), outgoing=new Set(pixels)
@@ -32,6 +63,9 @@ function readChannel(marks,rows,channel,field,scale) {
   }
   const summary={channel,field,distinct:incoming.size,marks:marks.length}
   if(channel==='fill'||channel==='stroke') {
+    if(scale?.type==='highlight') {
+      return {...summary,mode:'highlight',colors:outgoing.size,...highlightReadback(values,pixels,scale)}
+    }
     const present=pixels.every(v=>v && v!=='none' && v!=='rgba(0, 0, 0, 0)')
     const palette=scale?.palette
     const matching=!palette || pixels.every((v,i)=>palette[values[i]]===v)

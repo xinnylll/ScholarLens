@@ -1,3 +1,5 @@
+import { highlightReadback } from '../engine/verify/metrics/channels.mjs'
+
 // Independent of technique names. Compare preflight observations with the
 // Planner's observable contract. Neither a comment nor an SVG class is evidence.
 function requireEvidence(ok, message) {
@@ -33,6 +35,15 @@ export function measureMarks(contracts) {
 
 function verifyChannel(marks, rows, channel, field, scale) {
   const categories = channel === 'fill' || channel === 'stroke'
+  if (categories && scale?.type === 'highlight') {
+    const visible = marks.filter(m => m.visible)
+    const values = visible.map(m => rows[m.index][field])
+    const paints = visible.map(m => m.values[channel])
+    const {ok, matched} = highlightReadback(values, paints, scale)
+    requireEvidence(ok, field + ' → ' + channel + ' must use ' + scale.color +
+      ' on exactly the declared highlight values')
+    return {channel, field, distinct:new Set(values).size, matched, test:'highlight'}
+  }
   const byValue = new Map()
   for (const mark of marks) {
     const input = rows[mark.index][field]

@@ -38,3 +38,24 @@ except RuntimeError as e:
 else:
     raise AssertionError("Constant radius should not encode varying values")
 print("Real preflight verified calls, grouping, leaf indices, encodings and rejected a false mapping.")
+
+# Use unrelated IDs to check selective color against computed CSS on three screens.
+records = {"stations":[{"id":k} for k in ["A", "B", "C", "D"]]}
+focus = dict(type="highlight", values=["C"], color="#D67604")
+sites = dict(selected="Local revision", primitives=["d3.select"],
+             marks=[dict(table="stations", tag="circle", channels={"fill":"id"}, scales={"fill":focus})])
+js = """function render({container,tables,d3,mark}){
+ const svg=d3.select(container).append('svg').attr('width',320).attr('height',160);
+ tables.stations.forEach((d,i)=>{
+   const c=svg.append('circle').attr('cx',40+i*55).attr('cy',75).attr('r',12)
+      .attr('fill', d.id==='C' ? '#d67604' : '#0a5874');
+   mark(c.node(),'stations',i,d.id)
+ })
+}"""
+intent = contract(sites, [{"table":"stations","fields":["id"],"count":4}])
+for test, ok in [(js, True), (js.replace("==='C'", "==='A'"), False)]:
+    checks = preflight(records, test, design=sites, observe=True)
+    assert len(checks["views"]) == 3
+    assert all(v["encodings"][0]["ok"] == ok for v in checks["views"])
+    assert (evaluate(intent, records, checks)["status"] != "must_fix") == ok
+print("Verified the intended highlight and blocked the wrong target at all three sizes.")

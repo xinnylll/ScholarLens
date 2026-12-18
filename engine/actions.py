@@ -17,6 +17,8 @@ class Extensible(BaseModel):
 class Mark(Extensible):
     table: Name
     tag: Name
+    scales: dict[Name, dict] | None = Field(default=None,
+        description="Per-channel scales. Selective color requires type=highlight, values=[exact field values], color=#RRGGBB.")
     channels: dict[Name, Name] = Field(default_factory=dict,
         description="Only non-null columns available from the query, registered operators or later SQL enrichment")
 
@@ -43,6 +45,8 @@ class Design(DesignMetadata):
 class Plan(Extensible):
     # validate_plan enforces the conditional requirements for a non-clarification.
     mode: Literal["query", "reuse", "clarify"]
+    edit_previous: bool = Field(default=False,
+        description="Choose true for a local edit to prior_figure when can_edit is true and mode is reuse.")
     scope: str
     title: str | None = None
     goal: str | None = None

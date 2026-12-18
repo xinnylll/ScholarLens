@@ -248,6 +248,7 @@ function App() {
         {error || 'Opening workspace…'}
       </div>
     )
+  const failedChecks = error.startsWith('Stopped after three repairs.')
   const file = v?.file
   const d = info.dataset,
     last = steps[steps.length - 1]
@@ -403,10 +404,21 @@ function App() {
           <div className="composerWrap">
             {error && (
               <div className="warning" role="alert">
-                {error}
-                <button onClick={() => setError('')} aria-label="Dismiss">
-                  <X />
-                </button>
+                <div>
+                  {failedChecks ? (
+                    <>
+                      {error.includes('encoding') || error.includes('Design mismatch')
+                        ? 'The chart still differs from the plan after three repairs.'
+                        : 'The analysis still failed its checks after three repairs.'}
+                      {v && ' Your previous result is unchanged.'} You can edit and resend your question.
+                      <details>
+                        <summary>Technical details</summary>
+                        {error}
+                      </details>
+                    </>
+                  ) : error}
+                </div>
+                <button onClick={() => setError('')} aria-label="Dismiss">Dismiss</button>
               </div>
             )}
             {busy && (

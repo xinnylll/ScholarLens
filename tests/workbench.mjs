@@ -108,6 +108,33 @@ await session(async p=>{
   await button('Highlight matches (1)').click()
   for(const f of p.frames().slice(1)) await f.locator('[data-mark="counts:5"].sl-selected').waitFor()
   await shot(p,'v5-follow-up')
+  await button('Filter').click()
+  await button('Compare').click()
+  await ready(p)
+  const revisionId = await p.evaluate(()=>localStorage.getItem('analysis'))
+  const again = 'Leave the rows in place and change the emphasis.'
+  let submissions=0
+  await p.route('**/api/analyze', async route=>{
+    const body=route.request().postDataJSON()
+    assert.equal(body.parent, revisionId)
+    assert.equal(body.question, again)
+    submissions++
+    const error='Stopped after three repairs. render[900x560]: encoding · Design mismatch'
+    await route.fulfill({contentType:'text/event-stream',body:'data: '+JSON.stringify({error})+'\n\n'})
+  })
+  await ask.fill(again)
+  await button('Send question').click()
+  const notice=p.getByRole('alert')
+  await notice.getByText(/previous result is unchanged/).waitFor()
+  assert.equal(await notice.locator('details').evaluate(e=>e.open),false)
+  assert.equal(await ask.inputValue(),again)
+  assert.equal(await p.evaluate(()=>localStorage.getItem('analysis')),revisionId)
+  await notice.locator('summary').click()
+  assert.match(await notice.innerText(),/render\[900x560\]/)
+  await button('Dismiss').click()
+  assert.equal(await ask.inputValue(),again)
+  assert(await button('Send question').isEnabled())
+  assert.equal(submissions,1)
   assert.deepEqual(errors,[])
   console.log('PASS · streamed samples before model completion, SQL inspection, optional edits and verified reuse')
 },18787,'tests.workbench_serve')
