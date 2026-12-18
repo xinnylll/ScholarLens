@@ -161,6 +161,13 @@ def query_policy():
     """Describe the existing read-only interface. No generated SQL is executed here."""
     return {
         "statements": "One SELECT per output, non-recursive WITH and window functions allowed.",
+        "stages": [
+            "Queries prepare inputs before any operators. Never use placeholders for missing fields.",
+            "Operators compute exactly the fields in the catalog. Do not request unsupported outputs.",
+            "Optional enrichments add columns after operators on bounded results. Each target maps to "
+            "SELECT t.*, ... AS new_field FROM prev_target t ... ORDER BY t.rowid. Join other prev_ tables "
+            "by their stable keys. Preserve every original field and row order. Prefer direct outputs.",
+        ],
         "relations": "Read only the supplied tables and previously completed named outputs.",
         "limits": "Recursive common table expressions, metadata queries and extensions are denied.",
         "functions": sorted(SAFE_FUNCTIONS),

@@ -147,6 +147,8 @@ def validate_inputs(plan, tables, lineage):
         for column in mark.get("channels", {}).values():
             if column not in tables[table][0]:
                 raise ValueError(f"Missing planned field {table}.{column}")
+            if all(row.get(column) is None for row in tables[table]):
+                raise ValueError(f"{table}.{column} has only nulls. Compute it or use a post-operator enrichment")
             observed.add((table, column))
     tree = design.get("hierarchy")
     if tree:

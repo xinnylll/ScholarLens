@@ -81,6 +81,21 @@ class FunctionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Dialogue("silent_retry")
 
+    def test_billed_input_reserve_blocks_unaffordable_replay_before_sending(self):
+        with patch("engine.agents.configuration", return_value=({"provider":"openai","model":"m"},
+                                                              "local-only","https://invalid.example")), \
+                patch.dict(os.environ, {"SL_TOOL_MODE":"functions"}):
+            job = Run("test")
+            with patch.object(job, "send") as send:
+                send.return_value.status_code = 200
+                send.return_value.json.return_value = dict(choices=[choice()],
+                    usage=dict(total_tokens=24000,prompt_tokens=23000))
+                job.ask("Analyst","prefix",{},tool=TOOL)
+                with self.assertRaisesRegex(Stopped, "before retrying"):
+                    job.ask("Analyst","prefix",{"error":"test"},tool=TOOL)
+                self.assertEqual(job.calls,1)
+                send.assert_called_once()
+
     def test_provider_switch_and_sensitive_response(self):
         with patch.dict(os.environ, {"SL_PROVIDER":"dashscope","DASHSCOPE_API_KEY":"unit-reserved",
                                     "SL_TOOL_MODE":"functions"}, clear=True):

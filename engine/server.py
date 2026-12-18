@@ -11,6 +11,7 @@ from .data import ROOT, STATE, DB, prepare, context, query, checked_rows
 from .agents import Run, dump, configuration, preflight, fingerprint, Stopped
 from .frame import frame, offline
 from .sandbox import execute
+from .enrichment import enrich
 from .artifacts import persist
 from .design import validate_inputs
 from .gates import evaluate
@@ -100,7 +101,9 @@ def rerun(child, base, selection, stop, notify):
     event("Analyst", "Replay recorded selection query", "Original SQL with new selected rows")
     raw = query(child["queries"], base["tables"], selection, stop.is_set)
     result = execute(raw, child.get("operators", []), check=check)
-    rows = result.tables
+    rows, derived = enrich(result.tables, child.get("enrichments"), stop.is_set)
+    if derived:
+        trace.append(dict(run_id=run_id, node="Enrichment", columns=derived))
     design = child.get("design")
     if design:
         validate_inputs(child, rows, result.lineage)

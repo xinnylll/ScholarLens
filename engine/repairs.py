@@ -40,13 +40,19 @@ def apply_patch(original, patch, *, sql):
     if sql:
         grouped = defaultdict(list)
         for edit in patch.get("edits", []):
-            grouped[edit["table"]].append(edit)
-        queries = dict(original.get("queries", {}))
-        for name, edits in grouped.items():
+            grouped[edit.get("target", "queries"), edit["table"]].append(edit)
+        for (target, name), edits in grouped.items():
+            queries = dict(changed.get(target, {}))
             if name not in queries:
-                raise ValueError(f"Missing editable query {name}")
-            queries[name], ranges[name] = apply_edits(queries[name], edits, sql=True)
-        changed["queries"] = queries
+                raise ValueError(f"Missing editable query {target}.{name}")
+            path = name if target == "queries" else "enrichments." + name
+            queries[name], ranges[path] = apply_edits(queries[name], edits, sql=True)
+            changed[target] = queries
+        if patch.get("enrichments"):
+            steps = changed.get("enrichments", {})
+            if steps.keys() & patch["enrichments"].keys():
+                raise ValueError("Use local edits for an existing enrichment")
+            changed["enrichments"] = {**steps, **patch["enrichments"]}
         for key in ("operators", "method"):
             if key in patch:
                 changed[key] = patch[key]
@@ -86,7 +92,10 @@ class Repairs:
         if self.used >= 3:
             raise ValueError("Stopped after three repairs. " + error[:350])
         self.used += 1
+        prior = self.previous
         self.previous = dict(status="must_fix", stage=stage, repair=error[:550], round=self.used)
+        if stage == prior.get("stage") and (error.startswith("patch_") or "fragment" in error):
+            self.previous["original_issue"] = prior.get("original_issue", prior["repair"])
         if source:
             self.previous["locations"] = locations(source, error)
         return self.previous

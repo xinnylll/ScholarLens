@@ -462,6 +462,8 @@ export function Inspect({
               {!!stud.operators?.length && (
                 <Code name="Declared operators" body={JSON.stringify(stud.operators, null, 2)} />
               )}
+              {Object.entries(stud.enrichments || {}).map(([k,q])=>
+                <Code key={k} name={k+' · SQL after operators'} body={q} />)}
               <Code name="Visualization · JavaScript" body={stud.code} />
             </>
           )}

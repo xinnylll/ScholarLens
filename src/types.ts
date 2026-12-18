@@ -89,6 +89,7 @@ export type Study = Brief & {
   tables: Tables
   history: Step[]
   queries: Record<string, string>
+  enrichments?: Record<string,string>
   model: string
   tokens: number
   calls: number

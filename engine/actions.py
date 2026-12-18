@@ -16,7 +16,8 @@ class Extensible(BaseModel):
 class Mark(Extensible):
     table: Name
     tag: Name
-    channels: dict[Name, Name] = Field(default_factory=dict)
+    channels: dict[Name, Name] = Field(default_factory=dict,
+        description="Only non-null columns available from the query, registered operators or later SQL enrichment")
 
 
 class Design(Extensible):
@@ -46,6 +47,9 @@ class Preparation(Arguments):
     method: str = Field(min_length=1)
     operators: list[dict] = Field(default_factory=list)
     projection: str | None = None
+    enrichments: dict[Name, str] = Field(default_factory=dict,
+        description="Optional SQL after operators. Existing target name maps to SELECT t.*, expression AS new_field "
+                    "FROM prev_target t ... ORDER BY t.rowid. Use prev_ names for all computed inputs.")
 
 
 class Delivery(Arguments):
@@ -62,10 +66,13 @@ class Edit(Arguments):
 
 class SqlEdit(Edit):
     table: Name
+    target: Literal["queries", "enrichments"] = "queries"
 
 
 class DataPatch(Arguments):
     edits: list[SqlEdit] = Field(default_factory=list, max_length=5)
+    enrichments: dict[Name, str] = Field(default_factory=dict,
+        description="Add a missing step after operators. Use edits for any existing statement.")
     operators: list[dict] | None = None
     method: str | None = None
 

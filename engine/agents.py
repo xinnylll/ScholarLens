@@ -12,6 +12,7 @@ from .invocation import Dialogue, sensitive
 from .serialization import dump, fingerprint
 from .compute import catalog, hierarchy
 from .sandbox import execute
+from .enrichment import enrich
 from .design import mark_policy, validate_plan, validate_inputs
 from .vis.dependencies import available, required
 from .data import RELATIONS, TABLES, projections
@@ -104,7 +105,9 @@ class Run:
         self.events = []
         self.dialogues = {}
         self.artifacts = {}
+        self.enrichments = {}
         self.timings = {}
+        self.prompt_usage = {}
         self.repairs = Repairs()
         self.calls = 0
         self.tokens = 0
@@ -162,7 +165,6 @@ class Run:
             raise Stopped("Live unavailable. Configure a provider in the server environment.")
         if self.calls >= 9 or self.tokens >= 46000:
             raise Stopped("Model budget reached")
-        self.calls += 1
         started = time.monotonic()
         payload = {
             "model": self.config["model"],
@@ -188,6 +190,13 @@ class Run:
             payload["enable_thinking"] = False
         elif os.getenv("SL_CHAT_TRANSPORT") == "stream":
             payload.update(stream=True, stream_options={"include_usage": True})
+        # A repair keeps the role's transcript. Use the last billed input as
+        # a reserve where available. Only the provider knows exact future usage.
+        reserve = self.prompt_usage.get(role, 0) if tool and dialogue.history else 0
+        if self.tokens + reserve >= 46000:
+            raise Stopped("Model budget reached before retrying " + role)
+        payload["max_tokens"] = min(payload["max_tokens"], 46000 - self.tokens - reserve)
+        self.calls += 1
         try:
             r = self.send(role, payload)
             if r.status_code != 200:
@@ -202,6 +211,9 @@ class Run:
         if type(tokens) is not int or tokens < 0:
             raise Stopped("Missing provider token usage. Cannot enforce budget.")
         self.tokens += tokens
+        prompt_tokens = reply["usage"].get("prompt_tokens")
+        if type(prompt_tokens) is int and 0 < prompt_tokens <= tokens:
+            self.prompt_usage[role] = prompt_tokens
         if self.tokens > 46000:
             raise Stopped("Model budget reached")
         choice = reply["choices"][0]
@@ -217,7 +229,7 @@ class Run:
         self.trace.append(receipt)
         if tool:
             receipt.update(function=tool.name, interface=dialogue.mode,
-                           messages_hash=fingerprint(payload["messages"]), accepted=False)
+                           messages_hash=fingerprint(payload["messages"]), tool_hash=fingerprint(tool.spec()), accepted=False)
             parsed, raw = dialogue.accept(payload["messages"], choice, tool)
             receipt.update(output_hash=fingerprint(raw), accepted=True)
             return parsed
@@ -281,7 +293,7 @@ class Run:
         current = arguments.get(phase) or {}
         source = current.get("code", "")
         if phase == "sql":
-            queries = current.get("queries", {})
+            queries = {**current.get("queries", {}), **{"enrichments."+k:s for k,s in current.get("enrichments",{}).items()}}
             source = "\n".join(f"{name}: {stmt}" for name, stmt in queries.items())
         try:
             info = self.repairs.next(phase, message, source)
@@ -316,7 +328,8 @@ class Run:
         # Only feed the evidence this role uses. Keep complete measurements in the result.
         request = {
             "request": self.question, "scope": base["plan"], "dictionary": base["dictionary"],
-            "method": method, "queries": queries, "tables": artifacts.context(tables, 3, self.artifacts),
+            "method": method, "queries": queries, "enrichments": self.enrichments,
+            "tables": artifacts.context(tables, 3, self.artifacts),
             "selected": base["selection"], "operators": operators, "measurements": measurements,
             "code": code[:12700], "checks": review_checks(diagnostics), "status": gate["status"],
         }
@@ -341,6 +354,7 @@ class Run:
             "dictionary": NOTES,
             "catalog": source_catalog,
             "operator_catalog": catalog(),
+            "execution_order": query_policy()["stages"],
             "population_catalog": projections(),
             "libraries": libraries,
             "data_profile": inferred,
@@ -408,7 +422,14 @@ class Run:
                                preview=summarize(raw, 2), sql=queries)
                     analysis = self.measured("compute", execute, raw, operators,
                                              check=self.check, projection=projection)
-                    tables, lineage, measurements = analysis.tables, analysis.lineage, analysis.trace
+                    lineage, measurements = analysis.lineage, analysis.trace
+                    self.enrichments = a.get("enrichments", {})
+                    tables, derived = self.measured("compute", enrich, analysis.tables, self.enrichments,
+                                                    self.cancel.is_set)
+                    if derived:
+                        self.trace.append(dict(run_id=self.id, node="Enrichment", columns=derived))
+                        self.event("Analyst", "Derived fields from computed rows",
+                                   ", ".join(m["table"] for m in derived), sql=self.enrichments)
                     validate_inputs(plan, tables, lineage)
                     self.artifacts = self.measured("compute", artifacts.persist, tables)
                     self.event("Analyst", "Query complete", method, rows={k: len(v) for k, v in tables.items()},
@@ -488,6 +509,7 @@ class Run:
                     artifacts=self.artifacts,
                     elapsed_ms=dict(self.timings, wall=round((time.monotonic() - self.start) * 1000, 2)),
                     queries=queries,
+                    enrichments=self.enrichments,
                     code=code,
                     algorithm=code.splitlines()[0].lstrip("/ ")[:250],
                     caption=review["caption"],
