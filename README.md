@@ -1,51 +1,60 @@
 # ScholarLens
 
-**Ask a research question, select evidence in the figure, then revise the view without changing the data.** ScholarLens is a multi-agent visualization workbench for WHALES Lab Project 1.
+**Ask a research question, inspect the rows behind a mark, then revise the figure on the same data.** A multi-agent web workbench for WHALES Lab Project 1.
 
-**[Open the interactive agent session](https://xinnylll.github.io/ScholarLens/)** · [English guide](https://xinnylll.github.io/ScholarLens/?lang=en#turn-2) · [Study and audit](docs/revised-study.md) · [System diagram](docs/figures/scholarlens-option-a.pdf) · [Original demo video](docs/ScholarLens-Demo.mp4)
+**[Explore the three real runs](https://xinnylll.github.io/ScholarLens/)** · **[Compare layouts](https://xinnylll.github.io/ScholarLens/#v5-compare-3)** · [Ask a new question locally](#quickstart) · [中文演示](docs/interview-zh.md) · [Run ledger](runs/v5-20261219/)
 
-## Follow one conversation
+The local app runs the agents. GitHub Pages replays their interactive results without model calls. The separate [CSV, Excel and JSON explorer](https://xinnylll.github.io/ScholarLens/#files) is a rule-based **无 key 离线演示**. Files stay in the tab.
 
-1. [Ask](https://xinnylll.github.io/ScholarLens/#turn-1) whether cross-institution collaboration changed beyond sampling uncertainty. Inspect the annual counts and the interval for the difference.
-2. [Follow up](https://xinnylll.github.io/ScholarLens/#turn-2) on the three selected years. Choose an author in the dropdown to trace links across communities. Click a node to inspect its row.
-3. [Revise](https://xinnylll.github.io/ScholarLens/#turn-3) the layout. Inspect the measured trade-offs on the same authors, ties and weights.
+| Layer | What happens |
+|---|---|
+| [Agent loop](engine/agents.py) | The Planner interprets the profile and compares designs. The Analyst selects and prepares data. Visualization writes JavaScript. The Reviewer checks claims. The harness coordinates tools, artifacts and repairs. |
+| [Execution](engine/compute/) | Read-only SQLite executes generated queries. An isolated Python process runs statistics and graph algorithms with row provenance. Chrome checks three viewport sizes. |
+| [Figure host](engine/frame.py) | A sandboxed iframe receives rows, dimensions and verified libraries. Each mark binds to a table and row index. Picking it updates the table and linked views. |
 
-**[Try a different question](https://xinnylll.github.io/ScholarLens/#turn-4)** · How concentrated are citations to papers published in 2022? Open any bar to check its ranked paper IDs. This independent run starts with no earlier result or selection.
+## Follow the evidence
 
-The public page replays real `gpt-6.2-sol` results. It starts in Chinese to match the original figures. Choose **English** for English navigation and reading notes. Select a mark to inspect its source row. **Data & SQL**, **Code** and **Activity** expose the computation, generated program and repair history. For new questions about the article corpus, run the local app. Replaying a study makes no model calls.
+The [OpenAlex CC0 snapshot](data/snapshot.json) covers 2,601 IEEE TVCG articles from 2019–2024 and 6,493 authors. [Data notes](docs/development.md#data-and-limits) explain selection, preprocessing and missing affiliations.
 
-**[Use your own CSV, Excel or JSON file](https://xinnylll.github.io/ScholarLens/#files)** · Analyze locally in the tab. The [file agents](https://xinnylll.github.io/ScholarLens/#live) currently offer a field-summary preview and three real interactive runs. The separate model service is private. [What runs where](docs/file-agents.md)
+1. **[Estimate a change](https://xinnylll.github.io/ScholarLens/#v5-1).** Hover over annual collaboration shares and Wilson intervals. The 2024 minus 2019 change is −2.39 percentage points. Its 95% Newcombe interval includes zero.
+2. **[Follow the selection](https://xinnylll.github.io/ScholarLens/#v5-2).** The three highlighted years, 2022–2024, define a force-directed network of 50 authors and 78 ties. Select a community or inspect a link’s papers.
+3. **[Revise the layout](https://xinnylll.github.io/ScholarLens/#v5-compare-3).** Drag the divider, pick an author in either pane and focus a community in the radial bundle. Both views use identical rows, weights and communities.
 
-[Penguin body mass](https://xinnylll.github.io/ScholarLens/#file-run/csv) · [Atmospheric CO₂](https://xinnylll.github.io/ScholarLens/#file-run/xlsx) · [Social network](https://xinnylll.github.io/ScholarLens/#file-run/json)
+At 900 × 560, node obstructions fell from 14 to zero, while crossings rose from 120 to 277. Across ten community selections, [highlighted link occurrences](docs/results/v5-interactions.json) fell from 106 to 56, retaining all 28 distinct cross-community ties. The revision isolates these ties through both layout and interaction. Human reading speed was not measured.
 
-## How it works
+## Quickstart
 
-| Stage | What to inspect |
-| --- | --- |
-| [Planner](engine/prompts/planner.v4.md) | The data profile narrows the [technique cards](engine/vis/techniques/). The Planner compares alternatives and declares the encodings, measures and interactions. |
-| [Analyst](engine/prompts/analyst.v4.md) | Read-only SQL selects the data. The host runs [statistical and graph operators](engine/compute/) with row-level provenance. |
-| [Visualization](engine/prompts/visualization.v4.md) | The model generates JavaScript for the selected design. The agent and [syntax checker](scripts/js-policy.mjs) share the [renderer restrictions](engine/renderer-policy.json). |
-| [Verifier](scripts/preflight.mjs) and [Reviewer](engine/prompts/reviewer.v4.md) | Chrome checks marks, encodings, interactions and layout at three sizes. An undersized dominant component can trigger a new rendering. The Reviewer can request a repair. |
-| [Follow-up](engine/agents.py) | Selected row indices constrain new queries. A layout-only change reuses the prior tables. |
-
-The [file analysis service](service/worker.mjs) is a separate four-role workflow for explicitly authorized file questions. It uses typed calculations and constrained visual specifications with browser-side row inspection. The [public records](docs/file-runs/sol-v1/manifest.json) include all four roles. The [service plan](docs/plan/sol-files.md) describes disclosure and verification.
-
-The [follow-up study](docs/revised-study.md) inherits Q1 unchanged from the [v3 study](docs/live-study.md). Q2, Q3 and the independent question use v4, recorded across several revisions. At 900 × 560, the main component in Q2 went from 6.1% to 58.9% of the SVG plot by [bounding-box area](docs/results/v4-geometry.json). Q3 shows nine names at this size. Its ring layout has fewer node–edge overlaps and more crossings.
-
-The article workflow keeps replay separate from fresh questions. The [pinned OpenAlex snapshot](data/snapshot.json) contains 2,601 TVCG articles from 2019–2024. [Evaluation](docs/evaluation.md) covers measurements, failed attempts and limits.
-
-## Run it locally
-
-Use Python 3.11+, Node 22.12+, npm and Chrome. From the repository root run `.\run.cmd` on Windows or `./run.sh` on macOS and Linux. Open [the local app](http://127.0.0.1:8765). The original local gallery works without a key. For fresh questions, [configure the provider on the server](docs/development.md#enable-fresh-questions).
-
-With the project environment active, independently check the new recording without a provider.
+Install Python 3.11+, Node.js 22.12+, npm and Chrome. Clone the study branch explicitly.
 
 ```sh
-python -m tests.audit --live-archive docs/agent-runs/v4-20261218 --geometry
+git clone --branch codex/scholarlens-p0 https://github.com/xinnylll/ScholarLens.git
+cd ScholarLens
 ```
 
-## Other ways to use ScholarLens
+Run `.\run.cmd` on Windows or `./run.sh` on macOS and Linux. The launcher installs [Python](requirements.txt) and [Node](package-lock.json) dependencies and builds the client. Open [127.0.0.1:8765](http://127.0.0.1:8765). Recordings need no key.
 
-- [Explore a CSV, Excel or JSON file](https://xinnylll.github.io/ScholarLens/#files) with the separate rule-based browser tool. Files stay in the tab. [File limits and privacy](docs/pages.md)
-- The protected review service is a separate **Worker implementation** with its own model access and quotas. [Architecture and local mock comparison](docs/development.md#local-and-hosted-editions)
-- [Developer guide](docs/development.md) · [Chinese walkthrough](docs/interview-zh.md) · [Research and attribution](docs/development.md#research-and-attribution) · [Third-party notices](docs/third-party.md)
+For **new questions**, [configure a provider on the server](docs/development.md#enable-fresh-questions) before launch. Choose **New** and ask “Which topics had the most papers in 2021?” Filter or select a row, then ask “Show the ten most cited papers for this topic.” SSE streams stages, sample rows and checks. The inspector holds SQL, code and repair history.
+
+## How a result is checked
+
+- The Planner can clarify, query or reuse. Profiling retrieves candidates from [33 technique cards](engine/vis/techniques/). The model chooses the method and libraries or proposes another design. Recordings and audit answers stay out of prompts.
+- Each role calls a named function with JSON Schema through the existing [Chat Completions client](engine/chat.py). Results follow stable instructions. Large tables stay on disk. Context gets identifiers, headers and samples. Follow-ups can query `prev_` and `picked_` tables.
+- The [gate](engine/gates.py) compares fields, visible marks and channels with runtime errors, coverage, nulls and browser measurements. It returns `pass`, `soft_optimize` or `must_fix`. Readability advice is optional. Safety, execution and data failures block delivery. Up to three localized repairs share run limits of nine requests, 360 seconds and 46,000 tokens checked after replies.
+
+## Evidence and limits
+
+The [v5 ledger](runs/v5-20261219/) records three deliveries and two failures across three revisions using 168hours’ `gpt-6.2-sol`. The 20 requests reported 157,201 tokens. The [six-question evaluation](docs/evaluation.md#six-other-questions) first encountered 11 gateway errors and no complete pairs. On the full repeat, direct generation passed **5/6**, the harness **4/6**. Subsequent fixes did not change scores.
+
+| Median seconds per delivered turn | Profile | Plan | Prepare | Compute | Generate view | Verify | Deliver | Wall |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Measured timings](runs/v5-20261219/manifest.json) | 0.019 | 21.89 | 17.55 | 0.37 | 80.12 | 3.15 | 6.94 | 112.74 |
+
+Three observations per stage, two for compute because the revision reused its inputs. Stage medians do not sum to the median total.
+
+After setup, run `.\run.cmd test` or `./run.sh test`. With `.venv` active, use `python -m scripts.release_contract` for hashes, `python -m tests.replay_contract` for the current harness with recorded function replies and `npm run test:verified` for interactions. [Full reproduction guide](docs/evaluation.md#offline-reproduction)
+
+**Limits**
+
+Python tools and local libraries require registration. DashScope and compatible endpoints are configurable. This study used one gateway on Windows with Chrome. Native Linux and macOS runs remain unverified. The review site uses a [separate Worker implementation](docs/development.md#local-and-hosted-editions). The [file-agent service](docs/file-agents.md) remains private.
+
+[Module inventory](docs/plan/project1-hardening.md) · [Decisions and rollback](docs/decisions.md) · [Developer guide](docs/development.md) · [Previous study](docs/revised-study.md) · [Independent question](https://xinnylll.github.io/ScholarLens/#turn-4) · [Third-party notices](docs/third-party.md)
