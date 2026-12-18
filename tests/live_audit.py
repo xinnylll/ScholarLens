@@ -55,9 +55,10 @@ def match_ids(row, expected):
         check(sorted(observed) == sorted(expected), "contributing work IDs")
 
 
-def verify_receipts(doc, meta, receipts, turn, *, version="v3", questions=QUESTIONS):
+def verify_receipts(doc, meta, receipts, turn, *, version="v3", questions=QUESTIONS, outputs=None):
     calls = [r for r in receipts if r["run_id"] == doc["id"]]
-    trace = [e for e in doc["trace"] if "output_hash" in e]
+    field = "prompt_version" if version == "v5" else "output_hash"
+    trace = [e for e in doc["trace"] if field in e]
     check(doc["id"] == meta["run_id"] and meta["turn"] == turn and meta["mode"] == "live"
           and meta["status"] == "rendered" and not doc.get("mock"), "live run identity")
     check(doc["question"] == questions[turn-1] and meta["snapshot"] == sha(DATA), "source and question")
@@ -82,8 +83,13 @@ def verify_receipts(doc, meta, receipts, turn, *, version="v3", questions=QUESTI
     check(doc["fingerprint"] == fingerprint(doc["tables"]), "table fingerprint")
     final_code = [r for r in calls if r["role"] == "Visualization"][-1]
     final_trace = [e for e in trace if e["node"] == "Visualization"][-1]
-    check(sha256(doc["code"].encode()).hexdigest() == final_code["content_sha256"]
-          and fingerprint(doc["code"]) == final_trace["output_hash"], "renderer content hashes")
+    if version == "v5":
+        from tests.function_audit import verify_functions
+        check(isinstance(outputs, list), "missing function outputs")
+        verify_functions(doc, calls, outputs)
+    else:
+        check(sha256(doc["code"].encode()).hexdigest() == final_code["content_sha256"]
+              and fingerprint(doc["code"]) == final_trace["output_hash"], "renderer content hashes")
     check(doc["trace"][-1]["node"] == "Reviewer" and doc["history"][-1]["action"] == "Ready for inspection",
           "terminal review")
     check([e for e in doc["trace"] if e["node"] == "Verifier"][-1]["checks"] == doc["checks"],

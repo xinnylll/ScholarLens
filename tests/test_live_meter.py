@@ -179,6 +179,26 @@ class StudyMeterTests(unittest.TestCase):
         with self.assertRaisesRegex(Stopped, "budget"):
             Meter(self.home).reserve({})
 
+    def test_function_arguments_link_to_receipt_without_private_stream_data(self):
+        from engine.actions import PLAN
+        from scripts.intent_live import digest
+        from tests.tool_replies import reply
+        number, _ = self.meter.begin(1)
+        job = MeteredRun(self.meter, 1, number, None, {})
+        def provider(*args, **kwargs):
+            doc = reply({"mode":"clarify","scope":"Which collection?"}, kwargs["json"]).json()
+            doc["choices"][0]["message"]["reasoning_content"] = "discard-this"
+            from engine.chat import Completion
+            return Completion(doc)
+        with patch.dict(os.environ, {"SL_TOOL_MODE":"functions"}), patch("engine.agents.requests.post", side_effect=provider):
+            job.ask("Planner", "prompt", {}, tool=PLAN)
+        obs = job.outputs[0]
+        recorded = read(self.meter.receipts / "01.json")
+        self.assertEqual(recorded["content_sha256"], digest(obs["arguments"].strip()))
+        self.assertEqual(recorded["function"], "declare_plan")
+        self.assertNotIn("discard-this", json.dumps([recorded, obs, job.trace]))
+        self.assertNotIn("private-placeholder", json.dumps([recorded, obs, job.trace]))
+
     def test_response_receipt_has_only_public_metadata(self):
         response = requests.Response()
         response.status_code = 200

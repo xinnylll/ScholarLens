@@ -138,6 +138,7 @@ class MeteredRun(Run):
             raise Stopped("Independent question cannot use previous results")
         super().__init__(QUESTIONS[turn-1], parent, selection)
         self.meter, self.turn, self.attempt = meter, turn, attempt
+        self.outputs = []
         target = urlsplit(self.endpoint)
         if (not self.key or self.config["provider"] != "openai" or not identifier(self.config["model"])
                 or target.scheme != "https" or not target.hostname or target.username is not None
@@ -191,6 +192,9 @@ class MeteredRun(Run):
                         if self.key in content or re.search(r"(?i)\bsk-[a-z0-9_-]{16,}|\bauthorization\s*:", content):
                             raise Stopped("Sensitive response blocked")
                         row["content_sha256"] = digest(content.strip())
+                        if row.get("function"):
+                            self.outputs.append(dict(ordinal=row["ordinal"], role=role, function=row["function"],
+                                                     arguments=content))
             return response
         except Exception as error:
             row.update(status="failed", failure=type(error).__name__)
@@ -273,7 +277,9 @@ def attempt(home, turn, *, continuation=False):
         return 1
     finally:
         meta.update(finished=now(), calls=run.calls, tokens=run.tokens,
-                    reservations=meter.count(), elapsed_s=round(time.monotonic()-run.start, 3))
+                    reservations=meter.count(), elapsed_s=round(time.monotonic()-run.start, 3),
+                    elapsed_ms=run.timings, repairs=run.repairs.used)
+        write(folder / "functions.json", run.outputs)
         write(folder / "trace.json", run.trace)
         write(folder / "events.json", run.events)
         write(folder / "attempt.json", meta)
