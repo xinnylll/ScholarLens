@@ -1,4 +1,4 @@
-import {useContext, useEffect, useState} from 'react'
+import {useCallback, useContext, useEffect, useState} from 'react'
 import { ArrowRight, Braces, Check, Columns2, Download, FileSearch, RotateCw, Table2 } from 'lucide-react'
 import { ReviewLanguage } from '../src/reviewLanguage'
 import type { Selection, Study } from '../src/types'
@@ -70,20 +70,23 @@ export function Verified({index,bridge,route,home}:Props) {
   const active=index.turns.find(v=>v.turn===Number(routeId?.[2]))||index.turns[0]
   const compare=!!(routeId?.[1] && active.pair)
   const paired=active.pair ? active : index.turns.find(t=>t.pair===active.turn)
-  const file=(path:string)=>'./verified/'+index.edition+'/'+path+'?v='+index.files[path].slice(0,16)
-  async function load(n:number, signal:AbortSignal):Promise<Study> {
+  // The sandbox accepts a sealed program once. A language change must not
+  // restart the attachment timeout for an already verified comparison.
+  const file=useCallback((path:string)=>
+    './verified/'+index.edition+'/'+path+'?v='+index.files[path].slice(0,16),[index])
+  const load=useCallback(async (n:number, signal:AbortSignal):Promise<Study> => {
     const path='q'+n+'.json'
     const item=await readRecord(file(path),index.files[path],signal)
     if(item.id!==index.turns.find(x=>x.turn===n)?.id) throw Error('Unexpected recording')
     return item
-  }
+  },[file,index])
   useEffect(()=>{
     if (compare) return
     const c=new AbortController()
     load(active.turn,c.signal).then(d=>{if(!c.signal.aborted)setDoc(d)})
       .catch(()=>{if(!c.signal.aborted)fail(true)})
     return ()=>c.abort()
-  },[active.turn,compare])
+  },[active.turn,compare,load])
   if (compare && active.pair) return <LinkedComparison before={active.pair} after={active.turn}
     bridge={bridge} load={load} frameURL={file} turnURL="#v5-"/>
   const stem='q'+active.turn

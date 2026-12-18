@@ -344,6 +344,7 @@ export function Recorded({route,home}:{route:string;home:string}) {
   const revision=Number(/^#compare-([0-9]+)$/.exec(route)?.[1])
   const before=index.pairs[revision]
   const current=(!route || route.startsWith('#v5-')) ? index.current : undefined
+  const comparing=!!before || !!current?.turns.some(t=>t.pair && route==='#v5-compare-'+t.turn)
   const tally=current || index
   const number=Number(/^#turn-([0-9]+)$/.exec(route)?.[1])
   const turn = index.turns.includes(number) ? number : 1
@@ -359,9 +360,9 @@ export function Recorded({route,home}:{route:string;home:string}) {
   }
   useEffect(()=>{
     document.documentElement.lang=english?'en':'zh-CN'
-    document.title='ScholarLens · '+(before?t('Compare layouts','并排比较布局'):t('Recorded agent session','多智能体分析回放'))
+    document.title='ScholarLens · '+(comparing?t('Compare layouts','并排比较布局'):t('Recorded agent session','多智能体分析回放'))
     return ()=>{document.documentElement.lang='en'}
-  },[english,t,before])
+  },[english,t,comparing])
   return <ReviewLanguage.Provider value={language}>
     <header className="pageHead sessionHead"><div className="bar">
       <a className="brand" href={index.current?'#v5-1':'#session'}><Lens/>ScholarLens</a>

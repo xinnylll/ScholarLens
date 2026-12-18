@@ -15,7 +15,11 @@ const table=network.operators.find(o=>o.op==='graph.louvain').table
 const first=annual.contract.targets[0].table
 const filterKey=network.tables[table][0].name
 await session(live, async(p,ctx,url)=>{
-  const errors=[], outgoing=[]
+  const errors=[], outgoing=[], fetched=[]
+  p.on('request',r=>{
+    const file=new URL(r.url()).pathname
+    if(file.includes(currentPath)) fetched.push(file)
+  })
   let corrupt=''
   p.on('pageerror',e=>errors.push(e.message.slice(0,130)))
   await ctx.route('**/*',r=>{
@@ -115,6 +119,7 @@ await session(live, async(p,ctx,url)=>{
     await both[0].locator(selected(table,0)).press('Enter')
     await both[1].locator('.sl-selected'+selected(table,0)).waitFor({state:'attached'})
     await linked.locator('tr[aria-selected=true][data-index="0"]').waitFor()
+    const verifiedFiles=[...fetched]
     await p.locator('.sessionLanguage').click()
     await button(p,'Metrics').click()
     for(const view of next.checks.views) {
@@ -124,6 +129,11 @@ await session(live, async(p,ctx,url)=>{
       assert.deepEqual((await cells.allTextContents()).slice(0,2),
         [prior.network.node_edge_occlusion,view.network.node_edge_occlusion].map(String))
     }
+    // A new fetch would try to attach the same sealed program twice, then time out.
+    for(const plot of both)
+      await plot.locator('.sl-selected'+selected(table,0)).waitFor({state:'attached'})
+    assert.deepEqual(fetched,verifiedFiles,'Switching language must keep the original two frames')
+    assert.equal(await p.title(),'ScholarLens · Compare layouts')
     await p.locator('.linkedHeading a[href="#v5-3"]').click()
     await ready(next)
     await p.setViewportSize({width:390,height:844})
