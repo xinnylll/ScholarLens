@@ -1,0 +1,332 @@
+{
+  "edition": "paired-20261219-r2",
+  "model": "gpt-6.2-sol",
+  "summary": {
+    "direct": {
+      "n": 6,
+      "returned": 5,
+      "exact": 5,
+      "gate": 5,
+      "coverage": 5,
+      "encoding": 5,
+      "interaction": 5,
+      "pass": 5,
+      "calls": 6,
+      "tokens": 14923,
+      "unknown": 0,
+      "repairs": 0,
+      "wall_median_s": 26.3625
+    },
+    "harness": {
+      "n": 6,
+      "returned": 4,
+      "exact": 4,
+      "gate": 4,
+      "coverage": 4,
+      "encoding": 4,
+      "interaction": 4,
+      "pass": 4,
+      "calls": 24,
+      "tokens": 115032,
+      "unknown": 0,
+      "repairs": 6,
+      "wall_median_s": 63.5125
+    }
+  },
+  "trials": [
+    {
+      "case": "solo",
+      "mode": "direct",
+      "score": {
+        "returned": true,
+        "exact": true,
+        "gate": true,
+        "coverage": true,
+        "encoding": true,
+        "interaction": true,
+        "pass": true
+      },
+      "wall_s": 26.853,
+      "calls": 1,
+      "repairs": 0,
+      "tokens": 2452,
+      "unknown": 0,
+      "failure": null,
+      "revision": "9c4a7851643db2e307e08e3858189defae7dfa35"
+    },
+    {
+      "case": "solo",
+      "mode": "harness",
+      "score": {
+        "returned": true,
+        "exact": true,
+        "gate": true,
+        "coverage": true,
+        "encoding": true,
+        "interaction": true,
+        "pass": true
+      },
+      "wall_s": 64.766,
+      "calls": 4,
+      "repairs": 0,
+      "tokens": 17514,
+      "unknown": 0,
+      "failure": null,
+      "revision": "9c4a7851643db2e307e08e3858189defae7dfa35"
+    },
+    {
+      "case": "topics",
+      "mode": "harness",
+      "score": {
+        "returned": true,
+        "exact": true,
+        "gate": true,
+        "coverage": true,
+        "encoding": true,
+        "interaction": true,
+        "pass": true
+      },
+      "wall_s": 62.259,
+      "calls": 4,
+      "repairs": 0,
+      "tokens": 17614,
+      "unknown": 0,
+      "failure": null,
+      "revision": "9c4a7851643db2e307e08e3858189defae7dfa35"
+    },
+    {
+      "case": "topics",
+      "mode": "direct",
+      "score": {
+        "returned": false,
+        "exact": false,
+        "gate": false,
+        "coverage": false,
+        "encoding": false,
+        "interaction": false,
+        "pass": false
+      },
+      "wall_s": 27.428,
+      "calls": 1,
+      "repairs": 0,
+      "tokens": 2636,
+      "unknown": 0,
+      "failure": "Use a bounded counter loop on line 5",
+      "revision": "9c4a7851643db2e307e08e3858189defae7dfa35"
+    },
+    {
+      "case": "countries",
+      "mode": "direct",
+      "score": {
+        "returned": true,
+        "exact": true,
+        "gate": true,
+        "coverage": true,
+        "encoding": true,
+        "interaction": true,
+        "pass": true
+      },
+      "wall_s": 19.806,
+      "calls": 1,
+      "repairs": 0,
+      "tokens": 2231,
+      "unknown": 0,
+      "failure": null,
+      "revision": "9c4a7851643db2e307e08e3858189defae7dfa35"
+    },
+    {
+      "case": "countries",
+      "mode": "harness",
+      "score": {
+        "returned": true,
+        "exact": true,
+        "gate": true,
+        "coverage": true,
+        "encoding": true,
+        "interaction": true,
+        "pass": true
+      },
+      "wall_s": 52.251,
+      "calls": 4,
+      "repairs": 0,
+      "tokens": 17061,
+      "unknown": 0,
+      "failure": null,
+      "revision": "9c4a7851643db2e307e08e3858189defae7dfa35"
+    },
+    {
+      "case": "internal",
+      "mode": "harness",
+      "score": {
+        "returned": false,
+        "exact": false,
+        "gate": false,
+        "coverage": false,
+        "encoding": false,
+        "interaction": false,
+        "pass": false
+      },
+      "wall_s": 22.735,
+      "calls": 2,
+      "repairs": 3,
+      "tokens": 8224,
+      "unknown": 0,
+      "failure": "ValueError",
+      "revision": "9c4a7851643db2e307e08e3858189defae7dfa35"
+    },
+    {
+      "case": "internal",
+      "mode": "direct",
+      "score": {
+        "returned": true,
+        "exact": true,
+        "gate": true,
+        "coverage": true,
+        "encoding": true,
+        "interaction": true,
+        "pass": true
+      },
+      "wall_s": 27.314,
+      "calls": 1,
+      "repairs": 0,
+      "tokens": 2587,
+      "unknown": 0,
+      "failure": null,
+      "revision": "9c4a7851643db2e307e08e3858189defae7dfa35"
+    },
+    {
+      "case": "bibliography",
+      "mode": "direct",
+      "score": {
+        "returned": true,
+        "exact": true,
+        "gate": true,
+        "coverage": true,
+        "encoding": true,
+        "interaction": true,
+        "pass": true
+      },
+      "wall_s": 25.122,
+      "calls": 1,
+      "repairs": 0,
+      "tokens": 2499,
+      "unknown": 0,
+      "failure": null,
+      "revision": "9c4a7851643db2e307e08e3858189defae7dfa35"
+    },
+    {
+      "case": "bibliography",
+      "mode": "harness",
+      "score": {
+        "returned": false,
+        "exact": false,
+        "gate": false,
+        "coverage": false,
+        "encoding": false,
+        "interaction": false,
+        "pass": false
+      },
+      "wall_s": 118.871,
+      "calls": 6,
+      "repairs": 3,
+      "tokens": 36336,
+      "unknown": 0,
+      "failure": "Stopped after three repairs. Uncaught TypeError: Cannot read properties of undefined (reading 'selectAll')",
+      "revision": "9c4a7851643db2e307e08e3858189defae7dfa35"
+    },
+    {
+      "case": "careers",
+      "mode": "harness",
+      "score": {
+        "returned": true,
+        "exact": true,
+        "gate": true,
+        "coverage": true,
+        "encoding": true,
+        "interaction": true,
+        "pass": true
+      },
+      "wall_s": 67.604,
+      "calls": 4,
+      "repairs": 0,
+      "tokens": 18283,
+      "unknown": 0,
+      "failure": null,
+      "revision": "9c4a7851643db2e307e08e3858189defae7dfa35"
+    },
+    {
+      "case": "careers",
+      "mode": "direct",
+      "score": {
+        "returned": true,
+        "exact": true,
+        "gate": true,
+        "coverage": true,
+        "encoding": true,
+        "interaction": true,
+        "pass": true
+      },
+      "wall_s": 25.872,
+      "calls": 1,
+      "repairs": 0,
+      "tokens": 2518,
+      "unknown": 0,
+      "failure": null,
+      "revision": "9c4a7851643db2e307e08e3858189defae7dfa35"
+    }
+  ],
+  "reference": {
+    "solo": {
+      "2019": 5,
+      "2020": 7,
+      "2021": 6,
+      "2022": 9,
+      "2023": 4,
+      "2024": 4
+    },
+    "topics": {
+      "Data Visualization and Analytics": 365,
+      "Computer Graphics and Visualization Techniques": 95,
+      "Virtual Reality Applications and Impacts": 71,
+      "3D Shape Modeling and Analysis": 70,
+      "Interactive and Immersive Displays": 40,
+      "Augmented Reality Applications": 26,
+      "Generative Adversarial Networks and Image Synthesis": 16,
+      "Human Motion and Animation": 15
+    },
+    "countries": {
+      "US": 708,
+      "CN": 655,
+      "DE": 214,
+      "HK": 167,
+      "GB": 156,
+      "FR": 107,
+      "CA": 97,
+      "AT": 78
+    },
+    "internal": {
+      "2019": 320,
+      "2022": 611,
+      "2020": 451,
+      "2021": 466,
+      "2023": 451,
+      "2024": 96
+    },
+    "bibliography": {
+      "25": 864,
+      "75": 314,
+      "50": 1160,
+      "0": 181,
+      "100": 82
+    },
+    "careers": {
+      "2": 962,
+      "1": 4810,
+      "3": 345,
+      "5": 112,
+      "6": 78,
+      "4": 186
+    }
+  },
+  "cost_usd": null
+}
