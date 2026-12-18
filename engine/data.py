@@ -19,9 +19,14 @@ CREATE TABLE affiliations(paper_id TEXT,author_id TEXT,institution_id TEXT,insti
 CREATE TABLE refs(paper_id TEXT,cited_id TEXT,PRIMARY KEY(paper_id,cited_id));
 """
 TABLES = ["papers", "authors", "credits", "affiliations", "refs"]
-NOTES = """SQLite. TVCG DOI prefix, OpenAlex articles, 2019–2024. citations is snapshot cited_by_count.
-papers.institutions counts distinct reported institutions per work. missing_affiliations counts bylines without resolvable institution; 2+ known institutions prove multi, otherwise missing may leave status unknown.
-authors.home is most frequent institution in full snapshot (distinct works, stable ID tie break), works counts snapshot papers. credits unique (paper_id,author_id); affiliations may have multiple records per byline. refs includes external cited IDs. Use stable IDs; avoid double counting when joining. SQLite supports windows, json_group_array, sqrt and log. No read_csv, extensions or external data."""
+NOTES = """SQLite. OpenAlex snapshot of articles with the TVCG DOI prefix, 2019–2024.
+papers stores one row per work. year is publication_year. citations is snapshot cited_by_count. topic is primary_topic.display_name and may be null.
+papers.team_size is the length of the source authorships list, before ID filtering or deduplication. Empty lists give zero. Entries without an author ID still count.
+papers.institutions counts distinct reported institution IDs across all bylines. missing_affiliations counts bylines without a resolvable institution. At least two known institutions prove multi-institution participation, otherwise missing records can leave status unknown.
+credits unique (paper_id,author_id) uses resolved IDs only. affiliations can have multiple records per byline. The key is (paper_id,author_id,institution_id). Both IDs are required. country is the reported institution country code or null.
+authors stores one row per resolved author ID. works counts distinct snapshot papers. home is the most frequent institution by distinct papers over the full snapshot, breaking ties by institution ID. authors.country describes that home.
+refs stores one row per distinct directed (paper_id,cited_id) pair. paper_id cites cited_id. External cited IDs are included. Works with empty reference lists have no outgoing rows.
+Use stable IDs. Avoid double counting when joining. SQLite supports windows, json_group_array, sqrt and log. No read_csv, extensions or external data."""
 
 
 def prepare():
