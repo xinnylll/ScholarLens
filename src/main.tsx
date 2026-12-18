@@ -42,7 +42,7 @@ import { get, count, entries, label, saveFile } from './types'
 import type { Study, Step, Info, Selection, FileJob } from './types'
 import '@fontsource-variable/manrope'
 import '@fontsource-variable/source-sans-3'
-import { Comparison } from './Review'
+import { Comparison, PaneSplit } from './Review'
 import { sameRows } from './metrics'
 import './style.css'
 import './review.css'
@@ -561,13 +561,7 @@ function App() {
               <>
                 {file && <button className="editFile" aria-label="Edit analysis" disabled={!!busy}
                   onClick={() => setFilePanel('settings')}><SlidersHorizontal /> <span>Edit analysis</span></button>}
-                {compare && prior && <label className="splitPanes">
-                  <span>Split</span>
-                  <input type="range" aria-label="Left chart width" min={32} max={68}
-                    value={balance} aria-valuetext={balance+' percent'}
-                    onChange={e=>setBalance(Number(e.target.value))} />
-                  <output>{balance}%</output>
-                </label>}
+                {compare && prior && <PaneSplit value={balance} change={setBalance}/>}
                 <button
                   className={'icontext ' + (compare ? 'on' : '')}
                   title="Compare with previous view"

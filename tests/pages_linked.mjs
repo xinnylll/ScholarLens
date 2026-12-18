@@ -82,6 +82,7 @@ await session(live, async(p,ctx,url)=>{
     await p.setViewportSize({width:390,height:844})
     await p.locator('.sessionLanguage').click()
     await p.locator('html[lang="zh-CN"]').waitFor()
+    assert.equal(await p.getByLabel('左图宽度').isVisible(),false)
     await p.waitForFunction(initial=>[...document.querySelectorAll('.linkedSurface')].every(
       (el,i)=>Number(el.dataset.draw)>initial[i]), initial)
     await awaitBoth()

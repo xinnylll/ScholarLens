@@ -5,6 +5,20 @@ import { bySize, comparability, format, metrics, sizeOf } from './metrics'
 import type { Checks, Metric, Viewport } from './metrics'
 import type { Study } from './types'
 
+export function PaneSplit({ value, change, min=32 }: {
+  value: number
+  change: (percent: number) => void
+  min?: number
+}) {
+  const t = useReviewText()
+  return <label className="splitPanes">
+    <span>{t('Split')}</span>
+    <input type="range" aria-label={t('Left chart width')} min={min} max={100-min}
+      value={value} aria-valuetext={value+'%'} onChange={e=>change(Number(e.target.value))} />
+    <output>{value}%</output>
+  </label>
+}
+
 export function Missing() {
   return <span className="unrecorded" title="Not recorded" lang="zh">未记录</span>
 }

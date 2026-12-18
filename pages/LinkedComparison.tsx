@@ -1,7 +1,7 @@
-import { useContext, useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ArrowLeft, ArrowUpRight, Check, RotateCw, Rows3 } from 'lucide-react'
 import { LinkedRows } from '../src/LinkedRows'
-import { Comparison } from '../src/Review'
+import { Comparison, PaneSplit } from '../src/Review'
 import { ReviewLanguage } from '../src/reviewLanguage'
 import { sameRows } from '../src/metrics'
 import { count } from '../src/types'
@@ -66,6 +66,7 @@ export function LinkedComparison({before,after,bridge,load,frameURL,turnURL='#tu
   const [failed, setFailed]=useState(false)
   const [selection, select]=useState<Selection>({})
   const [generation, restart]=useState(0)
+  const [balance, setBalance]=useState(50)
   useEffect(()=>{
     const c=new AbortController()
     Promise.all([load(before,c.signal),load(after,c.signal)]).then(([a,b])=>{
@@ -82,6 +83,7 @@ export function LinkedComparison({before,after,bridge,load,frameURL,turnURL='#tu
   if (!studies) return <p role="status" className="recordWait">{zh?'核对数据行…':'Checking source rows…'}</p>
   const [a,b]=studies
   const positions=[before,after]
+  const split={'--left-chart':balance+'fr','--right-chart':(100-balance)+'fr'} as CSSProperties
   return <section className="linkedPage">
     <div className="linkedHeading">
       <div>
@@ -91,12 +93,13 @@ export function LinkedComparison({before,after,bridge,load,frameURL,turnURL='#tu
           'Every value and row position matches. Select a mark or a table row to locate it in both views.'}</p>
       </div>
       <div className="pairActions">
+        <PaneSplit value={balance} change={setBalance} min={40}/>
         <button type="button" onClick={()=>document.querySelector('.linkedRows')?.scrollIntoView({block:'start'})}>
           <Rows3/>{zh?'查看数据':'Rows'} {count(selection)>0 && ' · '+count(selection)}</button>
-        <button className="secondary" onClick={()=>{select({}); restart(n=>n+1)}}><RotateCw/>{zh?'重置双图':'Reset both'}</button>
+        <button className="secondary" onClick={()=>{select({}); setBalance(50); restart(n=>n+1)}}><RotateCw/>{zh?'重置双图':'Reset both'}</button>
       </div>
     </div>
-    <div className="linkedGrid">
+    <div className="linkedGrid" style={split}>
       {studies.map((study,i)=>
         <section className="linkedPlot" key={study.id}>
           <header>

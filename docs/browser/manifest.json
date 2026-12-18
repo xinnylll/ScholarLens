@@ -4,12 +4,12 @@
     "sha256": "43e455c0c30f54bf4c2e83864402ca44f116e80bb53f2f0bd0ce214f285fb06b"
   },
   "app.css": {
-    "bytes": 59556,
-    "sha256": "11ad116d13ebfa5fe55e170dc885ae53eb000e342b818a449da963cb9669c7d2"
+    "bytes": 60118,
+    "sha256": "351aaebd0000cc11c7a453e43493c1f89b9ea0d23e1607b262f0b0a5ae29e2bf"
   },
   "app.js": {
-    "bytes": 871414,
-    "sha256": "3bc92ddca1321b31000c70d9594cfb83d39db36ad1a9c1bfd80c2bd1e90ceb62"
+    "bytes": 871945,
+    "sha256": "9c656f9d6bbdcfe5a6f46b966b9ce73404112b3d672054d17975591bb1fc3226"
   },
   "engine.zip": {
     "bytes": 1433662,

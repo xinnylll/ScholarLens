@@ -9,6 +9,11 @@
 .linkedHeading p svg { color:var(--teal) }
 .pairActions { gap:20px; flex:none }
 .linkedGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px }
+@media (min-width:1025px) {
+ .linkedGrid { grid-template-columns:minmax(0,var(--left-chart)) minmax(0,var(--right-chart)) }
+ .pairActions .splitPanes { padding-right:0; font-size:14px }
+}
+@media (max-width:1024px) { .pairActions .splitPanes { display:none } }
 .linkedPlot { border:1px solid var(--rule); background:white; border-radius:12px; box-shadow:var(--shadow); min-width:0; overflow:hidden }
 .linkedPlot header { padding:8px 14px; border-bottom:1px solid var(--rule) }
 .linkedPlot header span { font-size:13px; color:var(--deep); background:var(--tint); padding:3px 8px; border-radius:6px; font-weight:630; flex:none }

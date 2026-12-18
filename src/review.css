@@ -1,3 +1,9 @@
+/* Host controls resize the normal frame. Its renderer keeps the same data. */
+.splitPanes { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted,var(--slate)); padding-right:10px }
+.splitPanes input { width:clamp(76px,10vw,158px); accent-color:var(--deep); cursor:ew-resize }
+.splitPanes output { min-width:32px; font-variant-numeric:tabular-nums }
+@media (max-width:860px) { .splitPanes { display:none } }
+
 .activity-sections {
   margin: 16px 0 20px;
   border-top: 1px solid var(--rule);
