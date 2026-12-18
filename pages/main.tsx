@@ -25,7 +25,7 @@ type Dialog = '' | 'guide' | 'history' | 'export' | 'confirm'
 const home = 'https://github.com/xinnylll/ScholarLens/tree/codex/scholarlens-p0'
 const workspaceOf = ({files, runs}: Workspace) => ({files, runs})
 
-function FilesApp({visible, live}: {visible:boolean; live:boolean}) {
+function FilesApp({visible, live, backTo}: {visible:boolean; live:boolean; backTo:string}) {
   const worker = useRef<Engine | null>(null)
   const [status, setStatus] = useState<Status>({phase: 'loading', message: 'Preparing the analysis engine'})
   const [workspace, update] = useState<Workspace>(empty)
@@ -189,7 +189,7 @@ function FilesApp({visible, live}: {visible:boolean; live:boolean}) {
         <button className="brand" onClick={back} aria-label="ScholarLens home"><Lens />ScholarLens</button>
         <span className="edition">File explorer</span>
         <nav aria-label="Resources">
-          <a href="#session" aria-label="Recorded agent session"><ArrowRight className="backToSession" /><span>Agent session</span></a>
+          <a href={backTo} aria-label="Recorded agent session"><ArrowRight className="backToSession" /><span>Agent session</span></a>
           {access && <button aria-label="Sign out of AI agents" onClick={lock}><LogOut/><span>Sign out</span></button>}
           {active.length > 0 && <button aria-label="History" onClick={() => show('history')}><Clock /><span className="historyText">History</span></button>}
           <button aria-label="Guide" onClick={() => show('guide')}><BookOpen /><span>Guide</span></button>
@@ -242,6 +242,11 @@ function FilesApp({visible, live}: {visible:boolean; live:boolean}) {
 
 function App() {
   const [route, setRoute] = useState(location.hash)
+  const [backTo, setBackTo] = useState('#v5-1')
+  useEffect(() => {
+    if (!route || /^#v5-(?:compare-)?\d+$/.test(route)) setBackTo(route || '#v5-1')
+    else if (/^#(?:session|turn-\d+|compare-\d+)$/.test(route)) setBackTo('#session')
+  }, [route])
   const [opened, setOpened] = useState(['#files','#live'].includes(location.hash))
   useEffect(() => {
     function routeChanged() {
@@ -263,7 +268,7 @@ function App() {
   }, [files,live])
   return <>
     {!files && (replay ? <FileReplay key={replay} name={replay}/> : <Recorded route={route} home={home} />)}
-    {opened && <FilesApp visible={files} live={live}/>}
+    {opened && <FilesApp visible={files} live={live} backTo={backTo}/>}
   </>
 }
 

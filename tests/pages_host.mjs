@@ -12,7 +12,10 @@ export const recordedPath = 'agent-runs/v4-20261218/'
 export const recording = JSON.parse(readFileSync('docs/'+recordedPath+'manifest.json','utf8'))
 export const fileRuns = 'file-runs/sol-v1/'
 export const fileManifest = JSON.parse(readFileSync('docs/'+fileRuns+'manifest.json','utf8'))
-export const files = new Set([fileRuns+'manifest.json',
+export const currentPath = 'verified/v5-20261219/'
+export const current = JSON.parse(readFileSync('docs/'+currentPath+'manifest.json','utf8'))
+export const files = new Set([currentPath+'manifest.json',...Object.keys(current.files).map(n=>currentPath+n),
+  fileRuns+'manifest.json',
   ...Object.keys(fileManifest.files).flatMap(k => [fileRuns+k+'.html', fileRuns+k+'.json']),
   recordedPath+'manifest.json',...Object.keys(recording.files).map(n=>recordedPath+n),
   'index.html','third-party.md','browser/manifest.json','results/v4-geometry.json',

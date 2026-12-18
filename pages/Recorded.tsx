@@ -8,6 +8,7 @@ import { Lens } from '../src/Lens'
 import { previewOnly } from './live'
 import type { Study, Design } from '../src/types'
 import { LinkedComparison } from './LinkedComparison'
+import { Verified, readRecord, type VerifiedIndex } from './Verified'
 import { Comparison, EvidenceMetrics } from '../src/Review'
 import { sameRows } from '../src/metrics'
 import type { Viewport, Checks } from '../src/metrics'
@@ -25,6 +26,7 @@ type Attempt = {turn:number;attempt:number;status:string;calls:number;tokens:num
   revision:string;reason?:string;repairs:{stage:string;error:string}[]}
 type Guide = {title:string;label:string;question:string;guide:string;reading:string;tip:string}
 type RecordIndex = {
+  current?: VerifiedIndex
   proof: Proof & {turn:number}
   pairs:Record<string,number>; bridge:string
   path:string; files:Record<string,string>; requests:number; reported_tokens:number
@@ -48,13 +50,7 @@ const tabs = [
 
 async function loadTurn(turn:number, signal:AbortSignal):Promise<RecordDoc> {
   const file = 'q' + turn + '.json'
-  const request=await fetch(url(file),{signal,credentials:'omit',redirect:'error'})
-  if(!request.ok) throw Error('Recording unavailable')
-  const raw=await request.arrayBuffer()
-  const hash=await crypto.subtle.digest('SHA-256',raw)
-  if (Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')!==index.files[file])
-    throw Error('Mismatched recording')
-  return JSON.parse(new TextDecoder().decode(raw))
+  return readRecord(url(file),index.files[file],signal)
 }
 
 type Reading = {width:number;height:number;share:number;names:number;scroll:number;crossings:number;occlusions:number;labelEdges:number;ambiguity:number}
@@ -347,6 +343,8 @@ function Turn({turn,home}:{turn:number;home:string}) {
 export function Recorded({route,home}:{route:string;home:string}) {
   const revision=Number(/^#compare-([0-9]+)$/.exec(route)?.[1])
   const before=index.pairs[revision]
+  const current=(!route || route.startsWith('#v5-')) ? index.current : undefined
+  const tally=current || index
   const number=Number(/^#turn-([0-9]+)$/.exec(route)?.[1])
   const turn = index.turns.includes(number) ? number : 1
   const [english,setEnglish] = useState(()=>new URL(location.href).searchParams.get('lang')==='en')
@@ -366,22 +364,25 @@ export function Recorded({route,home}:{route:string;home:string}) {
   },[english,t,before])
   return <ReviewLanguage.Provider value={language}>
     <header className="pageHead sessionHead"><div className="bar">
-      <a className="brand" href="#session"><Lens/>ScholarLens</a>
+      <a className="brand" href={index.current?'#v5-1':'#session'}><Lens/>ScholarLens</a>
       <span className="edition">{t('Multi-agent research','多智能体研究工作台')}</span>
       <nav aria-label={t('Workspaces','切换工作区')}>
         <button className="sessionLanguage" onClick={toggle} lang={english?'zh':'en'}>
           {t('中文','English')}
         </button>
         <a href={home} aria-label={t('GitHub repository','GitHub 仓库')} rel="noreferrer" target="_blank"><Github/><span>GitHub</span></a>
-        <a className="secondary openFiles" href="#files"><FileUp/>{t('Explore a file','分析文件')}</a>
+        <a className="secondary openFiles" href="#files"><FileUp/>{t('Offline file demo','无 key 离线演示')}</a>
       </nav>
     </div></header>
     <main className="recordPage">
-      {before ? <LinkedComparison key={revision} before={before} after={revision} load={loadTurn}
+      {!current && index.current && <a className="currentLink" href="#v5-1">
+        {t('Explore the latest session','查看最新一轮真实分析')} <ArrowRight/></a>}
+      {current ? <Verified key={route} index={current} bridge={index.bridge} route={route} home={home}/> :
+        before ? <LinkedComparison key={revision} before={before} after={revision} load={loadTurn}
         frameURL={url} bridge={index.bridge} /> : <Turn turn={turn} key={turn} home={home}/>}
       <footer className="recordFooter">
-        <div><a href={home.replace('/tree/','/blob/')+'/docs/revised-study.md'} target="_blank" rel="noreferrer">{t('Study notes','实验记录')} <ArrowUpRight/></a>
-          <span>{t('New runs','本轮新增')} · {index.requests} {t('requests including failed attempts','次请求，含失败尝试')} · {format(index.reported_tokens)} {t('reported tokens','个已报告 token')}</span></div>
+        <div><a href={home.replace('/tree/','/blob/')+(current?'/runs/'+current.edition+'/README.md':'/docs/revised-study.md')} target="_blank" rel="noreferrer">{t('Study notes','实验记录')} <ArrowUpRight/></a>
+          <span>{t('New runs','本轮新增')} · {tally.requests} {t('requests including failed attempts','次请求，含失败尝试')} · {format(tally.reported_tokens)} {t('reported tokens','个已报告 token')}</span></div>
         <a href="#live">{previewOnly?t('File agent examples','查看多智能体文件分析示例'):t('Ask AI agents about a file','用多智能体分析自己的数据')} <ArrowRight/></a>
       </footer>
     </main>

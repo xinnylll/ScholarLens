@@ -12,9 +12,10 @@ type Pair = {
   before:number; after:number; bridge:string
   load:(n:number,signal:AbortSignal)=>Promise<Study>
   frameURL:(file:string)=>string
+  turnURL?:string
 }
 
-function LinkedFigure({study, url, bridge, selection, select}:{
+export function LinkedFigure({study, url, bridge, selection, select}:{
   study:Study; url:string; bridge:string; selection:Selection; select:(s:Selection)=>void
 }) {
   const zh=useContext(ReviewLanguage)==='zh'
@@ -59,7 +60,7 @@ function LinkedFigure({study, url, bridge, selection, select}:{
   </div>
 }
 
-export function LinkedComparison({before,after,bridge,load,frameURL}:Pair) {
+export function LinkedComparison({before,after,bridge,load,frameURL,turnURL='#turn-'}:Pair) {
   const zh=useContext(ReviewLanguage)==='zh'
   const [studies, setStudies]=useState<Study[]>()
   const [failed, setFailed]=useState(false)
@@ -76,7 +77,7 @@ export function LinkedComparison({before,after,bridge,load,frameURL}:Pair) {
   },[before,after,load])
   if (failed) return <p role="alert" className="recordWait">
     {zh?'记录校验失败，无法联动。':'These records could not be verified.'}
-    <a href={'#turn-'+after}>{zh?'返回':'Back'}</a>
+    <a href={turnURL+after}>{zh?'返回':'Back'}</a>
   </p>
   if (!studies) return <p role="status" className="recordWait">{zh?'核对数据行…':'Checking source rows…'}</p>
   const [a,b]=studies
@@ -84,7 +85,7 @@ export function LinkedComparison({before,after,bridge,load,frameURL}:Pair) {
   return <section className="linkedPage">
     <div className="linkedHeading">
       <div>
-        <a href={'#turn-'+after}><ArrowLeft/>{zh?'返回研究对话':'Back to conversation'}</a>
+        <a href={turnURL+after}><ArrowLeft/>{zh?'返回研究对话':'Back to conversation'}</a>
         <h1>{zh?'同一批数据，两种布局':'One dataset, two layouts'}</h1>
         <p><Check/>{zh?'已核对全部数据和行序。点选任一图形或表格行，两侧会同步标出。':
           'Every value and row position matches. Select a mark or a table row to locate it in both views.'}</p>
@@ -101,7 +102,7 @@ export function LinkedComparison({before,after,bridge,load,frameURL}:Pair) {
           <header>
             <span>{i===0?(zh?'原图':'Original'):(zh?'修订':'Revision')}</span>
             <h2 lang="zh">{study.design?.selected || study.title}</h2>
-            <a href={'#turn-'+positions[i]} aria-label={(zh?'打开第 ':'Open turn ')+positions[i]}><ArrowUpRight/></a>
+            <a href={turnURL+positions[i]} aria-label={(zh?'打开第 ':'Open turn ')+positions[i]}><ArrowUpRight/></a>
           </header>
           <LinkedFigure key={generation} study={study} selection={selection} select={select}
             url={frameURL('q'+positions[i]+'.embed.html')} bridge={bridge}/>

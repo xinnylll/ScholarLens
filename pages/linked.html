@@ -5,9 +5,9 @@
 <style>body{margin:0}iframe{width:100vw;height:100dvh;display:block;border:0}</style>
 <iframe sandbox="allow-scripts" title="Interactive figure" referrerpolicy="no-referrer"></iframe>
 <script>
-// The parent may supply only an exact published embed. Extract its sandbox
-// document unchanged. The archived program never runs in this wrapper.
-const allowed = new Set(__PUBLISHED_EMBEDS__)
+// The build binds each digest to its original packaging. Only verified
+// programs enter the nested opaque-origin frame, never this wrapper.
+const allowed = new Map(Object.entries(__PUBLISHED_EMBEDS__))
 const view = document.querySelector('iframe')
 let loading = false
 let ready = false
@@ -15,8 +15,15 @@ const send = (kind,payload)=>parent.postMessage({type:'linked-record',kind,paylo
 async function attach(raw) {
   if (!(raw instanceof ArrayBuffer) || raw.byteLength > 8000000) throw Error()
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',raw))
-  if (!allowed.has(Array.from(hash,b=>b.toString(16).padStart(2,'0')).join(''))) throw Error()
-  const archive = new DOMParser().parseFromString(new TextDecoder().decode(raw),'text/html')
+  const format = allowed.get(Array.from(hash,b=>b.toString(16).padStart(2,'0')).join(''))
+  if (!format) throw Error()
+  const text = new TextDecoder('utf-8',{fatal:true}).decode(raw)
+  if (format==='frame') {
+    view.srcdoc = text
+    return
+  }
+  if (format!=='wrapped') throw Error()
+  const archive = new DOMParser().parseFromString(text,'text/html')
   const source = archive.querySelector('iframe[sandbox="allow-scripts"]')?.getAttribute('srcdoc')
   if (!source) throw Error()
   view.srcdoc = source

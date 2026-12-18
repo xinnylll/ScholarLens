@@ -4,12 +4,12 @@
     "sha256": "43e455c0c30f54bf4c2e83864402ca44f116e80bb53f2f0bd0ce214f285fb06b"
   },
   "app.css": {
-    "bytes": 54119,
-    "sha256": "74f2ef84d9ebe13007bfff2f8f753907087447141892cc7f3a5d56ef91995c03"
+    "bytes": 59556,
+    "sha256": "11ad116d13ebfa5fe55e170dc885ae53eb000e342b818a449da963cb9669c7d2"
   },
   "app.js": {
-    "bytes": 861883,
-    "sha256": "b6dd2d949033f0374089444cff9ddafb5db2a8508444b03d37f445b9bd0af1e7"
+    "bytes": 871307,
+    "sha256": "ecb5561c1e54d623d02034a029cb787462b847dff2c2254cf96a7bd8036d272f"
   },
   "engine.zip": {
     "bytes": 1433662,
@@ -28,8 +28,8 @@
     "sha256": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93"
   },
   "linked.html": {
-    "bytes": 2254,
-    "sha256": "0c30e12ef1a7a3cc29cb14a2564c5fae9b4fcf04a457144ca0cc2404007a4236"
+    "bytes": 2697,
+    "sha256": "8b609fd675db02ef3347bbe728c00cb0105bb0f3c9d8d21671919d6fdd01a115"
   },
   "manrope-latin-wght-normal.woff2": {
     "bytes": 24376,

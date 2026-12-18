@@ -74,7 +74,7 @@ await session(live, async(p,ctx,url)=>{
     seen.push(name)
     return route.continue()
   })
-  const response=await p.goto(url,{timeout:90000})
+  const response=await p.goto(url+'#session',{timeout:90000})
   assert.equal(digest(await response.body()),digest(readFileSync('docs/index.html')))
   const tab=label=>p.getByRole('button',{name:label,exact:true})
   async function touchVisible(locator) {

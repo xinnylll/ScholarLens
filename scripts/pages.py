@@ -271,10 +271,47 @@ def recording():
                 proof=comparison(old, folder, 2))
 
 
+def verified_recording():
+    """Only expose successful artifacts whose digests match the audited evidence."""
+    edition = "v5-20261219"
+    root = DOCS / "verified" / edition
+    source = ROOT / "runs" / edition
+    published = json.loads((root / "manifest.json").read_bytes())
+    proof = json.loads((source / "manifest.json").read_bytes())
+    evidence = proof.pop("evidence")
+    check(proof == published and proof["edition"] == edition, "Changed session metadata")
+    check(proof["mode"] == "recorded live" and proof["turns"], "Missing live records")
+    for name, digest in published["files"].items():
+        check(re.fullmatch(r"q[1-9][0-9]*\.(?:audit\.json|json|embed\.html|html)", name), "Unexpected asset")
+        path = root / name
+        check(not path.is_symlink() and sha(path.read_bytes()) == digest, "Mismatched live asset")
+        if name.endswith(".json"):
+            check(evidence.get(name) == digest == sha((source/name).read_bytes()), "Stale runtime record")
+    turns = {}
+    for i,entry in enumerate(proof["turns"],1):
+        check(i == entry["turn"], "Invalid record order")
+        record = json.loads((root / f"q{i}.json").read_bytes())
+        audit = json.loads((root / f"q{i}.audit.json").read_bytes())
+        check(record["id"] == entry["id"] and record["title"] == entry["title"]
+              and record["question"] == entry["question"] and not record.get("mock")
+              and record["gate"]["status"] in {"pass","soft_optimize"}
+              and not record["gate"]["failures"] and audit["passed"]
+              and audit["study_sha256"] == published["files"][f"q{i}.json"], "Unverified study")
+        if entry["pair"]:
+            base = turns[entry["pair"]]
+            check(record["parent"] == base["id"] and record["snapshot"] == base["snapshot"]
+                  and record["fingerprint"] == base["fingerprint"] and record["tables"] == base["tables"],
+                  "Changed comparison data")
+        turns[i] = record
+    return published
+
+
 def build(online=False, check_only=False):
     files, template, hashes = assets(online)
     session = recording()
-    allowed = [session["files"][f"q{n}.embed.html"] for n in session["turns"]]
+    allowed = {session["files"][f"q{n}.embed.html"]: "wrapped" for n in session["turns"]}
+    session["current"] = verified_recording()
+    allowed.update({digest: "frame" for name,digest in session["current"]["files"].items() if name.endswith(".embed.html")})
     bridge = (SOURCE / "linked.html").read_text("utf8")
     check(bridge.count("__PUBLISHED_EMBEDS__") == 1, "Invalid replay bridge")
     files["linked.html"] = bridge.replace("__PUBLISHED_EMBEDS__", dump(allowed)).encode()
