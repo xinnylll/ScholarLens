@@ -26,6 +26,7 @@
 .verifiedPlot nav { border-top:1px solid var(--rule); background:#f6f9fa }
 .verifiedPlot nav :is(button,a),.recordSources a { padding:6px 10px; border-radius:6px; font-weight:580; color:#345268 }
 .verifiedPlot nav a,.recordSources a:nth-child(4) { margin-left:auto; color:var(--deep) }
+.verifiedPlot nav .savedSelection { color:var(--deep) }
 .verifiedPlot nav [aria-pressed=true] { color:#00524e; background:#d6f2ea }
 .verifiedBody > .linkedRows { margin-top:12px }
 .verifiedBody .linkedRows button { min-height:24px; font-size:14px }

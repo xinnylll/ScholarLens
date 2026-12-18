@@ -12,7 +12,7 @@ from engine.files.reader import FileError
 from engine.vis.dependencies import required
 from engine.vis.retrieval import catalog
 from pages.bridge import Session, VIEWPORTS
-from scripts.pages import MODULES, LOCK, fetch_asset, recording, sri
+from scripts.pages import MODULES, LOCK, fetch_asset, recorded_selection, recording, sri, verified_recording
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "docs/browser"
@@ -34,6 +34,21 @@ def measured(draft):
 
 
 class PagesTests(unittest.TestCase):
+    def test_followup_indices_belong_to_the_displayed_parent(self):
+        prev = dict(id="previous", tables={"a":[{}, {}], "b":[{}]}, checks={"byTable":{"a":2}})
+        self.assertEqual(recorded_selection(None, {}), {})
+        self.assertEqual(recorded_selection(prev, dict(parent="previous", selection={"a":[1]})), {"a":[1]})
+        for parent, selected in (("foreign", {"a":[0]}), ("previous", {"b":[0]}),
+                                 ("previous", {"a":[2]}), ("previous", {"a":[1,1]})):
+            with self.assertRaises(ValueError):
+                recorded_selection(prev, dict(parent=parent, selection=selected))
+        index = verified_recording()
+        for item in index["turns"]:
+            raw = ROOT / "runs" / index["edition"] / f"q{item['turn']}.json"
+            result = json.loads(raw.read_bytes())
+            self.assertEqual(item["usedSelection"], result["selection"])
+            self.assertEqual(item["model"], result["model"])
+
     def test_staged_only_and_stale_or_incomplete_checks_rejected(self):
         engine = make_session()
         raw = b"Year,Value\n2023,2\n2024,5\n2025,11\n"

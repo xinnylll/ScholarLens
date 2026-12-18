@@ -13,6 +13,7 @@ from urllib.parse import urlparse
 from urllib.request import urlopen
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+from engine.data import checked_rows
 from engine.frame import frame
 from engine.serialization import dump
 from engine.vis.dependencies import required
@@ -271,6 +272,18 @@ def recording():
                 proof=comparison(old, folder, 2))
 
 
+def recorded_selection(parent, child):
+    """Offer only selections that the recorded follow-up actually received."""
+    selected = child.get("selection") or {}
+    if not selected:
+        return {}
+    check(parent is not None and child.get("parent") == parent["id"], "Unexpected selection parent")
+    rows = checked_rows(parent["tables"], selected)
+    check(all(name in parent["checks"]["byTable"] and len(data) == len(selected[name])
+              for name, data in rows.items()), "Unmarked or duplicate selection")
+    return {name: selected[name] for name in rows}
+
+
 def verified_recording():
     """Only expose successful artifacts whose digests match the audited evidence."""
     edition = "v5-20261219"
@@ -303,7 +316,11 @@ def verified_recording():
                   and record["fingerprint"] == base["fingerprint"] and record["tables"] == base["tables"],
                   "Changed comparison data")
         turns[i] = record
-    return published
+    # This creates display metadata only. The signed-off manifests stay byte-identical.
+    index = [{**entry, "model": turns[i]["model"],
+              "usedSelection": recorded_selection(turns.get(i-1), turns[i])}
+             for i, entry in enumerate(published["turns"], 1)]
+    return {**published, "turns": index}
 
 
 def build(online=False, check_only=False):

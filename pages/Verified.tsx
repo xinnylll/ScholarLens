@@ -1,5 +1,5 @@
 import {useCallback, useContext, useEffect, useState} from 'react'
-import { ArrowRight, Braces, Check, Columns2, Download, FileSearch, RotateCw, Table2 } from 'lucide-react'
+import { ArrowRight, Braces, Check, Columns2, Download, FileSearch, MousePointerClick, RotateCw, Table2 } from 'lucide-react'
 import { ReviewLanguage } from '../src/reviewLanguage'
 import type { Selection, Study } from '../src/types'
 import { count } from '../src/types'
@@ -11,7 +11,7 @@ import './verified.css'
 export type VerifiedIndex = {
   edition:string; requests:number; reported_tokens:number; attempts:number
   files:Record<string,string>
-  turns:{turn:number;id:string;question:string;title:string;pair:number|null;attempt:number}[]
+  turns:{turn:number;id:string;question:string;title:string;pair:number|null;attempt:number;model:string;usedSelection:Selection}[]
 }
 
 export async function readRecord(url:string, expected:string, signal:AbortSignal) {
@@ -27,6 +27,7 @@ export async function readRecord(url:string, expected:string, signal:AbortSignal
 function Inspection({doc}:{doc:Study}) {
   const zh=useContext(ReviewLanguage)==='zh'
   const parts = [
+    [zh?'分析范围':'Scope',doc.scope],
     [zh?'设计选择':'Design choice',doc.design?.rationale],
     [zh?'计算方法':'Computation',doc.method],
     [zh?'绘图算法':'Rendering method',doc.algorithm]
@@ -91,15 +92,16 @@ export function Verified({index,bridge,route,home}:Props) {
     bridge={bridge} load={load} frameURL={file} turnURL="#v5-"/>
   const stem='q'+active.turn
   const next=index.turns.find(t=>t.turn===active.turn+1)
+  const original=next?.usedSelection
   const evidence=home+'/runs/'+index.edition
   function toggle(value:'inspect'|'rows') {
     open(v=>v===value?null:value)
   }
   return <article className="verifiedSession">
     <aside>
-      <span className="editionTag">v5 · gpt-6.2-sol</span>
+      <span className="editionTag">{index.edition.split('-')[0]} · {active.model}</span>
       <h1>{tr('研究对话','Research conversation')}</h1>
-      <p>{tr('真实运行回放。选择一轮查看图表与计算过程。','Recorded live runs. Select a turn to inspect it. Questions and generated figures retain their original Chinese text.')}</p>
+      <p>{tr('真实运行回放。可以点选和筛选，后续回答保留当时的选择。','Recorded live runs. Explore the figures freely. Follow-ups retain their original selections. The questions and charts are in Chinese.')}</p>
       <ol>{index.turns.map(n=><li key={n.turn}>
         <a href={'#v5-'+n.turn} data-turn={tr('问','Turn')} aria-label={n.question} aria-current={n.turn===active.turn?'step':undefined}>
           <span>{String(n.turn).padStart(2,'0')}</span><span lang="zh">{n.question}</span>
@@ -114,7 +116,8 @@ export function Verified({index,bridge,route,home}:Props) {
       :!doc?<p role="status">{tr('正在核对记录…','Verifying the record…')}</p>
       :<div className="verifiedBody">
         <div className="verifiedTitle">
-          <div><span><Check/> {tr('已核验','Verified')} · {doc.calls} {tr('次模型调用','model calls')} · {doc.checks.views?.[0]?.visible ?? tr('未记录','Not recorded')} {tr('个可见图元','visible marks')}</span>
+          <div><span><Check/> {doc.gate?.status==='soft_optimize'
+              ? tr('已核验，含优化建议','Verified with suggestions') : tr('已核验','Verified')} · {doc.calls} {tr('次模型调用','model calls')} · {doc.checks.views?.[0]?.visible ?? tr('未记录','Not recorded')} {tr('个可见图元','visible marks')}</span>
             <h2 lang="zh">{doc.title}</h2></div>
           {paired && <a className="compareLatest" href={'#v5-compare-'+paired.turn}><Columns2 />{tr('并排对照','Compare layouts')}</a>}
         </div>
@@ -125,6 +128,11 @@ export function Verified({index,bridge,route,home}:Props) {
             <button onClick={()=>{select({});reset(revision+1)}}><RotateCw/>{tr('重置','Reset')}</button>
             <button aria-pressed={panel==='rows'} onClick={()=>toggle('rows')}><Table2/>{tr('筛选数据','Filter rows')}{count(pick)?' ('+count(pick)+')':''}</button>
             <button aria-pressed={panel==='inspect'} onClick={()=>toggle('inspect')}><FileSearch/>{tr('检验过程','Inspect')}</button>
+            {original && count(original)>0 && <button className="savedSelection" onClick={()=>{
+              select({...original}); open('rows')
+            }}>
+              <MousePointerClick/>{tr('高亮下一问用到的 '+count(original)+' 行','Show '+count(original)+' rows used next')}
+            </button>}
             <a href={file(stem+'.html')} download={'ScholarLens-v5-'+stem+'.html'}><Download/>{tr('离线图表','Offline figure')}</a>
           </nav>
         </div>
