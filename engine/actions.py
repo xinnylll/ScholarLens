@@ -50,6 +50,11 @@ class Plan(Extensible):
     design: Design | None = None
 
 
+class DependencyDecision(Arguments):
+    approve: bool
+    reason: str = Field(min_length=1, max_length=500)
+
+
 class Preparation(Arguments):
     queries: dict[Name, str] = Field(default_factory=dict)
     method: str = Field(min_length=1)
@@ -93,6 +98,10 @@ class RenderPatch(Arguments):
 PLAN = Function("declare_plan", "Check scope, data requirements and design choices.", Plan)
 FIX_METADATA = Function("patch_metadata", "Supply only the named invalid metadata field. Keep all other fields "
                         "unchanged. Do not return a new plan.", DesignMetadata)
+CONFIRM_DEPENDENCY = Function("confirm_dependency", "Decide whether the single verified local package supplied "
+                              "in candidate supports the chosen method. Approve only to supply that missing "
+                              "dependency to the same program. Decline if its use conflicts with the request "
+                              "or method. Leave scope, code, data and encodings unchanged.", DependencyDecision)
 REVISE_DESIGN = Function("revise_design", "Correct only the visual design at the measured scale. Keep the same "
                          "primary tables, exclusions and hierarchy. No queries or changes to scope.", Design)
 PREPARE = Function("execute_readonly", "Run ordered read-only SQL and requested registered operators.", Preparation)

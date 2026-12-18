@@ -14,7 +14,7 @@ from .compute import catalog, hierarchy
 from .sandbox import execute
 from .enrichment import enrich
 from .design import mark_policy, validate_plan, validate_inputs
-from .vis.dependencies import available, required
+from .vis.dependencies import available, missing_candidate, required
 from .data import RELATIONS, TABLES, projections
 from .vis.profile import DataProfiler
 from .vis.retrieval import retrieve, shortlist
@@ -317,6 +317,24 @@ class Run:
         self.event("Planner", "Revised design for measured data", design["rationale"], design=design, patch=delta)
         return revised, card, packages
 
+    def _confirm_dependency(self, plan, candidate, cards, libraries):
+        """Only the Planner can add the implicated verified bundle. Preserve all other choices."""
+        before = plan["design"]
+        request = dict(candidate=candidate, method=before["selected"],
+                       declared=list(required(before)), issue="Host alias missing at the failed call site")
+        decision = self.ask("Planner", PLAN, request, tool=actions.CONFIRM_DEPENDENCY)
+        self.trace.append(dict(run_id=self.id, node="Dependency review", **candidate, **decision))
+        if not decision["approve"]:
+            raise ValueError("Planner declined the library change")
+        design = {**before, "libraries": [*before.get("libraries", request["declared"]), candidate["package"]]}
+        revised = {**plan, "design": design}
+        validate_plan(revised)
+        card, packages = self._dependencies(design, cards, libraries)
+        self.trace.append(dict(run_id=self.id, node="Patch", stage="design", fields=["libraries"],
+                               before=fingerprint(before), after=fingerprint(design)))
+        self.event("Planner", "Approved verified dependency", decision["reason"], design=design, **candidate)
+        return revised, card, packages
+
     def _request_arguments(self, phase, initial, prior):
         """Submit a new artifact once. Later calls can only patch that exact revision."""
         sql = phase == "sql"
@@ -339,7 +357,7 @@ class Run:
         if isinstance(error, VerificationError):
             self.trace.append(dict(run_id=self.id, node="Verifier", checks=error.checks))
             self.event("Verifier", "Checks require a repair", message, checks=error.checks)
-        current = arguments.get(phase) or {}
+        current = arguments.get("visual" if phase == "dependencies" else phase) or {}
         source = current.get("code", "")
         if phase == "sql":
             queries = {**current.get("queries", {}), **{"enrichments."+k:s for k,s in current.get("enrichments",{}).items()}}
@@ -464,6 +482,8 @@ class Run:
             self.trace.append(dict(run_id=self.id, node="Reuse", parent=prev["id"],
                                    fingerprint=prev["fingerprint"], measurements=measurements, execution=self.reuse_proof))
         current = {"sql": None, "visual": None}
+        # Consider a dependency amendment at most once, even when declined.
+        candidate = None
         ir = None
         stage = "visual" if reuse else "sql"
         while True:
@@ -503,6 +523,19 @@ class Run:
                         self.trace.append(dict(run_id=self.id, node="Operator", **item))
                         self.event("Analyst", item["op"], item["method"], measurement=item)
                     ir = None
+                if stage == "dependencies":
+                    # Invalid or declined requests fall back to the renderer's normal
+                    # bounded patch path. Both actions use the shared repair budget.
+                    stage = "visual"
+                    try:
+                        plan, card, packages = self.measured(
+                            "plan", self._confirm_dependency, plan, candidate, cards, libraries)
+                    except ValueError as exc:
+                        raise ValueError(self.repairs.previous["repair"] + " Dependency unchanged. "
+                                         "Patch only the affected code.") from exc
+                    ir = None
+                    base["plan"], design = plan, plan["design"]
+                    self.trace.append(dict(run_id=self.id, node="Planner decision", design=design, card=card))
                 if stage == "design":
                     plan, card, packages = self.measured(
                         "plan", self._revise_design, plan, tables, lineage, cards, libraries)
@@ -616,7 +649,13 @@ class Run:
                 OverflowError,
                 __import__("sqlite3").Error,
             ) as error:
+                if stage == "visual" and isinstance(error, VerificationError) and candidate is None:
+                    candidate = missing_candidate(error.checks, libraries)
+                    if candidate:
+                        stage = "dependencies"
                 self._reject(stage, error, current)
+                if stage == "visual" and candidate and candidate["package"] in packages:
+                    self.repairs.previous["render_arguments"] = render_arguments(design)
 
 
 class VerificationError(RuntimeError):

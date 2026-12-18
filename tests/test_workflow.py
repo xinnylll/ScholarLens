@@ -151,6 +151,89 @@ class WorkflowTests(unittest.TestCase):
         public = next(item for item in result["trace"] if item["node"] == "Repair")
         self.assertEqual(public["locations"], [{"line":3}, {"line":4}])
 
+    def test_dependency_review_uses_only_an_unambiguous_available_failing_reference(self):
+        from engine.vis.dependencies import available, missing_candidate
+        libraries = available()
+        failure = dict(error="Uncaught TypeError: Cannot read properties of undefined on line 7.",
+                       missing_host_aliases={"Plot": (7,), "d3": (9,)})
+        candidate = missing_candidate(failure, libraries)
+        self.assertEqual(candidate["package"], "@observablehq/plot")
+        self.assertEqual(candidate["line"], 7)
+        self.assertIsNone(missing_candidate(failure, {}))
+        for aliases in ({"Plot": (7,), "d3": (7,)}, {"Plot": (6,)}, {"unknown": (7,)}, {}):
+            self.assertIsNone(missing_candidate({**failure, "missing_host_aliases": aliases}, libraries))
+        for error in ("Uncaught Error: other on line 7", "TypeError: undefined", "timeout"):
+            self.assertIsNone(missing_candidate({**failure, "error": error}, libraries))
+
+    def test_library_approval_decline_or_invalid_reply_never_changes_data(self):
+        from engine.agents import VerificationError
+        plan = deepcopy(ANNUAL)
+        plan["design"]["libraries"] = []
+        src = "function render({d3,container}) {\n d3.select(container)\n}"
+        edit = {"edits": [{"find": "d3.select(container)", "replace": "void container"}]}
+        report = dict(error="TypeError: Cannot read properties of undefined on line 2.",
+                      missing_host_aliases={"d3": (2,)})
+        outcome = fake_browser({"counts":[{}]*6}, src, design=plan["design"])
+        for choice, approved in (({"approve": True, "reason": "Matches implementation"}, True),
+                                 ({"approve": False, "reason": "Use native operations"}, False),
+                                 ({"approve": True, "package": "another", "reason":"Override"}, False)):
+            steps = [plan, ANALYSIS, src, choice] + ([] if approved else [edit]) + [REVIEW]
+            with self.subTest(choice=choice), patch("engine.agents.requests.post", side_effect=replies(steps)) as http, \
+                    patch("engine.agents.query", wraps=query) as queries, \
+                    patch("engine.agents.preflight", side_effect=[VerificationError(report), outcome]) as browser:
+                doc = Run("How did the metric change?").run()
+            queries.assert_called_once()
+            self.assertEqual(doc["repairs"], 1 if approved else 2)
+            self.assertEqual(doc["design"]["libraries"], ["d3"] if approved else [])
+            self.assertEqual(doc["vis_ir"]["libraries"], doc["design"]["libraries"])
+            self.assertEqual(doc["code"] == src, approved)
+            self.assertEqual(browser.call_count, 2)
+            decision = http.call_args_list[3].kwargs["json"]
+            self.assertEqual(decision["tool_choice"]["function"]["name"], "confirm_dependency")
+            data = json.loads(decision["messages"][-1]["content"])
+            self.assertEqual(data["candidate"]["line"], 2)
+            self.assertNotIn(src, str(decision))
+            self.assertNotIn("tables", data)
+            self.assertEqual(doc["queries"], ANALYSIS["queries"])
+            self.assertEqual(doc["scope"], plan["scope"])
+
+    def test_dependency_review_honors_cancellation_before_dispatch(self):
+        from engine.agents import VerificationError
+        proposal = deepcopy(ANNUAL)
+        proposal["design"]["libraries"] = []
+        cancelled = threading.Event()
+        def interrupt(*args, **kwargs):
+            cancelled.set()
+            raise VerificationError(dict(error="TypeError: undefined on line 2.",
+                                         missing_host_aliases={"d3": (2,)}))
+        steps = [proposal, ANALYSIS, "function render({d3,container}) {\n d3.select(container)\n}"]
+        with patch("engine.agents.requests.post", side_effect=replies(steps)) as http, \
+                patch("engine.agents.preflight", side_effect=interrupt):
+            with self.assertRaisesRegex(Stopped, "cancelled"):
+                Run("Inspect data", cancel=cancelled).run()
+            self.assertEqual(http.call_count, 3)
+
+    def test_dependency_review_is_not_repeated_on_later_failures(self):
+        from engine.agents import VerificationError
+        plan = deepcopy(ANNUAL)
+        plan["design"]["libraries"] = []
+        src = "function render({d3,Plot,container}) {\n d3.select(container)\n Plot.plot({})\n}"
+        first = VerificationError(dict(error="TypeError: undefined on line 2.", missing_host_aliases={"d3": (2,)}))
+        second = VerificationError(dict(error="TypeError: undefined on line 3.", missing_host_aliases={"Plot": (3,)}))
+        steps = [plan, ANALYSIS, src, dict(approve=True, reason="Add required dependency"),
+                 {"edits":[dict(find="Plot.plot({})", replace="void 0")]}, REVIEW]
+        outcome = fake_browser({"counts":[{}]*6}, src, design=plan["design"])
+        with patch("engine.agents.requests.post", side_effect=replies(steps)) as http, \
+                patch("engine.agents.preflight", side_effect=[first, second, outcome]):
+            doc = Run("Explore the data").run()
+        functions = [m.kwargs["json"]["tool_choice"]["function"]["name"] for m in http.call_args_list]
+        self.assertEqual(functions.count("confirm_dependency"), 1)
+        self.assertEqual(functions[-2], "patch_render")
+        fix = json.loads(http.call_args_list[-2].kwargs["json"]["messages"][-1]["content"])
+        self.assertIn("d3", fix["render_arguments"])
+        self.assertNotIn("Plot", fix["render_arguments"])
+        self.assertEqual(doc["repairs"], 2)
+
     def test_reviewer_receives_the_same_source_constraints_as_the_analyst(self):
         _, http, _ = self.invoke([ANNUAL, ANALYSIS, CODE, REVIEW])
         payloads = [json.loads(c.kwargs["json"]["messages"][1]["content"]) for c in http.call_args_list]

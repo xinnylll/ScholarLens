@@ -1,10 +1,11 @@
 """Offline component checks on R2. Never replace a response or revise a score."""
 
 import json
+import os
 from unittest.mock import patch
 
 from engine import actions
-from engine.agents import Run, VerificationError
+from engine.agents import Run, Stopped, VerificationError
 from engine.data import prepare, query
 from engine.frame import validate
 from scripts.intent_live import read
@@ -33,6 +34,56 @@ def original_queries():
         tables = query(queries)
         check(matches(tables["answer"], reference[name]), f"First SQL mismatch {name}/{arm}")
         yield (name, arm), (tables, responses)
+
+
+def exercise_repairs(old):
+    """Only decisions after the recorded failures are fixtures. Run real SQL and Chrome."""
+    from tests.tool_replies import reply
+    with patch("engine.agents.configuration", return_value=(
+            {"provider": "mock", "model": "fixtures", "live": True}, "fixture-only", "https://invalid.example"
+    )), patch.dict(os.environ, {"SL_TOOL_MODE": "functions"}):
+        for name in ("internal", "bibliography"):
+            tables, responses = old[name, "harness"]
+            plan, analysis = [json.loads(r["arguments"]) for r in responses[:2]]
+            queue = [("declare_plan", plan)]
+            if name == "internal":
+                descriptions = list(plan["design"]["interactions"].values())
+                queue.append(("patch_metadata", dict(interactions=descriptions)))
+            queue.append(("execute_readonly", analysis))
+            if name == "bibliography":
+                original = json.loads(responses[2]["arguments"])
+                queue += [("verify_render", original),
+                          ("confirm_dependency", dict(approve=True, reason="Fixture approval")),
+                          ("review_result", dict(decision="pass", note="Offline", caption="Fixture only"))]
+
+            def respond(role, payload):
+                tool = payload["tool_choice"]["function"]["name"]
+                if not queue and name == "internal" and tool == "verify_render":
+                    raise Stopped("Reached renderer")
+                expected, content = queue.pop(0)
+                check(tool == expected, f"repair dispatch {tool} / {expected}")
+                return reply(content, payload)
+
+            meta = read(ARCHIVE/name/"harness/attempt.json")
+            runner = Run(meta["question"])
+            with patch.object(runner, "send", side_effect=respond), patch("engine.agents.query", wraps=query) as sql:
+                if name == "internal":
+                    try:
+                        runner.run()
+                    except Stopped as exc:
+                        check(str(exc) == "Reached renderer", "stop at unrecorded program")
+                    else:
+                        raise AssertionError("No renderer was recorded for this failure")
+                    decision = next(e["design"] for e in runner.trace if e["node"] == "Planner decision")
+                    check(decision == {**plan["design"], "interactions": descriptions}, "field patch only")
+                else:
+                    doc = runner.run()
+                    check(doc["code"] == original["code"] and doc["tables"] == tables, "reused program/data")
+                    check(doc["design"] == {**plan["design"], "libraries":["d3"]}, "library change only")
+                    check(signal(doc, verify(ARCHIVE)["reference"][name])["pass"], "real browser after fixture approval")
+                sql.assert_called_once()
+                check(not queue and runner.repairs.used == 1, "one correction")
+            print(name, "one simulated repair, one actual SQL execution. Not a new model result.")
 
 
 def main():
@@ -74,6 +125,7 @@ def main():
         check(signal(candidate, expected)["pass"], "unchanged program after dependency correction")
         check(runner.calls == 0, "offline only")
         print("With only the missing dependency, the same 5 marks pass at 3 sizes. No score changed.")
+        exercise_repairs(old)
 
 
 if __name__ == "__main__":

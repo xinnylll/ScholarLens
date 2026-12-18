@@ -40,6 +40,24 @@ def required(design):
     return resolve((design or {}).get("libraries", LEGACY))
 
 
+def missing_candidate(checks, libraries):
+    """Only suggest a registered package observed at the failing JavaScript line."""
+    error = checks.get("error", "")
+    if not re.match(r"^(?:Uncaught )?TypeError: .*(?:undefined|not a function|not a constructor)", error):
+        return None
+    site = re.search(r" on line (\d{1,6})(?:\.|$)", error)
+    if not site:
+        return None
+    line = int(site[1])
+    aliases = [key for key, lines in checks.get("missing_host_aliases", {}).items() if line in lines]
+    if len(aliases) != 1:
+        return None
+    for name, spec in libraries.items():
+        if name in REGISTRY and spec["alias"] == REGISTRY[name]["alias"] == aliases[0]:
+            return dict(package=name, alias=aliases[0], line=line, version=spec["version"])
+    return None
+
+
 def read_bundle(name):
     spec = resolve([name])[name]
     path = STATE / "lib" / spec["file"]
