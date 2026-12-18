@@ -1,0 +1,30 @@
+{
+  "turn": 2,
+  "attempt": 2,
+  "passed": true,
+  "study_sha256": "2b0665710ae5a6cd2a28d6ec9952961c2d66c77a8797c423ce87e7024878787b",
+  "display_sha256": "81f5b4bdb2a18554bb9179e18c7d763b0e232b189e6dc89c43ffa7e81e57fbfa",
+  "selection": {},
+  "marks": 128,
+  "summary": {
+    "years": [
+      2022,
+      2023,
+      2024
+    ],
+    "authors": 50,
+    "edges": 78,
+    "isolates": 9,
+    "external_authors": 21,
+    "external_edges": 28,
+    "external_leader": "Zhutian Chen",
+    "most_external_groups": 4,
+    "threshold": 8,
+    "tied_excluded": 18,
+    "components": 14,
+    "groups": 19,
+    "modularity": 0.5713060138980239,
+    "bridge_leader": "Siming Chen",
+    "peak_score": 0.09169298671849692
+  }
+}

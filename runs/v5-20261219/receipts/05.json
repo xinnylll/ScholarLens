@@ -1,0 +1,29 @@
+{
+  "turn": 2,
+  "attempt": 1,
+  "run_id": "5eca0fb8a0ed4c0d",
+  "role": "Planner",
+  "transport": "stream",
+  "requested_model": "gpt-6.2-sol",
+  "sent_at": "2026-12-18T16:19:36+00:00",
+  "prompt_version": "v5",
+  "prompt_sha256": "9bf17f9c8653f2b86e3293973ac7a4c4ceb9d81a5f17f79b248b8efac1770cd8",
+  "body_sha256": "c42dfddf01ebde5e217f64ddc7fa671b48226aa0d99d8a8b2b97115955abf2bd",
+  "temperature": 0.15,
+  "ordinal": 5,
+  "status": "returned",
+  "continuation": false,
+  "http": 200,
+  "usage": {
+    "prompt_tokens": 5458,
+    "completion_tokens": 1203,
+    "total_tokens": 6661
+  },
+  "returned_model": "gpt-6.2-sol",
+  "response_id_sha256": "e531578254cae4c8317d373a0687e657735bcc60aa63b18f432321596635e2ec",
+  "finish_reason": "tool_calls",
+  "function": "declare_plan",
+  "content_sha256": "964a0cf41dc0d35272c2458a5e8d7a937ae052a35583b26e6a4bcf24b842b64a",
+  "duration_ms": 26056,
+  "cost_usd": null
+}

@@ -39,9 +39,11 @@ def verify_sources(attempts, receipts):
         check(sha256(engine).hexdigest() == attempt["engine_sha256"], "agent source changed")
         suffix = system_suffix(engine)
         prompts = attempt["prompts"]
-        check(set(prompts) == {role.lower()+".v4.md" for role in ROLES}, "prompt inventory")
+        version = attempt.get("prompt_version", "v4")
+        check(version in ("v4", "v5"), "untracked prompt release")
+        check(set(prompts) == {role.lower()+"."+version+".md" for role in ROLES}, "prompt inventory")
         for role in ROLES:
-            name = role.lower()+".v4.md"
+            name = role.lower()+"."+version+".md"
             template = source(revision, "engine/prompts/"+name)
             check(sha256(template).hexdigest() == prompts[name], "prompt source changed")
             message = template.decode("utf8").replace("\r\n", "\n").replace("\r", "\n") + suffix
@@ -58,7 +60,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     folder = parser.parse_args().archive
-    attempts = read(folder / "attempts.json")
-    receipts = read(folder / "receipts.json")
+    if (folder/"receipts").is_dir():
+        attempts = [read(p) for p in sorted(folder.glob("q*-attempt-*/attempt.json"))]
+        receipts = [read(p) for p in sorted((folder/"receipts").glob("*.json"))]
+        check(attempts and receipts, "incomplete run archive")
+    else:
+        attempts = read(folder / "attempts.json")
+        receipts = read(folder / "receipts.json")
     revisions = verify_sources(attempts,receipts)
     print(revisions, "revisions,", len(attempts), "attempts,", len(receipts), "system messages matched.")

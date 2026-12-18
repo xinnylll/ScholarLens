@@ -1,0 +1,83 @@
+{
+  "edition": "v5-20261219",
+  "mode": "recorded live",
+  "turns": [
+    {
+      "turn": 1,
+      "id": "560ed2d0a3b043b9",
+      "attempt": 1,
+      "question": "2019 到 2024 年，跨机构合作论文的占比有没有变化？变化是否超出抽样误差？",
+      "title": "2019–2024 年跨机构合作占比及其不确定性",
+      "pair": null
+    },
+    {
+      "turn": 2,
+      "id": "ce13ce3e92a849ab",
+      "attempt": 2,
+      "question": "在我选中的这些年份，发文最活跃的作者们如何合作？谁连接了不同群体？",
+      "title": "2022–2024 年高产作者的合著网络与跨群体连接",
+      "pair": null
+    },
+    {
+      "turn": 3,
+      "id": "010b6a8dc86f4e10",
+      "attempt": 2,
+      "question": "上一张图的线太密了。保持同一批作者和合作关系，能不能让群体之间的联系更清楚？",
+      "title": "同一合著网络的群体间联系",
+      "pair": 2
+    }
+  ],
+  "requests": 20,
+  "reported_tokens": 157201,
+  "unknown_usage": 0,
+  "attempts": 5,
+  "timing": {
+    "compute": {
+      "n": 2,
+      "median_ms": 366.355
+    },
+    "deliver": {
+      "n": 3,
+      "median_ms": 6939.56
+    },
+    "plan": {
+      "n": 3,
+      "median_ms": 21892.75
+    },
+    "prepare": {
+      "n": 3,
+      "median_ms": 17547.22
+    },
+    "profile": {
+      "n": 3,
+      "median_ms": 19.36
+    },
+    "verify": {
+      "n": 3,
+      "median_ms": 3152.2
+    },
+    "visualize": {
+      "n": 3,
+      "median_ms": 80124.92
+    },
+    "wall": {
+      "n": 3,
+      "median_ms": 112740.73
+    }
+  },
+  "cost_usd": null,
+  "files": {
+    "q1.json": "c5a3e893ea732a2ad1384373596e054e91bb1e149451d2551bb2d0a764ffbcdf",
+    "q1.audit.json": "61173de800076db925dd3ad65915e43a83acf6938159cfef63b4b988dec55704",
+    "q1.embed.html": "17f59d3199f3639e5857587c53925047319add13a9812fad8d1040ade6f431ad",
+    "q1.html": "471f4d5fc3ac561848e514fa71330f25b3374d0c8da9836b1bd02c7a2cfb2e55",
+    "q2.json": "2b0665710ae5a6cd2a28d6ec9952961c2d66c77a8797c423ce87e7024878787b",
+    "q2.audit.json": "84c5bb9da2f2cd40ad83aa0b2815153a42b8f7752109285fb091a430338dd09d",
+    "q2.embed.html": "29a58296a3877e4ebfb31d2c9bcf1f62840a3f380967d316b3b328660cd56378",
+    "q2.html": "af891e243f04b43ee0f323890452a13a6dac40759328d7bf4832dd3ec1e88ca7",
+    "q3.json": "cf3dfff1e773c6f5402f59f7cae30ada99172ec1b1d710310735b2f1f2cba013",
+    "q3.audit.json": "17f5ce41999efaf6795198ee74d5d92eeeae4eaa76667bda948b1c502c541c22",
+    "q3.embed.html": "0fb4d2be682bffe6eaea88ce3c0e132ac766459f92a11d45ba1e22281a20c558",
+    "q3.html": "02c36a5b7459f5f7490eea7d6c633316737f285c456bd860842fa42d9a2ec3b1"
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "edition": "v5-20261219",
+  "mode": "recorded live",
+  "turns": [
+    {
+      "turn": 1,
+      "id": "560ed2d0a3b043b9",
+      "attempt": 1,
+      "question": "2019 到 2024 年，跨机构合作论文的占比有没有变化？变化是否超出抽样误差？",
+      "title": "2019–2024 年跨机构合作占比及其不确定性",
+      "pair": null
+    },
+    {
+      "turn": 2,
+      "id": "ce13ce3e92a849ab",
+      "attempt": 2,
+      "question": "在我选中的这些年份，发文最活跃的作者们如何合作？谁连接了不同群体？",
+      "title": "2022–2024 年高产作者的合著网络与跨群体连接",
+      "pair": null
+    },
+    {
+      "turn": 3,
+      "id": "010b6a8dc86f4e10",
+      "attempt": 2,
+      "question": "上一张图的线太密了。保持同一批作者和合作关系，能不能让群体之间的联系更清楚？",
+      "title": "同一合著网络的群体间联系",
+      "pair": 2
+    }
+  ],
+  "requests": 20,
+  "reported_tokens": 157201,
+  "unknown_usage": 0,
+  "attempts": 5,
+  "timing": {
+    "compute": {
+      "n": 2,
+      "median_ms": 366.355
+    },
+    "deliver": {
+      "n": 3,
+      "median_ms": 6939.56
+    },
+    "plan": {
+      "n": 3,
+      "median_ms": 21892.75
+    },
+    "prepare": {
+      "n": 3,
+      "median_ms": 17547.22
+    },
+    "profile": {
+      "n": 3,
+      "median_ms": 19.36
+    },
+    "verify": {
+      "n": 3,
+      "median_ms": 3152.2
+    },
+    "visualize": {
+      "n": 3,
+      "median_ms": 80124.92
+    },
+    "wall": {
+      "n": 3,
+      "median_ms": 112740.73
+    }
+  },
+  "cost_usd": null,
+  "files": {
+    "q1.json": "c5a3e893ea732a2ad1384373596e054e91bb1e149451d2551bb2d0a764ffbcdf",
+    "q1.audit.json": "61173de800076db925dd3ad65915e43a83acf6938159cfef63b4b988dec55704",
+    "q1.embed.html": "17f59d3199f3639e5857587c53925047319add13a9812fad8d1040ade6f431ad",
+    "q1.html": "471f4d5fc3ac561848e514fa71330f25b3374d0c8da9836b1bd02c7a2cfb2e55",
+    "q2.json": "2b0665710ae5a6cd2a28d6ec9952961c2d66c77a8797c423ce87e7024878787b",
+    "q2.audit.json": "84c5bb9da2f2cd40ad83aa0b2815153a42b8f7752109285fb091a430338dd09d",
+    "q2.embed.html": "29a58296a3877e4ebfb31d2c9bcf1f62840a3f380967d316b3b328660cd56378",
+    "q2.html": "af891e243f04b43ee0f323890452a13a6dac40759328d7bf4832dd3ec1e88ca7",
+    "q3.json": "cf3dfff1e773c6f5402f59f7cae30ada99172ec1b1d710310735b2f1f2cba013",
+    "q3.audit.json": "17f5ce41999efaf6795198ee74d5d92eeeae4eaa76667bda948b1c502c541c22",
+    "q3.embed.html": "0fb4d2be682bffe6eaea88ce3c0e132ac766459f92a11d45ba1e22281a20c558",
+    "q3.html": "02c36a5b7459f5f7490eea7d6c633316737f285c456bd860842fa42d9a2ec3b1"
+  },
+  "evidence": {
+    "figures/q1-selection.png": "23a7b27bc73ccd1e8c602f625665c6bbbdf7fd62028cedee3156943e263a64d8",
+    "figures/q1.png": "6d81a88fe9e69ac05cd1d9f6ae05a467b5a7f0410709b8b32a78ec5be43dc5e2",
+    "figures/q2.png": "f90453e665944db184dfda66cd7d4332e3d1bdf2f1c70ffa54ff5455e17198d4",
+    "figures/q3.png": "8a66798e59b888e83492d6df8eea1370176ca06dbb5099a57e05a9d942b3af21",
+    "probe/q1-attempt-1/summary.json": "9187dcc32e0909e01e6fc1ed1fe342ef6c7676216d4da974d1199b9760507ab9",
+    "probe/receipts/01.json": "6dd11552e09400323c57f3d29a90a99dc4687555b16a99325f13af930ba78054",
+    "q1-attempt-1/attempt.json": "d51b6927352276ed25b70622a09f7f84aef35d85c8829e9832990a86598ea1ab",
+    "q1-attempt-1/display.json": "1c8d5d6903c7e7bfff62b3cf20af3778919c28e1ee3e0bc8b40ea13c90ea6d58",
+    "q1-attempt-1/functions.json": "ad2f746ce4a648ed81febe903efd532a8446ea45ce7caee281746a580ca9e116",
+    "q1.audit.json": "61173de800076db925dd3ad65915e43a83acf6938159cfef63b4b988dec55704",
+    "q1.json": "c5a3e893ea732a2ad1384373596e054e91bb1e149451d2551bb2d0a764ffbcdf",
+    "q2-attempt-1/attempt.json": "fa3968664f456032a89220231db75814d9f8f604ceddbcff81e0692b31ebf3bf",
+    "q2-attempt-1/events.json": "c4e40c0b7acfafcdbf2893a2f42641468945a576c4ffe072ea91cb14324ca703",
+    "q2-attempt-1/functions.json": "d6380ed302e588fc1327236a4ed78c47f2a9b5f9863c0f8023cc7750ec281f7d",
+    "q2-attempt-1/trace.json": "5288b42e6caddb9f14c6810e3134d26a58435232b20ef2bc65bb3c72faf13865",
+    "q2-attempt-2/attempt.json": "924e6a7ea459dbfc7f7c2c453a2d06db6331ac7173eff3b1c76b2894b174d046",
+    "q2-attempt-2/display.json": "81f5b4bdb2a18554bb9179e18c7d763b0e232b189e6dc89c43ffa7e81e57fbfa",
+    "q2-attempt-2/functions.json": "b7ac288fd93f53f1be95127b0408b080c3c4ffdb5e52896532410c1a2c3aae4d",
+    "q2.audit.json": "84c5bb9da2f2cd40ad83aa0b2815153a42b8f7752109285fb091a430338dd09d",
+    "q2.json": "2b0665710ae5a6cd2a28d6ec9952961c2d66c77a8797c423ce87e7024878787b",
+    "q3-attempt-1/attempt.json": "aeda94febf753c5076c0db4610d739d98811018259e7f91a60b240df292ed7d6",
+    "q3-attempt-1/events.json": "f00452e650a6b5d629c427159e7831283ab8b3e6ca5224ab03c1ed0b973f3d02",
+    "q3-attempt-1/functions.json": "a4469123e359e17a22cf4c2ad2f8958ee2685a2531baf09eda0820e44d200424",
+    "q3-attempt-1/trace.json": "b52c201fda4aee32051dc387c16e682517f5cc902e21ab9938176614e8f9bd2c",
+    "q3-attempt-2/attempt.json": "565d95e35fdd71bbd2914375ded76daf20d8ebcb6b072d18ef1e3021b09d13e1",
+    "q3-attempt-2/display.json": "6a8782861f84a73440186bc808e21e2223c13195e2bd0eb5054bf43d09847a92",
+    "q3-attempt-2/functions.json": "0b1301faadb4cbe5b9010c634ef5878e4841ebb814f1719dc172c8190796497f",
+    "q3.audit.json": "17f5ce41999efaf6795198ee74d5d92eeeae4eaa76667bda948b1c502c541c22",
+    "q3.json": "cf3dfff1e773c6f5402f59f7cae30ada99172ec1b1d710310735b2f1f2cba013",
+    "receipts/01.json": "0637981884e5e2cbb5bac3dccc342f7db85ae67ecf434eddb50a410c66c25e8f",
+    "receipts/02.json": "5c0ab5b075e7505e129ab2ebccba032a4c26d1503b27aff05f11b7610b011478",
+    "receipts/03.json": "10afc7a1f0a230da0d1ad230120354cef272bded866efa046ead353f403b18be",
+    "receipts/04.json": "6e99886c3e3a1807e5f451d5f7f9a69532cd033a9bdf4e550bef45b5434fd3a1",
+    "receipts/05.json": "075fdcf111b03be6dd34d5db20d4bec5409714768d57bccc898b280f59ed3214",
+    "receipts/06.json": "adcf1534be77509011f12eb89ec51d53f107e445ba53896d12d4c5188d970934",
+    "receipts/07.json": "7630b3b0749f59392c36150801ff8aa8503859801dce29da0869f1bab81de6fd",
+    "receipts/08.json": "e7c545ffce9950d2a2be863ea3af56bc186787526b80f7cf75734475a7164f9d",
+    "receipts/09.json": "5f8311d07c5370300c54181756bdaf7040d6c317fe45e76bf8008641552506dc",
+    "receipts/10.json": "43660a741215a418fedec6adcbe35fc38c9a88adeab33085d1c19071c940e3ac",
+    "receipts/11.json": "78b346abec8bf2c72031dcbe40a16997ef13146c78b30809ec8065f0542a12b7",
+    "receipts/12.json": "b733e5f8650295a8420ac4bd6203cbe345f71cecc482cb06c5e081d92e514344",
+    "receipts/13.json": "8fb1e8df287fdd6eacb11685cb5163728a978620424043839ac68d7ca1ad4aa5",
+    "receipts/14.json": "6d083b4cbb98f22f626d33b9a0091321c81a7adb730cd3f8889c12b2f3a1c595",
+    "receipts/15.json": "495ffc928ae211f744a29a817147071c936afd6152903195b46d648a46dd5ec6",
+    "receipts/16.json": "c7502fcae7210c845dd693dd7c5a37cc2e65c72907043f99bc35a0d6a3c787dc",
+    "receipts/17.json": "f27696ff7f35143bb5e9155673d4fae3d601c65df2f8dda0988ed5f96fcf4912",
+    "receipts/18.json": "d8ef38c59269d7985fa0baa55215bd2c6ee482c8bcfe0770e013e2476c0f87ac",
+    "receipts/19.json": "95eb07d4b08a97dee56cc1e8fb13dc65666f866fee078557263502bf6642a1b2",
+    "receipts/20.json": "f5da994f8bf7d518d8ae3426fcf59cdb04b8e6b448c8791b257d19dc7e21fa64"
+  }
+}
